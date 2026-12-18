@@ -271,7 +271,7 @@ const AdminDesign = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(draft, null, 2)], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = `youthroom-design-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `seoulonskin-design-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(url);
   };

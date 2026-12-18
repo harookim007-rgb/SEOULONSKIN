@@ -57,7 +57,7 @@ const Footer = () => {
             </p>
           )}
           <div className="flex flex-col md:flex-row justify-between items-center gap-3 text-xs md:text-sm text-muted-foreground font-sans font-medium">
-            <p>&copy; {new Date().getFullYear()} Youthroom. {t("footer_rights")}</p>
+            <p>&copy; {new Date().getFullYear()} SEOUL ON SKIN. {t("footer_rights")}</p>
             <p className="tracking-wider text-center">{t("footer_cs")}</p>
           </div>
         </div>

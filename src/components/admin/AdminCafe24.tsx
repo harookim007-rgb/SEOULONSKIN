@@ -87,7 +87,7 @@ const AdminCafe24 = () => {
             <Input
               value={s.mall_url}
               onChange={(e) => setS({ ...s, mall_url: e.target.value })}
-              placeholder="https://bloomgrace.cafe24.com"
+              placeholder="https://yourshop.cafe24.com"
             />
             <p className="text-[11px] text-muted-foreground">
               가입·로그인 주소를 비워 두면 이 주소로 자동 계산합니다.
@@ -98,7 +98,7 @@ const AdminCafe24 = () => {
             <Input
               value={s.join_url}
               onChange={(e) => setS({ ...s, join_url: e.target.value })}
-              placeholder="https://bloomgrace.cafe24.com/member/join.html"
+              placeholder="https://yourshop.cafe24.com/member/join.html"
             />
           </div>
           <div className="space-y-1">
@@ -106,7 +106,7 @@ const AdminCafe24 = () => {
             <Input
               value={s.login_url}
               onChange={(e) => setS({ ...s, login_url: e.target.value })}
-              placeholder="https://bloomgrace.cafe24.com/member/login.html"
+              placeholder="https://yourshop.cafe24.com/member/login.html"
             />
           </div>
           <div className="space-y-1 md:col-span-2">
@@ -114,7 +114,7 @@ const AdminCafe24 = () => {
             <Input
               value={s.cart_url}
               onChange={(e) => setS({ ...s, cart_url: e.target.value })}
-              placeholder="https://bloomgrace.cafe24.com/cart"
+              placeholder="https://yourshop.cafe24.com/cart"
             />
           </div>
         </div>

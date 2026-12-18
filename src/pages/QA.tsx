@@ -35,8 +35,8 @@ const QA = () => {
   return (
     <div className="min-h-dvh">
       <SEO
-        title="Q&A — Shipping, Returns & Skincare Help | Youthroom"
-        description="Answers to common questions about Youthroom K-Beauty products, shipping, returns, membership, and sustainability."
+        title="Q&A — Shipping, Returns & Skincare Help | SEOUL ON SKIN"
+        description="Answers to common questions about SEOUL ON SKIN K-Beauty products, shipping, returns, membership, and sustainability."
         path="/qa"
         jsonLd={{
           "@context": "https://schema.org",

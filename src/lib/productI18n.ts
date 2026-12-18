@@ -62,7 +62,7 @@ const productNameByKorean: Record<string, Partial<Record<Language, string>>> = {
 
 const brandFallbacks: Record<string, Partial<Record<Language, string>>> = {
   "bloom & grace": {
-    en: "Youthroom", es: "Youthroom", de: "Youthroom", fr: "Youthroom", pt: "Youthroom", ja: "ユースルーム", 
+    en: "SEOUL ON SKIN", es: "SEOUL ON SKIN", de: "SEOUL ON SKIN", fr: "SEOUL ON SKIN", pt: "SEOUL ON SKIN", ja: "SEOUL ON SKIN", 
   },
   "마데카 21": {
     en: "Madeca 21", es: "Madeca 21", de: "Madeca 21", fr: "Madeca 21", pt: "Madeca 21", ja: "マデカ21", 

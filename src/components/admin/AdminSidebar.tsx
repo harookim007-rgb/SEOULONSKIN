@@ -73,9 +73,9 @@ const AdminSidebar = ({ activeTab, setActiveTab, isOpen, setIsOpen, badges = {} 
       <div className="h-14 shrink-0 flex items-center gap-2 px-3 border-b border-white/10">
         {isOpen && (
           <div className="flex items-center gap-2.5 min-w-0 flex-1 pl-1">
-            <span className="h-8 w-8 shrink-0 rounded-lg bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">Y</span>
+            <span className="h-8 w-8 shrink-0 rounded-lg bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">S</span>
             <span className="min-w-0">
-              <span className="block text-sm font-semibold text-white truncate">Youthroom</span>
+              <span className="block text-sm font-semibold text-white truncate">SEOUL ON SKIN</span>
               <span className="block text-[11px] text-slate-400 truncate">관리자</span>
             </span>
           </div>

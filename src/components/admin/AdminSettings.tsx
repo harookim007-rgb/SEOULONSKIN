@@ -72,7 +72,7 @@ const AdminSettings = () => {
             <CardDescription>홈 화면의 검색·공유 정보입니다. 비워두면 기본값을 사용합니다</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div><Label>메타 타이틀</Label><Input value={settings.metaTitle} onChange={e => setSettings({ ...settings, metaTitle: e.target.value })} placeholder="Youthroom | Korean Beauty Boutique" /></div>
+            <div><Label>메타 타이틀</Label><Input value={settings.metaTitle} onChange={e => setSettings({ ...settings, metaTitle: e.target.value })} placeholder="SEOUL ON SKIN | K-Beauty Cosmetic Shop" /></div>
             <div><Label>메타 설명</Label><Textarea value={settings.metaDescription} onChange={e => setSettings({ ...settings, metaDescription: e.target.value })} rows={2} /></div>
             <div><Label>OG 이미지 URL</Label><Input value={settings.ogImage} onChange={e => setSettings({ ...settings, ogImage: e.target.value })} placeholder="https://..." /></div>
             <div><Label>Google Analytics ID</Label><Input value={settings.googleAnalyticsId} onChange={e => setSettings({ ...settings, googleAnalyticsId: e.target.value })} placeholder="G-XXXXXXXXXX" /></div>
@@ -85,7 +85,7 @@ const AdminSettings = () => {
             <CardDescription>쇼핑몰 맨 아래(푸터)에 표시됩니다. 비워둔 항목은 표시되지 않습니다</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
-            <div><Label>상호 (사업자등록증상 정식 상호)</Label><Input value={settings.businessName} onChange={e => setSettings({ ...settings, businessName: e.target.value })} placeholder="youthroom (유스룸)" /></div>
+            <div><Label>상호 (사업자등록증상 정식 상호)</Label><Input value={settings.businessName} onChange={e => setSettings({ ...settings, businessName: e.target.value })} placeholder="SEOUL ON SKIN" /></div>
             <div><Label>대표자</Label><Input value={settings.representative} onChange={e => setSettings({ ...settings, representative: e.target.value })} placeholder="HARU KIM" /></div>
             <div><Label>사업자등록번호</Label><Input value={settings.businessNumber} onChange={e => setSettings({ ...settings, businessNumber: e.target.value })} placeholder="000-00-00000" /></div>
             <div><Label>통신판매업 신고번호</Label><Input value={settings.mailOrderNumber} onChange={e => setSettings({ ...settings, mailOrderNumber: e.target.value })} placeholder="제0000-지역-0000호" /></div>

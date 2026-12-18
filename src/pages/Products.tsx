@@ -90,8 +90,8 @@ const Products = () => {
   return (
     <div className="min-h-dvh">
       <SEO
-        title="Shop All K-Beauty Products | Youthroom"
-        description="Browse Youthroom's curated Korean beauty catalog — skincare, makeup, body and hair essentials with worldwide shipping."
+        title="Shop All K-Beauty Products | SEOUL ON SKIN"
+        description="Browse SEOUL ON SKIN's curated Korean beauty catalog — skincare, makeup, body and hair essentials with worldwide shipping."
         path="/products"
       />
       <Navigation />

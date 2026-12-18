@@ -18,12 +18,12 @@ export const requireLogin = (isSignedIn: boolean) => {
 };
 
 const L = {
-  en: { title: "Welcome!", sub: "We are Youthroom", desc: "Sign in with Google to save your favorites and check out faster.", google: "Continue with Google" },
-  es: { title: "¡Bienvenido!", sub: "Somos Youthroom", desc: "Inicia sesión con Google para guardar tus favoritos y comprar más rápido.", google: "Continuar con Google" },
-  de: { title: "Willkommen!", sub: "Wir sind Youthroom", desc: "Melden Sie sich mit Google an, um Favoriten zu speichern und schneller zu bezahlen.", google: "Mit Google fortfahren" },
-  fr: { title: "Bienvenue !", sub: "Nous sommes Youthroom", desc: "Connectez-vous avec Google pour enregistrer vos favoris et accélérer le paiement.", google: "Continuer avec Google" },
-  pt: { title: "Bem-vindo!", sub: "Somos a Youthroom", desc: "Entre com o Google para salvar seus favoritos e finalizar a compra mais rápido.", google: "Continuar com Google" },
-  ja: { title: "ようこそ！", sub: "Youthroom です", desc: "Googleでログインすると、お気に入りを保存してスムーズにお買い物できます。", google: "Googleで続ける" },
+  en: { title: "Welcome!", sub: "We are SEOUL ON SKIN", desc: "Sign in with Google to save your favorites and check out faster.", google: "Continue with Google" },
+  es: { title: "¡Bienvenido!", sub: "Somos SEOUL ON SKIN", desc: "Inicia sesión con Google para guardar tus favoritos y comprar más rápido.", google: "Continuar con Google" },
+  de: { title: "Willkommen!", sub: "Wir sind SEOUL ON SKIN", desc: "Melden Sie sich mit Google an, um Favoriten zu speichern und schneller zu bezahlen.", google: "Mit Google fortfahren" },
+  fr: { title: "Bienvenue !", sub: "Nous sommes SEOUL ON SKIN", desc: "Connectez-vous avec Google pour enregistrer vos favoris et accélérer le paiement.", google: "Continuer avec Google" },
+  pt: { title: "Bem-vindo!", sub: "Somos a SEOUL ON SKIN", desc: "Entre com o Google para salvar seus favoritos e finalizar a compra mais rápido.", google: "Continuar com Google" },
+  ja: { title: "ようこそ！", sub: "SEOUL ON SKIN です", desc: "Googleでログインすると、お気に入りを保存してスムーズにお買い物できます。", google: "Googleで続ける" },
 } as const;
 
 const GoogleIcon = () => (

@@ -27,8 +27,8 @@ const heroTexts: Record<string, { titles: string[]; subtitles: string[] }> = {
     ],
     subtitles: [
       "Crafted with nature's finest ingredients",
-      "Hydration that defies time, YOUTHROOM",
-      "Luxurious beauty, YOUTHROOM",
+      "Hydration that defies time, SEOUL ON SKIN",
+      "Luxurious beauty, SEOUL ON SKIN",
     ],
   },
   es: {
@@ -40,7 +40,7 @@ const heroTexts: Record<string, { titles: string[]; subtitles: string[] }> = {
     subtitles: [
       "Elaborado con los mejores ingredientes de la naturaleza",
       "Hidratación que desafía el tiempo",
-      "Belleza lujosa, YOUTHROOM",
+      "Belleza lujosa, SEOUL ON SKIN",
     ],
   },
   de: {
@@ -52,7 +52,7 @@ const heroTexts: Record<string, { titles: string[]; subtitles: string[] }> = {
     subtitles: [
       "Mit den feinsten Inhaltsstoffen der Natur gefertigt",
       "Feuchtigkeit, die der Zeit trotzt",
-      "Luxuriöse Schönheit, YOUTHROOM",
+      "Luxuriöse Schönheit, SEOUL ON SKIN",
     ],
   },
   fr: {
@@ -64,7 +64,7 @@ const heroTexts: Record<string, { titles: string[]; subtitles: string[] }> = {
     subtitles: [
       "Élaboré avec les plus beaux ingrédients de la nature",
       "Une hydratation qui défie le temps",
-      "Beauté luxueuse, YOUTHROOM",
+      "Beauté luxueuse, SEOUL ON SKIN",
     ],
   },
   pt: {
@@ -76,7 +76,7 @@ const heroTexts: Record<string, { titles: string[]; subtitles: string[] }> = {
     subtitles: [
       "Elaborado com os melhores ingredientes da natureza",
       "Hidratação que desafia o tempo",
-      "Beleza luxuosa, YOUTHROOM",
+      "Beleza luxuosa, SEOUL ON SKIN",
     ],
   },
 };
@@ -176,7 +176,7 @@ const Hero = ({ height = "normal", interval = 6 }: { height?: string; interval?:
             </h1>
             {slide.subtitle && (
               <p className="text-base md:text-lg text-foreground font-sans font-semibold leading-relaxed max-w-lg drop-shadow-[0_1px_4px_rgba(255,255,255,0.7)]">
-                {slide.subtitle.replace(/,?\s*(BLOOM\s*&\s*GRACE|YOUTHROOM)/gi, "").trim()}
+                {slide.subtitle.replace(/,?\s*(BLOOM\s*&\s*GRACE|YOUTHROOM|SEOUL\s*ON\s*SKIN)/gi, "").trim()}
               </p>
             )}
             <div className="flex flex-wrap gap-3 pt-2">

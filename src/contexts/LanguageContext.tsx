@@ -40,7 +40,7 @@ export const translations = {
 
     // Hero
     hero_tagline: "K-Beauty Shop",
-    hero_title: "Youthroom",
+    hero_title: "SEOUL ON SKIN",
     hero_subtitle: "Beauty should be for everyone. Discover K-beauty cosmetics from home with just a click",
     hero_shop: "Shop Collection",
 
@@ -54,7 +54,7 @@ export const translations = {
     about_tagline: "Our Philosophy",
     about_title: "Our Story",
     about_p1:
-      "Welcome to Youthroom, where Korean beauty wisdom meets autumn's gentle embrace. Like walking through a serene garden kissed by fall's golden light, where soft pink petals rest on verdant grass, our boutique is a sanctuary of refined elegance.",
+      "Welcome to SEOUL ON SKIN, where Korean beauty wisdom meets autumn's gentle embrace. Like walking through a serene garden kissed by fall's golden light, where soft pink petals rest on verdant grass, our boutique is a sanctuary of refined elegance.",
     about_p2:
       "Every product in our collection embodies the meticulous care of Korean beauty traditions—infused with natural botanicals, autumn herbs, and the gentle touch of nature's finest ingredients. We believe beauty should feel as luxurious and comforting as the warm glow of an autumn afternoon, where every detail whispers sophistication.",
     about_p3:
@@ -62,7 +62,7 @@ export const translations = {
     about_since: "Crafted with care since 2024",
 
     // Footer
-    footer_desc: "Where your youth stays — Youthroom. A K-Beauty cosmetic shop selling at honest prices.",
+    footer_desc: "SEOUL ON SKIN — Seoul's beauty, on your skin. A K-Beauty cosmetic shop selling at honest prices.",
     footer_products: "Products",
     footer_new: "New Arrivals",
     footer_bestseller: "Bestsellers",
@@ -77,7 +77,7 @@ export const translations = {
     footer_returns: "Returns & Exchanges",
     footer_terms: "Terms of Service",
     footer_rights: "All rights reserved.",
-    footer_cs: "Customer support: youthroom.shop@gmail.com",
+    footer_cs: "Customer support: seoulonskin.shop@gmail.com",
 
     // Products page
     products_title: "All Products",
@@ -127,7 +127,7 @@ export const translations = {
     pc_add_to_cart: "Add to Cart",
 
     // Auth
-    auth_title: "Youthroom",
+    auth_title: "SEOUL ON SKIN",
     auth_subtitle: "Your K-Beauty Shop",
     auth_login: "Sign In",
     auth_signup: "Join Us",
@@ -244,7 +244,7 @@ export const translations = {
     contact_address_value: "123 Teheranro, Gangnam-gu\nSeoul, South Korea",
     contact_phone_title: "Phone",
     contact_phone_value: "Main: +82-2-1234-5678\nSupport: 1588-1234",
-    contact_email_value: "youthroom.shop@gmail.com",
+    contact_email_value: "seoulonskin.shop@gmail.com",
     contact_hours_title: "Hours",
     contact_hours_value: "Mon-Fri: 10:00 - 18:00\nLunch: 12:00 - 13:00\nWeekends: Closed",
 
@@ -272,7 +272,7 @@ export const translations = {
       "Each product page displays the recommended skin type. We offer gentle lines for sensitive skin, intensive moisture lines for dry skin, and sebum care lines for oily skin. Please don't hesitate to contact us.",
     qa_q3: "Do you test on animals?",
     qa_a3:
-      "Absolutely not. Youthroom is committed to being cruelty-free, and all our products are certified. We pursue ethical and sustainable beauty.",
+      "Absolutely not. SEOUL ON SKIN is committed to being cruelty-free, and all our products are certified. We pursue ethical and sustainable beauty.",
     qa_q4: "How long does shipping take?",
     qa_a4:
       "Domestic shipping arrives within 2-3 business days. International shipping takes 5-10 business days. Remote areas may require 1-2 additional days. Tracking numbers are sent via text and email.",
@@ -305,7 +305,7 @@ export const translations = {
       "We operate weekdays from 10 AM to 6 PM, with a lunch break from 12 PM to 1 PM. Weekends and holidays are closed. Email inquiries are accepted 24/7.",
     qa_q14: "Is 1:1 consultation available?",
     qa_a14:
-      "Yes, you can get personalized consultation via our website chat or email (youthroom.shop@gmail.com). Feel free to ask about skin concerns, product recommendations, and more.",
+      "Yes, you can get personalized consultation via our website chat or email (seoulonskin.shop@gmail.com). Feel free to ask about skin concerns, product recommendations, and more.",
 
     // Shipping widget
     ship_info: "Shipping Information",
@@ -352,7 +352,7 @@ export const translations = {
     nav_login: "Iniciar Sesión",
 
     hero_tagline: "Belleza Coreana Premium",
-    hero_title: "Youthroom",
+    hero_title: "SEOUL ON SKIN",
     hero_subtitle:
       "Cosméticos premium con la sabiduría de la belleza coreana. Elaborados con los mejores ingredientes naturales para completar tu elegancia.",
     hero_shop: "Ver Colección",
@@ -366,14 +366,14 @@ export const translations = {
     about_tagline: "Nuestra Filosofía",
     about_title: "Nuestra Historia",
     about_p1:
-      "Bienvenidos a Youthroom, donde la sabiduría de la belleza coreana se encuentra con el suave abrazo del otoño. Como caminar por un jardín sereno besado por la luz dorada del otoño, nuestra boutique es un santuario de elegancia refinada.",
+      "Bienvenidos a SEOUL ON SKIN, donde la sabiduría de la belleza coreana se encuentra con el suave abrazo del otoño. Como caminar por un jardín sereno besado por la luz dorada del otoño, nuestra boutique es un santuario de elegancia refinada.",
     about_p2:
       "Cada producto encarna el cuidado meticuloso de las tradiciones de belleza coreana—infundido con botánicos naturales, hierbas otoñales y el toque suave de los mejores ingredientes de la naturaleza.",
     about_p3:
       "Desde nuestras formulaciones exclusivas hasta nuestro empaque cuidadosamente diseñado, cada elemento está elaborado para realzar tu resplandor natural mientras nutre tu piel con la pureza de la naturaleza.",
     about_since: "Elaborado con cuidado desde 2024",
 
-    footer_desc: "Donde tu juventud se queda: Youthroom. Tienda de cosmética K-Beauty con precios honestos.",
+    footer_desc: "SEOUL ON SKIN: la belleza de Seúl, en tu piel. Tienda de cosmética K-Beauty con precios honestos.",
     footer_products: "Productos",
     footer_new: "Novedades",
     footer_bestseller: "Más Vendidos",
@@ -388,7 +388,7 @@ export const translations = {
     footer_returns: "Devoluciones",
     footer_terms: "Términos",
     footer_rights: "Todos los derechos reservados.",
-    footer_cs: "Atención al cliente: youthroom.shop@gmail.com",
+    footer_cs: "Atención al cliente: seoulonskin.shop@gmail.com",
 
     products_title: "Todos los Productos",
     products_subtitle: "Colección premium de cosméticos coreanos",
@@ -434,7 +434,7 @@ export const translations = {
 
     pc_add_to_cart: "Al Carrito",
 
-    auth_title: "Youthroom",
+    auth_title: "SEOUL ON SKIN",
     auth_subtitle: "Cosméticos Coreanos Premium",
     auth_login: "Iniciar Sesión",
     auth_signup: "Únete",
@@ -547,7 +547,7 @@ export const translations = {
     contact_phone_title: "Teléfono",
     contact_phone_value: "Principal: +82-2-1234-5678\nSoporte: 1588-1234",
     contact_email_title: "Correo",
-    contact_email_value: "youthroom.shop@gmail.com",
+    contact_email_value: "seoulonskin.shop@gmail.com",
     contact_hours_title: "Horario",
     contact_hours_value: "Lunes a Viernes: 10:00 - 18:00\nAlmuerzo: 12:00 - 13:00\nFines de semana: Cerrado",
     contact_visit: "Reservar Visita",
@@ -574,7 +574,7 @@ export const translations = {
     qa_q2: "¿Cómo elijo productos para mi tipo de piel?",
     qa_a2: "Cada página de producto muestra el tipo de piel recomendado.",
     qa_q3: "¿Hacen pruebas en animales?",
-    qa_a3: "Absolutamente no. Youthroom es cruelty-free.",
+    qa_a3: "Absolutamente no. SEOUL ON SKIN es cruelty-free.",
     qa_q4: "¿Cuánto tarda el envío?",
     qa_a4: "El envío doméstico llega en 2-3 días hábiles.",
     qa_q5: "¿Cuáles son los costos de envío?",
@@ -596,7 +596,7 @@ export const translations = {
     qa_q13: "¿Cuál es el horario de atención?",
     qa_a13: "Lunes a viernes de 10 AM a 6 PM.",
     qa_q14: "¿Hay consulta personalizada?",
-    qa_a14: "Sí, por chat o email a youthroom.shop@gmail.com.",
+    qa_a14: "Sí, por chat o email a seoulonskin.shop@gmail.com.",
 
     ship_info: "Información de Envío",
     ship_country_placeholder: "Seleccionar país de envío",
@@ -637,7 +637,7 @@ export const translations = {
     nav_login: "Anmelden",
 
     hero_tagline: "Premium Koreanische Schönheit",
-    hero_title: "Youthroom",
+    hero_title: "SEOUL ON SKIN",
     hero_subtitle:
       "Premium-Kosmetik mit der Weisheit koreanischer Schönheit. Mit den besten natürlichen Zutaten für Ihre Eleganz.",
     hero_shop: "Kollektion ansehen",
@@ -651,14 +651,14 @@ export const translations = {
     about_tagline: "Unsere Philosophie",
     about_title: "Unsere Geschichte",
     about_p1:
-      "Willkommen bei Youthroom, wo koreanische Schönheitsweisheit auf die sanfte Umarmung des Herbstes trifft. Unsere Boutique ist ein Refugium raffinierter Eleganz.",
+      "Willkommen bei SEOUL ON SKIN, wo koreanische Schönheitsweisheit auf die sanfte Umarmung des Herbstes trifft. Unsere Boutique ist ein Refugium raffinierter Eleganz.",
     about_p2:
       "Jedes Produkt verkörpert die sorgfältige Pflege koreanischer Schönheitstraditionen—durchdrungen von natürlichen Pflanzenextrakten und den besten Zutaten der Natur.",
     about_p3:
       "Von unseren exklusiven Formulierungen bis zu unserem durchdacht gestalteten Verpackungsdesign ist jedes Element darauf ausgerichtet, Ihre natürliche Ausstrahlung zu verstärken.",
     about_since: "Mit Sorgfalt gefertigt seit 2024",
 
-    footer_desc: "Wo deine Jugend bleibt – Youthroom. K-Beauty-Kosmetikshop mit ehrlichen Preisen.",
+    footer_desc: "SEOUL ON SKIN – Seouls Schönheit auf deiner Haut. K-Beauty-Kosmetikshop mit ehrlichen Preisen.",
     footer_products: "Produkte",
     footer_new: "Neuheiten",
     footer_bestseller: "Bestseller",
@@ -673,7 +673,7 @@ export const translations = {
     footer_returns: "Rückgabe",
     footer_terms: "AGB",
     footer_rights: "Alle Rechte vorbehalten.",
-    footer_cs: "Kundenservice: youthroom.shop@gmail.com",
+    footer_cs: "Kundenservice: seoulonskin.shop@gmail.com",
 
     products_title: "Alle Produkte",
     products_subtitle: "Premium koreanische Kosmetik-Kollektion",
@@ -719,7 +719,7 @@ export const translations = {
 
     pc_add_to_cart: "In den Korb",
 
-    auth_title: "Youthroom",
+    auth_title: "SEOUL ON SKIN",
     auth_subtitle: "Premium Koreanische Kosmetik",
     auth_login: "Anmelden",
     auth_signup: "Mitglied werden",
@@ -831,7 +831,7 @@ export const translations = {
     contact_phone_title: "Telefon",
     contact_phone_value: "Zentrale: +82-2-1234-5678\nSupport: 1588-1234",
     contact_email_title: "E-Mail",
-    contact_email_value: "youthroom.shop@gmail.com",
+    contact_email_value: "seoulonskin.shop@gmail.com",
     contact_hours_title: "Öffnungszeiten",
     contact_hours_value: "Mo-Fr: 10:00 - 18:00\nMittagspause: 12:00 - 13:00\nWochenende: Geschlossen",
     contact_visit: "Besuch buchen",
@@ -858,7 +858,7 @@ export const translations = {
     qa_q2: "Wie wähle ich Produkte für meinen Hauttyp?",
     qa_a2: "Jede Produktseite zeigt den empfohlenen Hauttyp an.",
     qa_q3: "Testen Sie an Tieren?",
-    qa_a3: "Nein. Youthroom ist cruelty-free zertifiziert.",
+    qa_a3: "Nein. SEOUL ON SKIN ist cruelty-free zertifiziert.",
     qa_q4: "Wie lange dauert der Versand?",
     qa_a4: "Inlandsversand dauert 2-3 Werktage.",
     qa_q5: "Was kostet der Versand?",
@@ -880,7 +880,7 @@ export const translations = {
     qa_q13: "Wann ist der Kundenservice erreichbar?",
     qa_a13: "Montag bis Freitag von 10 bis 18 Uhr.",
     qa_q14: "Gibt es persönliche Beratung?",
-    qa_a14: "Ja, per Chat oder E-Mail an youthroom.shop@gmail.com.",
+    qa_a14: "Ja, per Chat oder E-Mail an seoulonskin.shop@gmail.com.",
 
     ship_info: "Versandinformationen",
     ship_country_placeholder: "Versandland auswählen",
@@ -914,7 +914,7 @@ export const translations = {
     nav_mypage: "Mon Compte",
     nav_login: "Connexion",
     hero_tagline: "Beauté Coréenne Premium",
-    hero_title: "Youthroom",
+    hero_title: "SEOUL ON SKIN",
     hero_subtitle:
       "Inspiré par la sagesse de la beauté coréenne. Élaboré avec les meilleurs ingrédients naturels pour sublimer votre élégance.",
     hero_shop: "Découvrir la Collection",
@@ -923,7 +923,7 @@ export const translations = {
     featured_title: "Produits Phares",
     featured_subtitle: "L'essentiel beauté inspiré des cosmétiques coréens",
     featured_view_all: "Voir Tous les Produits",
-    footer_desc: "Là où votre jeunesse demeure : Youthroom. Boutique de cosmétiques K-Beauty aux prix honnêtes.",
+    footer_desc: "SEOUL ON SKIN : la beauté de Séoul, sur votre peau. Boutique de cosmétiques K-Beauty aux prix honnêtes.",
     footer_products: "Produits",
     footer_brand: "Marque",
     footer_support: "Support",
@@ -966,7 +966,7 @@ export const translations = {
     nav_bodycare_desc: "Produits de soin du corps",
     about_tagline: "Notre philosophie",
     about_title: "Notre histoire",
-    about_p1: "Bienvenue chez Youthroom, où la sagesse de la beauté coréenne rencontre la douceur de l'automne. Notre boutique est un havre d'élégance raffinée, comme un jardin paisible baigné de lumière dorée.",
+    about_p1: "Bienvenue chez SEOUL ON SKIN, où la sagesse de la beauté coréenne rencontre la douceur de l'automne. Notre boutique est un havre d'élégance raffinée, comme un jardin paisible baigné de lumière dorée.",
     about_p2: "Chaque produit de notre collection incarne le soin minutieux des traditions de beauté coréennes : extraits botaniques naturels, herbes d'automne et ingrédients les plus fins de la nature. Nous croyons que la beauté doit être aussi luxueuse que réconfortante.",
     about_p3: "De nos formules signature à nos emballages soigneusement conçus, chaque détail est pensé pour sublimer votre éclat naturel tout en nourrissant votre peau. Célébrez avec nous une beauté qui s'épanouit de l'intérieur.",
     about_since: "Créé avec soin depuis 2024",
@@ -977,7 +977,7 @@ export const translations = {
     footer_shipping: "Infos livraison",
     footer_returns: "Retours et échanges",
     footer_terms: "Conditions d'utilisation",
-    auth_title: "Youthroom",
+    auth_title: "SEOUL ON SKIN",
     auth_subtitle: "Votre boutique K-Beauty",
     auth_login: "Se connecter",
     auth_signup: "Nous rejoindre",
@@ -1066,7 +1066,7 @@ export const translations = {
     contact_address_value: "123 Teheranro, Gangnam-gu\nSéoul, Corée du Sud",
     contact_phone_title: "Téléphone",
     contact_phone_value: "Standard : +82-2-1234-5678\nAssistance : 1588-1234",
-    contact_email_value: "youthroom.shop@gmail.com",
+    contact_email_value: "seoulonskin.shop@gmail.com",
     contact_hours_title: "Horaires",
     contact_hours_value: "Lun-Ven : 10h00 - 18h00\nDéjeuner : 12h00 - 13h00\nWeek-end : fermé",
     qa_tagline: "Questions fréquentes",
@@ -1087,7 +1087,7 @@ export const translations = {
     qa_q2: "Comment choisir les produits adaptés à mon type de peau ?",
     qa_a2: "Chaque fiche produit indique le type de peau recommandé. Nous proposons des gammes douces pour peaux sensibles, hydratantes intenses pour peaux sèches et régulatrices de sébum pour peaux grasses. N'hésitez pas à nous contacter.",
     qa_q3: "Testez-vous sur les animaux ?",
-    qa_a3: "Absolument pas. Youthroom s'engage à être cruelty-free et tous nos produits sont certifiés. Nous défendons une beauté éthique et durable.",
+    qa_a3: "Absolument pas. SEOUL ON SKIN s'engage à être cruelty-free et tous nos produits sont certifiés. Nous défendons une beauté éthique et durable.",
     qa_q4: "Quels sont les délais de livraison ?",
     qa_a4: "La livraison nationale prend 2 à 3 jours ouvrés, la livraison internationale 5 à 10 jours ouvrés. Les zones éloignées peuvent nécessiter 1 à 2 jours supplémentaires. Le numéro de suivi est envoyé par SMS et e-mail.",
     qa_q5: "Quels sont les frais de livraison ?",
@@ -1109,7 +1109,7 @@ export const translations = {
     qa_q13: "Quels sont les horaires du service client ?",
     qa_a13: "Nous sommes ouverts en semaine de 10h à 18h, avec une pause déjeuner de 12h à 13h. Fermé le week-end et les jours fériés. Les demandes par e-mail sont acceptées 24h/24.",
     qa_q14: "Une consultation individuelle est-elle possible ?",
-    qa_a14: "Oui, vous pouvez obtenir des conseils personnalisés via le chat du site ou par e-mail (youthroom.shop@gmail.com). N'hésitez pas à nous interroger sur vos préoccupations de peau ou nos recommandations de produits.",
+    qa_a14: "Oui, vous pouvez obtenir des conseils personnalisés via le chat du site ou par e-mail (seoulonskin.shop@gmail.com). N'hésitez pas à nous interroger sur vos préoccupations de peau ou nos recommandations de produits.",
   },
   pt: {
     nav_home: "Início",
@@ -1133,7 +1133,7 @@ export const translations = {
     nav_mypage: "Minha Conta",
     nav_login: "Entrar",
     hero_tagline: "Beleza Coreana Premium",
-    hero_title: "Youthroom",
+    hero_title: "SEOUL ON SKIN",
     hero_subtitle:
       "Inspirado na sabedoria da beleza coreana. Elaborado com os melhores ingredientes naturais para realçar sua elegância.",
     hero_shop: "Ver Coleção",
@@ -1142,7 +1142,7 @@ export const translations = {
     featured_title: "Produtos em Destaque",
     featured_subtitle: "Essenciais de beleza inspirados nos cosméticos coreanos",
     featured_view_all: "Ver Todos os Produtos",
-    footer_desc: "Onde a sua juventude permanece: Youthroom. Loja de cosméticos K-Beauty com preços honestos.",
+    footer_desc: "SEOUL ON SKIN: a beleza de Seul na sua pele. Loja de cosméticos K-Beauty com preços honestos.",
     footer_products: "Produtos",
     footer_brand: "Marca",
     footer_support: "Suporte",
@@ -1185,7 +1185,7 @@ export const translations = {
     nav_bodycare_desc: "Produtos de cuidado corporal",
     about_tagline: "Nossa filosofia",
     about_title: "Nossa história",
-    about_p1: "Bem-vindo à Youthroom, onde a sabedoria da beleza coreana encontra o abraço suave do outono. Nossa boutique é um refúgio de elegância refinada, como um jardim sereno banhado por uma luz dourada.",
+    about_p1: "Bem-vindo à SEOUL ON SKIN, onde a sabedoria da beleza coreana encontra o abraço suave do outono. Nossa boutique é um refúgio de elegância refinada, como um jardim sereno banhado por uma luz dourada.",
     about_p2: "Cada produto da nossa coleção reflete o cuidado meticuloso das tradições de beleza coreanas: extratos botânicos naturais, ervas de outono e os melhores ingredientes da natureza. Acreditamos que a beleza deve ser tão luxuosa quanto reconfortante.",
     about_p3: "Das nossas fórmulas exclusivas às embalagens cuidadosamente desenhadas, cada detalhe foi pensado para realçar o seu brilho natural e nutrir a sua pele. Celebre conosco uma beleza que floresce de dentro para fora.",
     about_since: "Feito com carinho desde 2024",
@@ -1196,7 +1196,7 @@ export const translations = {
     footer_shipping: "Informações de envio",
     footer_returns: "Devoluções e trocas",
     footer_terms: "Termos de serviço",
-    auth_title: "Youthroom",
+    auth_title: "SEOUL ON SKIN",
     auth_subtitle: "Sua loja de K-Beauty",
     auth_login: "Entrar",
     auth_signup: "Cadastre-se",
@@ -1285,7 +1285,7 @@ export const translations = {
     contact_address_value: "123 Teheranro, Gangnam-gu\nSeul, Coreia do Sul",
     contact_phone_title: "Telefone",
     contact_phone_value: "Principal: +82-2-1234-5678\nSuporte: 1588-1234",
-    contact_email_value: "youthroom.shop@gmail.com",
+    contact_email_value: "seoulonskin.shop@gmail.com",
     contact_hours_title: "Horário",
     contact_hours_value: "Seg-Sex: 10:00 - 18:00\nAlmoço: 12:00 - 13:00\nFins de semana: fechado",
     qa_tagline: "Perguntas frequentes",
@@ -1306,7 +1306,7 @@ export const translations = {
     qa_q2: "Como escolher produtos para o meu tipo de pele?",
     qa_a2: "Cada página de produto indica o tipo de pele recomendado. Temos linhas suaves para pele sensível, de hidratação intensa para pele seca e de controle de oleosidade para pele oleosa. Fique à vontade para nos contatar.",
     qa_q3: "Vocês testam em animais?",
-    qa_a3: "De forma alguma. A Youthroom tem o compromisso de ser cruelty-free e todos os nossos produtos são certificados. Buscamos uma beleza ética e sustentável.",
+    qa_a3: "De forma alguma. A SEOUL ON SKIN tem o compromisso de ser cruelty-free e todos os nossos produtos são certificados. Buscamos uma beleza ética e sustentável.",
     qa_q4: "Quanto tempo leva a entrega?",
     qa_a4: "O envio nacional chega em 2 a 3 dias úteis e o internacional em 5 a 10 dias úteis. Áreas remotas podem exigir 1 a 2 dias adicionais. O código de rastreio é enviado por SMS e e-mail.",
     qa_q5: "Quais são os custos de envio?",
@@ -1328,7 +1328,7 @@ export const translations = {
     qa_q13: "Qual é o horário de atendimento?",
     qa_a13: "Atendemos em dias úteis das 10h às 18h, com pausa para almoço das 12h às 13h. Fechado aos fins de semana e feriados. Consultas por e-mail são aceitas 24 horas por dia.",
     qa_q14: "Há atendimento individual?",
-    qa_a14: "Sim, você pode receber orientação personalizada pelo chat do site ou por e-mail (youthroom.shop@gmail.com). Pergunte à vontade sobre cuidados com a pele e recomendações de produtos.",
+    qa_a14: "Sim, você pode receber orientação personalizada pelo chat do site ou por e-mail (seoulonskin.shop@gmail.com). Pergunte à vontade sobre cuidados com a pele e recomendações de produtos.",
   },
   ja: {
     nav_home: "ホーム",
@@ -1352,7 +1352,7 @@ export const translations = {
     nav_mypage: "マイページ",
     nav_login: "ログイン",
     hero_tagline: "プレミアム韓国コスメ",
-    hero_title: "Youthroom",
+    hero_title: "SEOUL ON SKIN",
     hero_subtitle: "韓国コスメの知恵を込めて。自然の最高の原料であなたの優雅さを完成させます。",
     hero_shop: "コレクションを見る",
     hero_story: "ブランドストーリー",
@@ -1360,7 +1360,7 @@ export const translations = {
     featured_title: "おすすめ商品",
     featured_subtitle: "韓国コスメを纏うビューティーエッセンシャル",
     featured_view_all: "すべての商品を見る",
-    footer_desc: "あなたの若さがとどまる場所、Youthroom。正直な価格でお届けするK-ビューティーコスメショップです。",
+    footer_desc: "ソウルの美しさを、あなたの肌に。SEOUL ON SKIN は正直な価格でお届けするK-ビューティーコスメショップです。",
     footer_products: "商品",
     footer_brand: "ブランド",
     footer_support: "サポート",
@@ -1403,7 +1403,7 @@ export const translations = {
     nav_bodycare_desc: "ボディケア製品",
     about_tagline: "私たちの哲学",
     about_title: "私たちのストーリー",
-    about_p1: "Youthroomへようこそ。韓国の美の知恵と秋のやさしさが出会う場所です。黄金色の光に包まれた静かな庭園のように、洗練されたエレガンスに満ちたブティックです。",
+    about_p1: "SEOUL ON SKINへようこそ。韓国の美の知恵と秋のやさしさが出会う場所です。黄金色の光に包まれた静かな庭園のように、洗練されたエレガンスに満ちたブティックです。",
     about_p2: "コレクションのすべての製品には、韓国の美容の伝統に根ざした細やかなこだわりが込められています。天然の植物成分、秋のハーブ、自然の恵みを厳選しました。美しさは贅沢で、心地よいものであるべきだと私たちは考えます。",
     about_p3: "こだわりの処方から丁寧にデザインされたパッケージまで、すべてはお肌に栄養を与え、本来の輝きを引き出すために作られています。内側から花開く美しさを、ご一緒に。",
     about_since: "2024年より、心を込めて",
@@ -1414,7 +1414,7 @@ export const translations = {
     footer_shipping: "配送について",
     footer_returns: "返品・交換",
     footer_terms: "利用規約",
-    auth_title: "Youthroom",
+    auth_title: "SEOUL ON SKIN",
     auth_subtitle: "あなたのK-Beautyショップ",
     auth_login: "ログイン",
     auth_signup: "新規登録",
@@ -1503,7 +1503,7 @@ export const translations = {
     contact_address_value: "123 Teheranro, Gangnam-gu\n韓国 ソウル",
     contact_phone_title: "電話",
     contact_phone_value: "代表: +82-2-1234-5678\nサポート: 1588-1234",
-    contact_email_value: "youthroom.shop@gmail.com",
+    contact_email_value: "seoulonskin.shop@gmail.com",
     contact_hours_title: "営業時間",
     contact_hours_value: "月〜金: 10:00 - 18:00\n昼休み: 12:00 - 13:00\n土日: 休業",
     qa_tagline: "よくあるご質問",
@@ -1524,7 +1524,7 @@ export const translations = {
     qa_q2: "自分の肌タイプに合う製品の選び方は？",
     qa_a2: "各製品ページにおすすめの肌タイプを記載しています。敏感肌向けの低刺激ライン、乾燥肌向けの高保湿ライン、脂性肌向けの皮脂ケアラインをご用意しています。お気軽にご相談ください。",
     qa_q3: "動物実験は行っていますか？",
-    qa_a3: "一切行っていません。Youthroomはクルエルティフリーを徹底しており、全製品が認証を受けています。倫理的で持続可能な美しさを追求しています。",
+    qa_a3: "一切行っていません。SEOUL ON SKINはクルエルティフリーを徹底しており、全製品が認証を受けています。倫理的で持続可能な美しさを追求しています。",
     qa_q4: "配送にはどのくらいかかりますか？",
     qa_a4: "国内配送は2〜3営業日、海外配送は5〜10営業日でお届けします。一部地域では1〜2日余分にかかる場合があります。追跡番号はSMSとメールでお知らせします。",
     qa_q5: "送料はいくらですか？",
@@ -1546,7 +1546,7 @@ export const translations = {
     qa_q13: "カスタマーサービスの営業時間は？",
     qa_a13: "平日10時〜18時（昼休み12時〜13時）に営業しています。土日祝日は休業です。メールでのお問い合わせは24時間受け付けています。",
     qa_q14: "1対1の相談はできますか？",
-    qa_a14: "はい。サイトのチャットまたはメール（youthroom.shop@gmail.com）にて個別にご相談いただけます。肌のお悩みや製品選びなど、お気軽にお尋ねください。",
+    qa_a14: "はい。サイトのチャットまたはメール（seoulonskin.shop@gmail.com）にて個別にご相談いただけます。肌のお悩みや製品選びなど、お気軽にお尋ねください。",
   },
 };
 
@@ -1562,7 +1562,7 @@ const fallbacks: Partial<Record<Language, Partial<Record<keyof typeof translatio
     footer_new: "Nouveautés",
     footer_bestseller: "Meilleures ventes",
     footer_faq: "FAQ",
-    footer_cs: "Customer support: youthroom.shop@gmail.com",
+    footer_cs: "Customer support: seoulonskin.shop@gmail.com",
     products_search_btn: "Rechercher",
     products_category: "Catégorie",
     products_popular: "Populaire",
@@ -1603,7 +1603,7 @@ const fallbacks: Partial<Record<Language, Partial<Record<keyof typeof translatio
     footer_new: "Novidades",
     footer_bestseller: "Mais vendidos",
     footer_faq: "FAQ",
-    footer_cs: "Atendimento: youthroom.shop@gmail.com",
+    footer_cs: "Atendimento: seoulonskin.shop@gmail.com",
     products_search_btn: "Buscar",
     products_category: "Categoria",
     products_popular: "Popular",
@@ -1644,7 +1644,7 @@ const fallbacks: Partial<Record<Language, Partial<Record<keyof typeof translatio
     footer_new: "新着商品",
     footer_bestseller: "ベストセラー",
     footer_faq: "FAQ",
-    footer_cs: "カスタマーサービス: youthroom.shop@gmail.com",
+    footer_cs: "カスタマーサービス: seoulonskin.shop@gmail.com",
     products_search_btn: "検索",
     products_category: "カテゴリー",
     products_popular: "人気順",

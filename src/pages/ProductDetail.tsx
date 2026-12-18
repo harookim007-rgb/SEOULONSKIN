@@ -99,7 +99,7 @@ const ProductDetail = () => {
   if (!product) return <div className="min-h-dvh"><Navigation /><div className="flex items-center justify-center py-32 text-sm text-muted-foreground">{t("pd_not_found")}</div></div>;
 
   const pdName = getLocalizedProductName(product, language) || product.name;
-  const pdDesc = (product.translations?.[language]?.description || product.description || `${pdName} — Youthroom K-Beauty`).toString().replace(/<[^>]*>/g, "").slice(0, 158);
+  const pdDesc = (product.translations?.[language]?.description || product.description || `${pdName} — SEOUL ON SKIN K-Beauty`).toString().replace(/<[^>]*>/g, "").slice(0, 158);
   const pdImage = product.image_url || product.thumbnail_url || undefined;
   const pdJsonLd = {
     "@context": "https://schema.org",
@@ -119,7 +119,7 @@ const ProductDetail = () => {
   return (
     <div className="min-h-dvh">
       <SEO
-        title={`${pdName} | Youthroom`.slice(0, 60)}
+        title={`${pdName} | SEOUL ON SKIN`.slice(0, 60)}
         description={pdDesc}
         path={`/products/${product.slug}`}
         image={pdImage}

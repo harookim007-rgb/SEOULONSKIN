@@ -3,20 +3,20 @@ import { useEffect, useState } from "react";
 // Multilingual rolling greeting — flag always in front, no trailing emojis.
 const greetings: { lang: string; flag: string; text: string }[] = [
   
-  { lang: "en", flag: "🇺🇸", text: "Hello, gorgeous! We're YOUTHROOM" },
-  { lang: "ja", flag: "🇯🇵", text: "こんにちは！YOUTHROOM です" },
+  { lang: "en", flag: "🇺🇸", text: "Hello, gorgeous! We're SEOUL ON SKIN" },
+  { lang: "ja", flag: "🇯🇵", text: "こんにちは！SEOUL ON SKIN です" },
   
-  { lang: "es", flag: "🇪🇸", text: "¡Hola, bella! Somos YOUTHROOM" },
-  { lang: "fr", flag: "🇫🇷", text: "Bonjour ! Nous sommes YOUTHROOM" },
-  { lang: "de", flag: "🇩🇪", text: "Hallo! Wir sind YOUTHROOM" },
-  { lang: "it", flag: "🇮🇹", text: "Ciao, bella! Siamo YOUTHROOM" },
-  { lang: "pt", flag: "🇧🇷", text: "Olá, linda! Somos a YOUTHROOM" },
-  { lang: "ru", flag: "🇷🇺", text: "Привет! Мы — YOUTHROOM" },
-  { lang: "hi", flag: "🇮🇳", text: "नमस्ते! हम YOUTHROOM हैं" },
-  { lang: "th", flag: "🇹🇭", text: "สวัสดี! เราคือ YOUTHROOM" },
-  { lang: "vi", flag: "🇻🇳", text: "Xin chào! Chúng tôi là YOUTHROOM" },
-  { lang: "tr", flag: "🇹🇷", text: "Merhaba güzelim! Biz YOUTHROOM" },
-  { lang: "id", flag: "🇮🇩", text: "Halo cantik! Kami YOUTHROOM" },
+  { lang: "es", flag: "🇪🇸", text: "¡Hola, bella! Somos SEOUL ON SKIN" },
+  { lang: "fr", flag: "🇫🇷", text: "Bonjour ! Nous sommes SEOUL ON SKIN" },
+  { lang: "de", flag: "🇩🇪", text: "Hallo! Wir sind SEOUL ON SKIN" },
+  { lang: "it", flag: "🇮🇹", text: "Ciao, bella! Siamo SEOUL ON SKIN" },
+  { lang: "pt", flag: "🇧🇷", text: "Olá, linda! Somos a SEOUL ON SKIN" },
+  { lang: "ru", flag: "🇷🇺", text: "Привет! Мы — SEOUL ON SKIN" },
+  { lang: "hi", flag: "🇮🇳", text: "नमस्ते! हम SEOUL ON SKIN हैं" },
+  { lang: "th", flag: "🇹🇭", text: "สวัสดี! เราคือ SEOUL ON SKIN" },
+  { lang: "vi", flag: "🇻🇳", text: "Xin chào! Chúng tôi là SEOUL ON SKIN" },
+  { lang: "tr", flag: "🇹🇷", text: "Merhaba güzelim! Biz SEOUL ON SKIN" },
+  { lang: "id", flag: "🇮🇩", text: "Halo cantik! Kami SEOUL ON SKIN" },
 ];
 
 const RollingGreeting = () => {

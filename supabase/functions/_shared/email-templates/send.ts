@@ -2,8 +2,8 @@
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 // The shop's own inbox: gets inquiry notices, failure alerts and copies of customer emails,
 // and is where customers' replies go (mail is sent from the verified youthroom.shop domain).
-export const ADMIN_NOTIFY_EMAIL = Deno.env.get("ADMIN_NOTIFY_EMAIL") || "youthroom.shop@gmail.com";
-const FROM = Deno.env.get("EMAIL_FROM") || "YOUTHROOM <hello@youthroom.shop>";
+export const ADMIN_NOTIFY_EMAIL = Deno.env.get("ADMIN_NOTIFY_EMAIL") || "seoulonskin.shop@gmail.com";
+const FROM = Deno.env.get("EMAIL_FROM") || "SEOUL ON SKIN <hello@youthroom.shop>";
 
 export interface SendArgs {
   to: string;
@@ -61,7 +61,7 @@ async function notifyAdmin(tag: string, body: string) {
       body: JSON.stringify({
         from: FROM,
         to: [ADMIN_NOTIFY_EMAIL],
-        subject: `[YOUTHROOM] Email send failed: ${tag}`,
+        subject: `[SEOUL ON SKIN] Email send failed: ${tag}`,
         html: `<pre style="font-family:monospace;font-size:12px;white-space:pre-wrap;">${body.replace(/[&<>]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;" }[c]!))}</pre>`,
       }),
     });

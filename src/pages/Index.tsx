@@ -6,6 +6,7 @@ import FloatingButtons from "@/components/FloatingButtons";
 import SEO from "@/components/SEO";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useDesign } from "@/hooks/useDesign";
+import { STORE_TITLE } from "@/lib/shop";
 
 const Index = () => {
   const { metaTitle, metaDescription, ogImage } = useSiteSettings();
@@ -14,15 +15,15 @@ const Index = () => {
     {
       "@context": "https://schema.org",
       "@type": "Organization",
-      name: "Youthroom",
+      name: "SEOUL ON SKIN",
       url: "https://youthroom.shop",
-      logo: "https://youthroom.shop/apple-touch-icon.png",
+      logo: "https://youthroom.shop/logo.png",
       sameAs: [],
     },
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      name: "Youthroom",
+      name: "SEOUL ON SKIN",
       url: "https://youthroom.shop",
       potentialAction: {
         "@type": "SearchAction",
@@ -41,8 +42,8 @@ const Index = () => {
       }}
     >
       <SEO
-        title={metaTitle || "Youthroom | Korean Beauty Boutique"}
-        description={metaDescription || "Discover elegant, natural K-Beauty. Curated Korean skincare, makeup, and body care with worldwide shipping and AI-personalized routines."}
+        title={metaTitle || STORE_TITLE}
+        description={metaDescription || "SEOUL ON SKIN — Seoul's beauty, on your skin. A K-Beauty cosmetic shop selling curated Korean skincare, makeup, hair and body care at honest prices, shipped worldwide."}
         path="/"
         image={ogImage || undefined}
         jsonLd={jsonLd}

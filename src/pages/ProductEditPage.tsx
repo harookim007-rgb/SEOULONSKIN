@@ -599,7 +599,7 @@ const ProductEditPage = () => {
                 <Input
                   value={form.cafe24_buy_url}
                   onChange={e => setForm({ ...form, cafe24_buy_url: e.target.value })}
-                  placeholder="https://bloomgrace.cafe24.com/item/..."
+                  placeholder="https://yourshop.cafe24.com/item/..."
                 />
                 {form.cafe24_buy_url.trim() && (
                   <a
