@@ -1,34 +1,52 @@
 import { Link } from "react-router-dom";
-import logoHeader from "@/assets/logo-header.png";
-import logoHero from "@/assets/logo-hero.png";
+import logoArt from "@/assets/logo-art.png";
+import logoTaegeuk from "@/assets/logo-taegeuk.png";
 import { STORE_NAME, STORE_TAGLINE } from "@/lib/shop";
 
 interface BrandLogoProps {
   size?: "sm" | "md" | "lg";
-  /** Kept for existing callers; the logo picture already contains the tagline. */
+  /** Show "K-BEAUTY COSMETIC SHOP" under the name. */
   showTagline?: boolean;
   className?: string;
   asLink?: boolean;
 }
 
-// The logo picture has a transparent background, so it sits on any page colour.
-// Each size is a largest height; the logo also shrinks to fit narrower spaces (max-w-full).
+// The logo is built from the skyline picture of the owner's logo plus real text:
+// the name and tagline use the menu's typeface (font-sans, semibold, uppercase) in black,
+// and the taegeuk circle from the logo stands in for the O of SEOUL.
+// The name's font size sets the logo's width; the skyline stretches to that width.
 const SIZES = {
-  sm: "max-h-[56px] xs:max-h-[64px]",
-  md: "max-h-[104px] xl:max-h-[124px]",
-  lg: "max-h-[150px] md:max-h-[200px]",
+  sm: { name: "text-[19px] xs:text-[21px]", tag: "text-[7px] xs:text-[7.5px] mt-[3px]" },
+  md: { name: "text-[28px] xl:text-[33px]", tag: "text-[9.5px] xl:text-[11px] mt-1" },
+  lg: { name: "text-[38px] md:text-[50px]", tag: "text-[12px] md:text-[15px] mt-1.5" },
 };
 
-const BrandLogo = ({ size = "md", className = "", asLink = true }: BrandLogoProps) => {
+const BrandLogo = ({ size = "md", showTagline = true, className = "", asLink = true }: BrandLogoProps) => {
+  const s = SIZES[size];
   const content = (
-    <img
-      src={size === "lg" ? logoHero : logoHeader}
-      alt={`${STORE_NAME} — ${STORE_TAGLINE}`}
-      width={size === "lg" ? 1600 : 829}
-      height={size === "lg" ? 540 : 280}
-      className={`block h-auto w-auto max-w-full shrink-0 select-none ${SIZES[size]} ${className}`}
-      draggable={false}
-    />
+    <span
+      role="img"
+      aria-label={`${STORE_NAME} — ${STORE_TAGLINE}`}
+      className={`inline-flex flex-col items-center select-none text-neutral-900 ${className}`}
+    >
+      {/* w-0 + min-w-full: the picture takes the text's width without widening the logo */}
+      <img src={logoArt} alt="" width={1000} height={195} className="block w-0 min-w-full h-auto" draggable={false} />
+      <span className={`${s.name} -mt-[0.06em] font-sans font-semibold uppercase tracking-[0.04em] leading-none whitespace-nowrap`} aria-hidden="true">
+        SE
+        <img
+          src={logoTaegeuk}
+          alt=""
+          className="inline-block h-[0.74em] w-[0.74em] align-[-0.02em] mx-[0.01em]"
+          draggable={false}
+        />
+        UL ON SKIN
+      </span>
+      {showTagline && (
+        <span className={`${s.tag} font-sans font-medium uppercase tracking-[0.32em] leading-none whitespace-nowrap text-neutral-800`} aria-hidden="true">
+          {STORE_TAGLINE}
+        </span>
+      )}
+    </span>
   );
 
   if (!asLink) return content;

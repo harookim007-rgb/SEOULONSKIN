@@ -82,8 +82,8 @@ const Navigation = () => {
         className={`${header.sticky ? "sticky top-0" : "relative"} z-50 w-full bg-background`}
         style={{ paddingTop: "env(safe-area-inset-top)", paddingLeft: "env(safe-area-inset-left)", paddingRight: "env(safe-area-inset-right)" }}
       >
-        {/* Full width with small side padding, so the logo sits close to the left edge */}
-        <div className="w-full flex h-[76px] lg:h-[118px] xl:h-[138px] items-center justify-between gap-2 px-2 sm:px-3 lg:px-5">
+        {/* Full width with small side padding; the logo sits a little in from the left edge */}
+        <div className="w-full flex h-[76px] lg:h-[118px] xl:h-[138px] items-center justify-between gap-2 px-2 sm:px-3 lg:pl-10 lg:pr-5 xl:pl-14">
           {/* Mobile menu toggle */}
           <button
             aria-label="Menu"
@@ -94,7 +94,7 @@ const Navigation = () => {
           </button>
 
           {/* Logo sits at the top left on every screen size */}
-          <div className="flex-1 lg:flex-none flex justify-start min-w-0 overflow-x-clip">
+          <div className="flex-1 lg:flex-none flex justify-start min-w-0 overflow-x-clip pl-1 sm:pl-2 lg:pl-0">
             <div className="relative min-w-0">
               <div className="lg:hidden">
                 <BrandLogo size="sm" showTagline={true} />
