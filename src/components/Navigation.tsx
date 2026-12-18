@@ -9,7 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage, Language } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import CartDrawer from "@/components/CartDrawer";
-import BrandLogo, { LOGO_PAPER } from "@/components/BrandLogo";
+import BrandLogo from "@/components/BrandLogo";
 import RollingGreeting from "@/components/RollingGreeting";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import HintBubble from "@/components/HintBubble";
@@ -35,11 +35,13 @@ const Navigation = () => {
   const { allowWishlist } = useSiteSettings();
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
+  const [pastBrand, setPastBrand] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50);
+    const onScroll = () => { setScrolled(window.scrollY > 50); setPastBrand(window.scrollY > 220); };
+    onScroll();
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -96,12 +98,11 @@ const Navigation = () => {
 
       <header
         className={`${header.sticky ? "sticky top-0" : "relative"} z-50 w-full transition-all duration-300 ${
-          scrolled ? "shadow-soft" : ""
+          scrolled ? "bg-background/95 backdrop-blur-xl shadow-soft" : "bg-background"
         }`}
-        /* Same colour as the logo picture's paper, so the logo has no visible box. */
-        style={{ backgroundColor: LOGO_PAPER, paddingTop: "env(safe-area-inset-top)", paddingLeft: "env(safe-area-inset-left)", paddingRight: "env(safe-area-inset-right)" }}
+        style={{ paddingTop: "env(safe-area-inset-top)", paddingLeft: "env(safe-area-inset-left)", paddingRight: "env(safe-area-inset-right)" }}
       >
-        <div className="container flex h-20 lg:h-28 xl:h-36 items-center justify-between gap-2 px-2 sm:px-3 md:px-6 lg:px-8">
+        <div className="container flex h-20 lg:h-28 xl:h-32 items-center justify-between gap-2 px-2 sm:px-3 md:px-6 lg:px-8">
           {/* Mobile menu toggle */}
           <button
             aria-label="Menu"
@@ -112,7 +113,10 @@ const Navigation = () => {
           </button>
 
           {/* Logo */}
-          <div className="flex-1 lg:flex-none flex justify-center lg:justify-start min-w-0 overflow-hidden">
+          {/* On the home page the big logo below is the brand; the header logo appears once it scrolls away. */}
+          <div className={`flex-1 lg:flex-none flex justify-center lg:justify-start min-w-0 overflow-hidden transition-opacity duration-500 ${
+            pathname === "/" && !pastBrand ? "opacity-0 pointer-events-none" : "opacity-100"
+          }`}>
             <div className="lg:hidden">
               <BrandLogo size="sm" showTagline={true} />
             </div>
