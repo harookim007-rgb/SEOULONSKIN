@@ -9,7 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage, Language } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import CartDrawer from "@/components/CartDrawer";
-import BrandLogo from "@/components/BrandLogo";
+import BrandLogo, { LOGO_PAPER } from "@/components/BrandLogo";
 import RollingGreeting from "@/components/RollingGreeting";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import HintBubble from "@/components/HintBubble";
@@ -96,13 +96,12 @@ const Navigation = () => {
 
       <header
         className={`${header.sticky ? "sticky top-0" : "relative"} z-50 w-full transition-all duration-300 ${
-          scrolled
-            ? "bg-background/95 backdrop-blur-xl shadow-soft"
-            : "bg-background"
+          scrolled ? "shadow-soft" : ""
         }`}
-        style={{ paddingTop: "env(safe-area-inset-top)", paddingLeft: "env(safe-area-inset-left)", paddingRight: "env(safe-area-inset-right)" }}
+        /* Same colour as the logo picture's paper, so the logo has no visible box. */
+        style={{ backgroundColor: LOGO_PAPER, paddingTop: "env(safe-area-inset-top)", paddingLeft: "env(safe-area-inset-left)", paddingRight: "env(safe-area-inset-right)" }}
       >
-        <div className="container flex h-20 lg:h-32 items-center justify-between gap-2 px-2 sm:px-3 md:px-6 lg:px-8">
+        <div className="container flex h-20 lg:h-28 xl:h-36 items-center justify-between gap-2 px-2 sm:px-3 md:px-6 lg:px-8">
           {/* Mobile menu toggle */}
           <button
             aria-label="Menu"

@@ -5,96 +5,55 @@ interface FallingPetalsProps {
   className?: string;
 }
 
-// Soft watercolor sakura petal / leaf — no stroke, ultra-refined gradient
-const PetalShape = ({ kind = "petal", tone = 0 }: { kind?: "petal" | "leaf"; tone?: number }) => {
-  const id = `${kind}Grad-${tone}-${Math.random().toString(36).slice(2, 7)}`;
+// Cherry blossom petal in the logo's pinks: a rounded petal with the notch at its tip.
+const PETAL_TONES = [
+  ["350 100% 97%", "347 72% 88%", "344 58% 79%"], // blush
+  ["352 90% 96%", "348 66% 85%", "345 52% 74%"],  // rose
+  ["20 70% 96%", "352 60% 89%", "346 48% 80%"],   // peach blossom
+];
 
-  if (kind === "leaf") {
-    // Muted sage / olive / soft jade — luxurious botanical palette
-    const stops = [
-      ["100 35% 92%", "120 28% 74%", "135 30% 54%"], // soft sage
-      ["85 30% 90%", "110 24% 68%", "140 28% 50%"],  // dusty olive
-      ["110 32% 93%", "125 26% 72%", "145 26% 56%"], // pale jade
-    ][tone % 3];
-    return (
-      <svg viewBox="-20 -20 40 40" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-        <defs>
-          <radialGradient id={id} cx="50%" cy="38%" r="78%">
-            <stop offset="0%" stopColor={`hsl(${stops[0]})`} stopOpacity="0.9" />
-            <stop offset="55%" stopColor={`hsl(${stops[1]})`} stopOpacity="0.78" />
-            <stop offset="100%" stopColor={`hsl(${stops[2]})`} stopOpacity="0.55" />
-          </radialGradient>
-        </defs>
-        <path
-          d="M0 -16 C 8 -10, 11 0, 8 9 C 4 14, 0 16, 0 16 C 0 16, -4 14, -8 9 C -11 0, -8 -10, 0 -16 Z"
-          fill={`url(#${id})`}
-        />
-        <path
-          d="M0 -13 L0 13"
-          stroke={`hsl(${stops[2]})`}
-          strokeWidth="0.4"
-          strokeOpacity="0.35"
-          fill="none"
-        />
-      </svg>
-    );
-  }
-
-  // Refined pink palettes — blush, rose, champagne-rose
-  const stops = [
-    ["348 100% 98%", "345 70% 91%", "345 55% 84%"], // blush
-    ["350 90% 97%", "348 65% 89%", "344 55% 82%"],  // rose
-    ["20 40% 96%", "350 50% 92%", "342 45% 85%"],   // champagne rose
-  ][tone % 3];
+const Petal = ({ tone, id }: { tone: number; id: string }) => {
+  const [a, b, c] = PETAL_TONES[tone % PETAL_TONES.length];
   return (
     <svg viewBox="-20 -20 40 40" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
       <defs>
-        <radialGradient id={id} cx="50%" cy="32%" r="72%">
-          <stop offset="0%" stopColor={`hsl(${stops[0]})`} stopOpacity="0.95" />
-          <stop offset="55%" stopColor={`hsl(${stops[1]})`} stopOpacity="0.82" />
-          <stop offset="100%" stopColor={`hsl(${stops[2]})`} stopOpacity="0.55" />
+        <radialGradient id={id} cx="50%" cy="70%" r="75%">
+          <stop offset="0%" stopColor={`hsl(${a})`} />
+          <stop offset="60%" stopColor={`hsl(${b})`} />
+          <stop offset="100%" stopColor={`hsl(${c})`} />
         </radialGradient>
       </defs>
       <path
-        d="M0 15 C -11 12, -15 2, -11 -7 C -7 -14, -2 -16, 0 -13 C 2 -16, 7 -14, 11 -7 C 15 2, 11 12, 0 15 Z"
+        d="M0 17 C -10 13, -15 3, -12 -7 C -10 -13, -5 -16, -2 -14 L 0 -10 L 2 -14 C 5 -16, 10 -13, 12 -7 C 15 3, 10 13, 0 17 Z"
         fill={`url(#${id})`}
       />
+      <path d="M0 15 C -1 6, -1 -2, 0 -9" stroke={`hsl(${c})`} strokeWidth="0.6" strokeOpacity="0.45" fill="none" />
     </svg>
   );
 };
 
-const FallingPetals = ({ count = 14, className = "" }: FallingPetalsProps) => {
+const FallingPetals = ({ count = 16, className = "" }: FallingPetalsProps) => {
   const petals = useMemo(
     () =>
-      Array.from({ length: count }).map((_, i) => ({
-        id: i,
-        left: Math.random() * 100,
-        // Slightly smaller, more refined sizes
-        size: 6 + Math.random() * 11,
-        // Slower, more luxurious drift
-        duration: 55 + Math.random() * 35,
-        delay: -Math.random() * 80,
-        // Wider gentle wind sway
-        sway: 100 + Math.random() * 160,
-        swayDir: Math.random() > 0.5 ? 1 : -1,
-        // Very slow side-to-side breeze
-        swaySpeed: 7 + Math.random() * 6,
-        // Softer, more subtle opacity
-        opacity: 0.18 + Math.random() * 0.22,
-        tone: i % 3,
-        // Finer, more dreamy blur
-        blur: 0.6 + Math.random() * 1.1,
-        // Mix: ~50% pink petals, ~50% green leaves
-        kind: (Math.random() < 0.5 ? "petal" : "leaf") as "petal" | "leaf",
-      })),
+      Array.from({ length: count }).map((_, i) => {
+        const duration = 14 + Math.random() * 12;
+        return {
+          id: `sakura-${i}-${Math.random().toString(36).slice(2, 7)}`,
+          left: Math.random() * 100,
+          size: 11 + Math.random() * 10,
+          duration,
+          delay: -Math.random() * duration, // start mid-fall so the screen is never empty
+          sway: (40 + Math.random() * 90) * (Math.random() > 0.5 ? 1 : -1),
+          swaySpeed: 3.5 + Math.random() * 3,
+          opacity: 0.55 + Math.random() * 0.35,
+          tone: i % PETAL_TONES.length,
+        };
+      }),
     [count]
   );
 
   return (
-    <div
-      className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
-      aria-hidden="true"
-    >
+    <div className={`pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden ${className}`} aria-hidden="true">
       {petals.map((p) => (
         <div
           key={p.id}
@@ -104,13 +63,11 @@ const FallingPetals = ({ count = 14, className = "" }: FallingPetalsProps) => {
             width: p.size,
             height: p.size,
             opacity: p.opacity,
-            filter: p.blur ? `blur(${p.blur}px)` : undefined,
             animation: `petal-fall ${p.duration}s linear ${p.delay}s infinite, petal-sway ${p.swaySpeed}s ease-in-out ${p.delay}s infinite alternate`,
-            // @ts-ignore
-            ["--sway" as any]: `${p.sway * p.swayDir}px`,
+            ["--sway" as string]: `${p.sway}px`,
           }}
         >
-          <PetalShape kind={p.kind} tone={p.tone} />
+          <Petal tone={p.tone} id={p.id} />
         </div>
       ))}
     </div>

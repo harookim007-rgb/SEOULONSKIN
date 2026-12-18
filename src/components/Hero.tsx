@@ -4,7 +4,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import FallingPetals from "@/components/FallingPetals";
 import BrandLogo from "@/components/BrandLogo";
 
 import heroImg1 from "@/assets/hero-luxury-1.jpg";
@@ -164,7 +163,6 @@ const Hero = ({ height = "normal", interval = 6 }: { height?: string; interval?:
 
 
 
-      <FallingPetals count={10} />
 
 
 
