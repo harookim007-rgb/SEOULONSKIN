@@ -1,5 +1,4 @@
 import Navigation from "@/components/Navigation";
-import BeautyConsultation from "@/components/BeautyConsultation";
 import HomeBlocks from "@/components/home/HomeBlocks";
 import Footer from "@/components/Footer";
 import FloatingButtons from "@/components/FloatingButtons";
@@ -52,7 +51,6 @@ const Index = () => {
       <HomeBlocks blocks={home.blocks} />
 
       <Footer />
-      <BeautyConsultation mode="modal" />
       <FloatingButtons />
     </div>
   );

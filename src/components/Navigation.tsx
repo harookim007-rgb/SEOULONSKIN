@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ShoppingBag, User, Menu, Search, Heart, Globe, X } from "lucide-react";
 import {
@@ -33,7 +33,6 @@ const Navigation = () => {
   const { t, language, setLanguage } = useLanguage();
   const { pathname } = useLocation();
   const { allowWishlist } = useSiteSettings();
-  const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -59,16 +58,6 @@ const Navigation = () => {
     return () => { mounted = false; supabase.removeChannel(ch); };
   }, []);
 
-  const openRoutine = () => {
-    setMobileOpen(false);
-    if (window.location.pathname !== "/") {
-      navigate("/");
-      setTimeout(() => window.dispatchEvent(new Event("open-beauty-advisor")), 300);
-    } else {
-      window.dispatchEvent(new Event("open-beauty-advisor"));
-    }
-  };
-
   // Resolve label: "nav_" keys use the built-in dictionary, anything else uses the
   // translations saved by the admin menu screen and falls back to the literal label
   const resolveLabel = (m: MenuItem) =>
@@ -76,14 +65,15 @@ const Navigation = () => {
 
   const navLinks: { to?: string; label: string; onClick?: () => void }[] = menuItems.length > 0
     ? menuItems.map((m) => {
-        if (m.link === "__routine__") return { label: resolveLabel(m), onClick: openRoutine };
+        // "__routine__" (set in 메뉴 관리) is the Make Your Routine page
+        if (m.link === "__routine__") return { to: "/routine", label: resolveLabel(m) };
         return { to: m.link, label: resolveLabel(m) };
       })
     : [
         { to: "/", label: t("nav_home") },
         { to: "/products", label: t("nav_products") },
         { to: "/ranking", label: t("nav_ranking") },
-        { label: t("nav_routine"), onClick: openRoutine },
+        { to: "/routine", label: t("nav_routine") },
         { to: "/contact", label: t("nav_contact") },
       ];
 

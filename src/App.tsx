@@ -23,6 +23,7 @@ import ReviewReminder from "./components/ReviewReminder";
 import { useDesign } from "./hooks/useDesign";
 import NotFound from "./pages/NotFound";
 import Ranking from "./pages/Ranking";
+import Routine from "./pages/Routine";
 import FallingPetals from "./components/FallingPetals";
 import ScatteredFlorals from "./components/FloralDecor";
 import LoginDialog from "./components/LoginDialog";
@@ -75,6 +76,7 @@ const App = () => (
               <Route path="/admin/design" element={<AdminDesign />} />
               <Route path="/admin/products/:id/edit" element={<ProductEditPage />} />
               <Route path="/ranking" element={<Ranking />} />
+              <Route path="/routine" element={<Routine />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

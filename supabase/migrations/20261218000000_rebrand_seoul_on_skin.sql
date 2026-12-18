@@ -33,7 +33,7 @@ SET settings = regexp_replace(
     )::jsonb;
 
 UPDATE public.site_settings
-SET settings = jsonb_set(settings, '{businessName}', '"SEOUL ON SKIN"')
+SET settings = jsonb_set(settings, '{businessName}', '"SEOULONSKIN(서울온스킨)"')
 WHERE id = 'default';
 
 -- 3) Payment details: old business / holder names become SEOUL ON SKIN.

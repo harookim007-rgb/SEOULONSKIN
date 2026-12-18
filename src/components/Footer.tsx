@@ -25,7 +25,6 @@ const Footer = () => {
         <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-8">
           <div className="space-y-4 col-span-2 md:col-span-2 lg:col-span-1">
             <BrandLogo size="md" showTagline={true} asLink={false} className="items-start" />
-            <p className="text-sm md:text-base text-muted-foreground leading-relaxed">{t("footer_desc")}</p>
           </div>
 
           <div className="space-y-3">

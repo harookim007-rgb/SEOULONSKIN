@@ -331,7 +331,7 @@ interface BeautyConsultationProps {
 }
 
 // "Find Your Perfect Match": skin diagnosis or hair match. Shown as a home section and as a
-// pop-up opened from the "Make your routine" menu and side tab (event "open-beauty-advisor").
+// pop-up when something dispatches "open-beauty-advisor". The menu and side tab open /routine.
 const BeautyConsultation = ({ mode }: BeautyConsultationProps) => {
   const { language } = useLanguage();
   const ui = consultTexts(language).ui;

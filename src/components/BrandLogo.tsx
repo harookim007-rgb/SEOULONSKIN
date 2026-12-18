@@ -24,8 +24,8 @@ const BrandLogo = ({ size = "md", className = "", asLink = true }: BrandLogoProp
     <img
       src={size === "lg" ? logoHero : logoHeader}
       alt={`${STORE_NAME} — ${STORE_TAGLINE}`}
-      width={size === "lg" ? 1621 : 807}
-      height={size === "lg" ? 522 : 260}
+      width={size === "lg" ? 1621 : 765}
+      height={size === "lg" ? 572 : 270}
       className={`block h-auto w-auto max-w-full shrink-0 select-none ${SIZES[size]} ${className}`}
       draggable={false}
     />

@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { useDesign } from "@/hooks/useDesign";
 import { useLanguage } from "@/contexts/LanguageContext";
 import SupportMessenger from "@/components/support/SupportMessenger";
@@ -19,9 +20,9 @@ const FloatingButtons = () => {
   const ui = consultTexts(language).ui;
   const { header } = useDesign();
 
-  const handleOpenAI = () => {
-    window.dispatchEvent(new Event("open-beauty-advisor"));
-  };
+  const navigate = useNavigate();
+  // The side tab opens the Make Your Routine page, like the menu item.
+  const handleOpenAI = () => navigate("/routine");
 
 
   if (!header.floating) return null;
