@@ -37,7 +37,7 @@ export type SiteDesign = {
 };
 
 export const defaultDesign: SiteDesign = {
-  colors: { primary: "350 32% 62%", background: "36 30% 97%", foreground: "24 18% 18%" },
+  colors: { primary: "152 80% 15%", background: "45 80% 97%", foreground: "152 70% 14%" },
   fonts: { heading: "Playfair Display", body: "Inter", scale: 100 },
   home: { blocks: defaultBlocks() },
   pages: normalizePages(null),
@@ -107,12 +107,19 @@ export const FONT_SCALES = [
 ];
 
 export const COLOR_PRESETS: { name: string; colors: SiteDesign["colors"] }[] = [
-  { name: "로즈 (기본)", colors: defaultDesign.colors },
+  { name: "서울 그린 (기본, 로고 색)", colors: defaultDesign.colors },
+  { name: "로즈", colors: { primary: "350 32% 61%", background: "36 30% 97%", foreground: "24 18% 18%" } },
   { name: "세이지", colors: { primary: "140 18% 45%", background: "80 20% 97%", foreground: "150 15% 16%" } },
   { name: "라벤더", colors: { primary: "265 30% 60%", background: "270 30% 98%", foreground: "265 20% 18%" } },
   { name: "모카", colors: { primary: "25 35% 42%", background: "35 35% 96%", foreground: "25 25% 15%" } },
   { name: "모노", colors: { primary: "0 0% 15%", background: "0 0% 100%", foreground: "0 0% 10%" } },
 ];
+
+// The colours that were the default before the logo palette. A saved design that still has
+// exactly these was never customised, so it follows the current default instead.
+const LEGACY_DEFAULT_COLORS = { primary: "350 32% 62%", background: "36 30% 97%", foreground: "24 18% 18%" };
+const isLegacyDefault = (c: any) =>
+  c && c.primary === LEGACY_DEFAULT_COLORS.primary && c.background === LEGACY_DEFAULT_COLORS.background && c.foreground === LEGACY_DEFAULT_COLORS.foreground;
 
 const HSL_RE = /^\d{1,3}(\.\d+)? \d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/;
 const isHsl = (v: unknown): v is string => typeof v === "string" && HSL_RE.test(v);
@@ -121,11 +128,12 @@ const isHsl = (v: unknown): v is string => typeof v === "string" && HSL_RE.test(
 export const normalizeDesign = (raw: unknown): SiteDesign => {
   const r = (raw && typeof raw === "object" ? raw : {}) as any;
   const d = defaultDesign;
+  const c = isLegacyDefault(r.colors) ? d.colors : r.colors;
   return {
     colors: {
-      primary: isHsl(r.colors?.primary) ? r.colors.primary : d.colors.primary,
-      background: isHsl(r.colors?.background) ? r.colors.background : d.colors.background,
-      foreground: isHsl(r.colors?.foreground) ? r.colors.foreground : d.colors.foreground,
+      primary: isHsl(c?.primary) ? c.primary : d.colors.primary,
+      background: isHsl(c?.background) ? c.background : d.colors.background,
+      foreground: isHsl(c?.foreground) ? c.foreground : d.colors.foreground,
     },
     fonts: {
       heading: HEADING_FONTS.includes(r.fonts?.heading) ? r.fonts.heading : d.fonts.heading,

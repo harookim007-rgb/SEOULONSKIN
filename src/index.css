@@ -22,58 +22,60 @@
 
 @layer base {
   :root {
-    --background: 36 30% 97%;
-    --foreground: 24 18% 18%;
+    /* Brand palette taken from the logo: its paper (cream), its letters (deep green)
+       and its cherry blossoms (blush, used only as a soft accent). */
+    --background: 45 80% 97%;
+    --foreground: 152 70% 14%;
 
     --card: 0 0% 100%;
-    --card-foreground: 24 18% 18%;
+    --card-foreground: 152 70% 14%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 24 18% 18%;
+    --popover-foreground: 152 70% 14%;
 
-    --primary: 350 32% 62%;
-    --primary-foreground: 0 0% 100%;
-    --primary-soft: 350 40% 94%;
+    --primary: 152 80% 15%;
+    --primary-foreground: 45 80% 97%;
+    --primary-soft: 350 60% 95%;
 
-    /* Warm champagne accents */
-    --sky: 36 35% 90%;
-    --sky-soft: 38 45% 96%;
-    --sky-deep: 28 25% 55%;
+    /* Warm cream accents */
+    --sky: 45 45% 91%;
+    --sky-soft: 45 70% 96%;
+    --sky-deep: 40 25% 52%;
 
-    --secondary: 28 22% 72%;
-    --secondary-foreground: 24 20% 20%;
-    --secondary-soft: 32 35% 95%;
+    --secondary: 42 28% 78%;
+    --secondary-foreground: 152 40% 16%;
+    --secondary-soft: 45 50% 95%;
 
-    --muted: 32 20% 95%;
-    --muted-foreground: 24 12% 42%;
+    --muted: 45 38% 93%;
+    --muted-foreground: 152 12% 34%;
 
-    --accent: 30 30% 93%;
-    --accent-foreground: 24 22% 25%;
+    --accent: 45 42% 91%;
+    --accent-foreground: 152 45% 18%;
 
     --destructive: 0 60% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 30 18% 90%;
-    --input: 30 18% 90%;
-    --ring: 350 32% 62%;
+    --border: 45 26% 85%;
+    --input: 45 26% 85%;
+    --ring: 152 80% 15%;
 
     --radius: 0.5rem;
 
     --font-heading: "Playfair Display";
     --font-body: "Inter";
 
-    --sidebar-background: 36 25% 97%;
-    --sidebar-foreground: 24 18% 18%;
-    --sidebar-primary: 350 32% 58%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 32 30% 95%;
-    --sidebar-accent-foreground: 24 22% 25%;
-    --sidebar-border: 30 18% 90%;
-    --sidebar-ring: 350 32% 62%;
+    --sidebar-background: 45 60% 97%;
+    --sidebar-foreground: 152 70% 14%;
+    --sidebar-primary: 152 80% 15%;
+    --sidebar-primary-foreground: 45 80% 97%;
+    --sidebar-accent: 45 42% 92%;
+    --sidebar-accent-foreground: 152 45% 18%;
+    --sidebar-border: 45 26% 85%;
+    --sidebar-ring: 152 80% 15%;
 
-    --shadow-soft: 0 2px 18px -4px hsl(24 25% 30% / 0.06);
-    --shadow-elegant: 0 10px 36px -12px hsl(24 30% 25% / 0.12);
-    --shadow-luxury: 0 24px 60px -16px hsl(24 30% 20% / 0.18);
+    --shadow-soft: 0 2px 18px -4px hsl(152 30% 15% / 0.07);
+    --shadow-elegant: 0 10px 36px -12px hsl(152 35% 14% / 0.13);
+    --shadow-luxury: 0 24px 60px -16px hsl(152 35% 12% / 0.2);
 
     --gradient-sky-pink: linear-gradient(135deg, hsl(38 45% 96%) 0%, hsl(32 35% 95%) 50%, hsl(350 40% 95%) 100%);
   }
