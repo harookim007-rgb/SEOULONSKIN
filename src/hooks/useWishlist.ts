@@ -14,17 +14,24 @@ const WISH_MSG = {
   zh: { login: "请先登录。", added: "已加入收藏！", removed: "已从收藏中移除。" },
 };
 
+// The last wishlist seen, so hearts on a newly opened page are right from the first paint.
+let lastWishlist: { userId: string; ids: string[] } | null = null;
+
 export const useWishlist = () => {
   const { user } = useAuth();
   const { language } = useLanguage();
   const msg = WISH_MSG[language] || WISH_MSG.en;
-  const [wishlistIds, setWishlistIds] = useState<string[]>([]);
+  const [wishlistIds, setWishlistState] = useState<string[]>(() => (user && lastWishlist?.userId === user.id ? lastWishlist.ids : []));
+  const setWishlistIds = useCallback((ids: string[]) => {
+    lastWishlist = user ? { userId: user.id, ids } : null;
+    setWishlistState(ids);
+  }, [user]);
 
   const fetchWishlist = useCallback(async () => {
     if (!user) { setWishlistIds([]); return; }
     const { data } = await supabase.from("wishlists").select("product_id").eq("user_id", user.id);
     setWishlistIds((data || []).map((w: any) => w.product_id));
-  }, [user]);
+  }, [user, setWishlistIds]);
 
   useEffect(() => { fetchWishlist(); }, [fetchWishlist]);
 

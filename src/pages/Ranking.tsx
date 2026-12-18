@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useProductQuery } from "@/hooks/useStoreData";
 import Navigation from "@/components/Navigation";
 import { PageBlocks } from "@/components/home/HomeBlocks";
 import Footer from "@/components/Footer";
@@ -108,66 +109,53 @@ type RankItem = { product: Product; salesCount: number };
 const Ranking = () => {
   const tr = useRankI18n();
   const [period, setPeriod] = useState<Period>("week");
-  const [items, setItems] = useState<RankItem[]>([]);
-  const [loading, setLoading] = useState(true);
   const periods: Period[] = ["week", "month"];
 
-  useEffect(() => {
-    let alive = true;
-    const load = async () => {
-      setLoading(true);
-      // 1. Top selling
-      const { data: salesResp } = await supabase.functions.invoke("top-selling-products", {
-        body: { p_skin_type: null, p_days: PERIOD_DAYS[period], p_limit: 100 },
-      });
-      const salesData = (salesResp as any)?.data ?? [];
-      // 2. Manually pinned products (always shown)
-      const { data: pinnedData } = await supabase
+  // Cached per period: switching Weekly / Monthly keeps the current list on screen (dimmed)
+  // until the other one is ready, and coming back shows it at once.
+  const { data, isFetching, isPlaceholderData } = useProductQuery<RankItem[]>(["ranking", period], async () => {
+    // 1. Top selling
+    const { data: salesResp } = await supabase.functions.invoke("top-selling-products", {
+      body: { p_skin_type: null, p_days: PERIOD_DAYS[period], p_limit: 100 },
+    });
+    const salesArr = (((salesResp as any)?.data ?? []) as any[]) || [];
+    // 2. Manually pinned products (always shown)
+    const { data: pinnedData } = await supabase
+      .from("products")
+      .select("id,name,slug,brand,price,original_price,image_url,thumbnail_url,is_active,manual_rank,translations")
+      .eq("is_active", true)
+      .not("manual_rank", "is", null)
+      .order("manual_rank", { ascending: true });
+
+    const salesIds = salesArr.map((r) => r.product_id);
+    const salesMap: Record<string, number> = {};
+    salesArr.forEach((r) => (salesMap[r.product_id] = Number(r.sales_count)));
+
+    let salesProducts: Product[] = [];
+    if (salesIds.length) {
+      const { data } = await supabase
         .from("products")
         .select("id,name,slug,brand,price,original_price,image_url,thumbnail_url,is_active,manual_rank,translations")
-        .eq("is_active", true)
-        .not("manual_rank", "is", null)
-        .order("manual_rank", { ascending: true });
+        .in("id", salesIds)
+        .eq("is_active", true);
+      salesProducts = (data || []) as Product[];
+    }
 
-      const salesArr = (salesData as any[]) || [];
-      const salesIds = salesArr.map((r) => r.product_id);
-      const salesMap: Record<string, number> = {};
-      salesArr.forEach((r) => (salesMap[r.product_id] = Number(r.sales_count)));
+    const byId: Record<string, Product> = {};
+    (pinnedData || []).forEach((p: any) => (byId[p.id] = p));
+    salesProducts.forEach((p) => { if (!byId[p.id]) byId[p.id] = p; });
 
-      let salesProducts: Product[] = [];
-      if (salesIds.length) {
-        const { data } = await supabase
-          .from("products")
-          .select("id,name,slug,brand,price,original_price,image_url,thumbnail_url,is_active,manual_rank,translations")
-          .in("id", salesIds)
-          .eq("is_active", true);
-        salesProducts = (data || []) as Product[];
-      }
-
-      if (!alive) return;
-
-      const byId: Record<string, Product> = {};
-      (pinnedData || []).forEach((p: any) => (byId[p.id] = p));
-      salesProducts.forEach((p) => { if (!byId[p.id]) byId[p.id] = p; });
-
-      const pinned = (pinnedData || []) as Product[];
-      const pinnedIds = new Set(pinned.map((p) => p.id));
-
-      const pinnedItems: RankItem[] = pinned.map((p) => ({
-        product: p, salesCount: salesMap[p.id] || 0,
-      }));
-
-      const salesItems: RankItem[] = salesArr
-        .filter((r) => byId[r.product_id] && !pinnedIds.has(r.product_id))
-        .map((r) => ({ product: byId[r.product_id], salesCount: Number(r.sales_count) }));
-
-      const final = [...pinnedItems, ...salesItems].slice(0, 30);
-      setItems(final);
-      setLoading(false);
-    };
-    load();
-    return () => { alive = false; };
-  }, [period]);
+    const pinned = (pinnedData || []) as Product[];
+    const pinnedIds = new Set(pinned.map((p) => p.id));
+    const pinnedItems: RankItem[] = pinned.map((p) => ({ product: p, salesCount: salesMap[p.id] || 0 }));
+    const salesItems: RankItem[] = salesArr
+      .filter((r) => byId[r.product_id] && !pinnedIds.has(r.product_id))
+      .map((r) => ({ product: byId[r.product_id], salesCount: Number(r.sales_count) }));
+    return [...pinnedItems, ...salesItems].slice(0, 30);
+  });
+  const items = data || [];
+  const loading = data === undefined;
+  const refining = isFetching && isPlaceholderData;
 
   const visible = useMemo(() => items.map((it, i) => ({ ...it, rank: i + 1 })), [items]);
 
@@ -184,7 +172,7 @@ const Ranking = () => {
         <div className="container max-w-5xl">
           <div className="mb-8 md:mb-10 text-center">
             <h1 className="text-3xl md:text-5xl font-serif font-semibold tracking-tight">{tr("title")}</h1>
-            <p className="mt-3 text-xs md:text-sm font-sans font-medium uppercase tracking-[0.25em] text-muted-foreground">Best of K-Beauty</p>
+            <p className="mt-3 text-xs md:text-sm font-sans font-medium uppercase tracking-[0.25em] text-muted-foreground">Popular Product</p>
           </div>
 
           <div className="mb-8 md:mb-10 flex justify-center border-b border-border">
@@ -216,7 +204,7 @@ const Ranking = () => {
           ) : visible.length === 0 ? (
             <div className="py-20 text-center text-muted-foreground text-sm">{tr("no_data")}</div>
           ) : (
-            <>
+            <div className={`transition-opacity duration-200 ${refining ? "opacity-60" : "opacity-100"}`}>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-8 md:gap-6">
                 {visible.slice(0, 3).map((r) => (
                   <PodiumCard key={r.product.id} rank={r.rank} salesCount={r.salesCount} product={r.product} soldLabel={tr("sold")} />
@@ -229,7 +217,7 @@ const Ranking = () => {
                   ))}
                 </div>
               )}
-            </>
+            </div>
           )}
         </div>
       </section>

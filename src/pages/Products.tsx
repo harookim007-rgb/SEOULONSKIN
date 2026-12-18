@@ -13,6 +13,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { localizeCategory } from "@/lib/categoryI18n";
 import { categoryIdsFor, childCategories, topCategories } from "@/lib/categoryTree";
 import { PRODUCT_GRID } from "@/lib/productGrid";
+import { useCategories, useProductQuery } from "@/hooks/useStoreData";
 
 const SUB_ALL: Record<string, string> = { en: "All", es: "Todo", de: "Alle", fr: "Tout", pt: "Tudo", ja: "すべて", zh: "全部" };
 const COUNT_LABEL: Record<string, string> = { en: "products", es: "productos", de: "Produkte", fr: "produits", pt: "produtos", ja: "件の商品", zh: "件商品" };
@@ -21,27 +22,24 @@ import { getLocalizedBrand, getLocalizedProductName } from "@/lib/productI18n";
 const Products = () => {
   const { t, language } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [products, setProducts] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isRefining, setIsRefining] = useState(false);
   const [search, setSearch] = useState(searchParams.get("q") || "");
   const [category, setCategory] = useState(searchParams.get("category") || "all");
   const [sort, setSort] = useState(searchParams.get("sort") || "popular");
   const saleOnly = searchParams.get("sale") === "1";
+  // Follow links that change ?category= / ?sort= while this page is already open (e.g. a menu link).
+  const urlCategory = searchParams.get("category") || "all";
+  const urlSort = searchParams.get("sort") || "popular";
+  useEffect(() => { setCategory(urlCategory); }, [urlCategory]);
+  useEffect(() => { setSort(urlSort); }, [urlSort]);
 
-  useEffect(() => {
-    supabase.from("categories").select("*").order("sort_order").then(({ data }) => setCategories(data || []));
-  }, []);
-
-  useEffect(() => {
-    // Wait for categories before applying a specific category filter, but
-    // do not block the initial "all" fetch on the categories request.
-    if (category !== "all" && categories.length === 0) return;
-
-    const fetchProducts = async () => {
-      if (products.length === 0) setIsLoading(true);
-      else setIsRefining(true);
+  // Categories and product lists are cached: coming back to this page, or switching between
+  // tabs already seen, shows the products at once; a new tab keeps the current grid (dimmed)
+  // until its products arrive instead of flashing a skeleton.
+  const categories: any[] = useCategories().data || [];
+  const needsCategories = category !== "all";
+  const { data: rawProducts, isFetching, isPlaceholderData } = useProductQuery(
+    ["list", category, sort, needsCategories ? categories.length : 0],
+    async () => {
       let query = supabase.from("products").select("*").eq("is_active", true);
       if (category !== "all") {
         // A top category also shows the products filed under its subcategories.
@@ -55,24 +53,26 @@ const Products = () => {
       else if (sort === "price-high") query = query.order("price", { ascending: false });
       else if (sort === "rating") query = query.order("rating", { ascending: false });
       const { data } = await query;
-      let list = data || [];
-      if (search.trim()) {
-        const q = search.trim().toLowerCase();
-        list = list.filter((p: any) => [
-          getLocalizedProductName(p, language),
-          getLocalizedBrand(p, language),
-          p.name,
-          p.brand,
-        ].some((v) => String(v || "").toLowerCase().includes(q)));
-      }
-      if (saleOnly) list = list.filter((p: any) => p.original_price && Number(p.original_price) > Number(p.price));
-      setProducts(list);
-      setIsLoading(false);
-      setIsRefining(false);
-    };
-    fetchProducts();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, search, sort, categories, saleOnly, language]);
+      return data || [];
+    },
+    !needsCategories || categories.length > 0,
+  );
+  const isLoading = rawProducts === undefined;
+  const isRefining = isFetching && isPlaceholderData;
+  const products = useMemo(() => {
+    let list: any[] = rawProducts || [];
+    if (search.trim()) {
+      const q = search.trim().toLowerCase();
+      list = list.filter((p: any) => [
+        getLocalizedProductName(p, language),
+        getLocalizedBrand(p, language),
+        p.name,
+        p.brand,
+      ].some((v) => String(v || "").toLowerCase().includes(q)));
+    }
+    if (saleOnly) list = list.filter((p: any) => p.original_price && Number(p.original_price) > Number(p.price));
+    return list;
+  }, [rawProducts, search, saleOnly, language]);
 
   const activeTop = useMemo(() => {
     const cat = categories.find(c => c.slug === category);
@@ -101,7 +101,6 @@ const Products = () => {
           {/* Header: title, then the category tabs underlined like a shop menu */}
           <div className="mb-6 md:mb-8 text-center">
             <h1 className="text-3xl md:text-5xl font-serif font-semibold tracking-tight">{t("products_title")}</h1>
-            <p className="mt-3 text-xs md:text-sm font-sans font-medium uppercase tracking-[0.25em] text-muted-foreground">K-Beauty · SEOUL ON SKIN</p>
           </div>
 
           <nav className="border-b border-border mb-4 md:mb-5">

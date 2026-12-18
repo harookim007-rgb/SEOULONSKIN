@@ -2,7 +2,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom";
+import { useLayoutEffect } from "react";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import Index from "./pages/Index";
@@ -31,6 +32,16 @@ import SiteGate from "./components/SiteGate";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false } } });
 
+// Opening a new page starts at its top (the browser's back/forward keeps its own position).
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+  const navType = useNavigationType();
+  useLayoutEffect(() => {
+    if (navType !== "POP") window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+  }, [pathname, navType]);
+  return null;
+};
+
 const GlobalPetals = () => {
   const { pathname } = useLocation();
   const { effects } = useDesign();
@@ -52,6 +63,7 @@ const App = () => (
           <AuthProvider>
             <SiteGate>
             <DesignApplier />
+            <ScrollToTop />
             <PopupHost />
             <ReviewReminder />
             <LoginDialog />

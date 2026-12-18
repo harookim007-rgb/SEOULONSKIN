@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useDesign } from "@/hooks/useDesign";
 import { DESIGN_FOCUS_MESSAGE } from "@/lib/homeBlocks";
@@ -15,7 +15,8 @@ const DesignApplier = () => {
   const design = useDesign();
   const isAdminPage = pathname.startsWith("/admin");
 
-  useEffect(() => {
+  // Before paint, so a page never shows one frame in the default colours first.
+  useLayoutEffect(() => {
     if (isAdminPage) clearDesign(); else applyDesign(design);
   }, [design, isAdminPage]);
 

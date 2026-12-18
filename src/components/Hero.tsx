@@ -1,6 +1,6 @@
 import { HERO_HEIGHTS } from "@/lib/design";
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useBanners } from "@/hooks/useStoreData";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -83,17 +83,12 @@ const heroTexts: Record<string, { titles: string[]; subtitles: string[] }> = {
 
 const Hero = ({ height = "normal", interval = 6 }: { height?: string; interval?: number }) => {
   const { t, language } = useLanguage();
-  const [banners, setBanners] = useState<any[]>([]);
+  // Cached (and remembered between visits) so the built-in placeholder slides never flash
+  // before the admin's banners.
+  const { data: bannerData, isFetched } = useBanners();
+  const banners = bannerData || [];
+  const bannersKnown = bannerData !== undefined || isFetched;
   const [current, setCurrent] = useState(0);
-
-  useEffect(() => {
-    // Same rule as the admin banner list: active, and inside the optional start/end dates.
-    const now = new Date().toISOString().slice(0, 19) + "Z";
-    supabase.from("banners").select("*").eq("is_active", true)
-      .or(`starts_at.is.null,starts_at.lte.${now}`).or(`expires_at.is.null,expires_at.gte.${now}`)
-      .order("sort_order")
-      .then(({ data }) => setBanners(data || []));
-  }, []);
 
   const containsHangul = (v?: string | null) => /[가-힣]/.test(v || "");
 
@@ -123,6 +118,8 @@ const Hero = ({ height = "normal", interval = 6 }: { height?: string; interval?:
 
   const slides = translatedBanners.length > 0
     ? translatedBanners
+    : !bannersKnown
+    ? []
     : fallbackSlides.map((s, i) => ({
         image: s.image,
         title: texts.titles[i] || texts.titles[0],
@@ -141,7 +138,7 @@ const Hero = ({ height = "normal", interval = 6 }: { height?: string; interval?:
     return () => clearInterval(timer);
   }, [slides.length, paused, interval]);
 
-  const slide = slides[current];
+  const slide = slides[current] || slides[0];
 
   return (
     <section
@@ -150,6 +147,8 @@ const Hero = ({ height = "normal", interval = 6 }: { height?: string; interval?:
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
+      {/* First visit only: an empty frame of the same size while the banners load. */}
+      {!slide && <div className="absolute inset-0 bg-muted/40" />}
       {slides.map((s, i) => (
         <div
           key={i}
@@ -166,7 +165,7 @@ const Hero = ({ height = "normal", interval = 6 }: { height?: string; interval?:
 
 
 
-      <div className="relative z-10 h-full flex items-center">
+      {slide && <div className="relative z-10 h-full flex items-center">
         <div className="container px-4 md:px-8 lg:px-12">
           <div className="max-w-2xl space-y-4 md:space-y-6">
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-serif font-bold text-foreground leading-[1.12] whitespace-pre-line drop-shadow-[0_2px_8px_rgba(255,255,255,0.6)]">
@@ -194,7 +193,7 @@ const Hero = ({ height = "normal", interval = 6 }: { height?: string; interval?:
             </div>
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* Slide indicators */}
       {slides.length > 1 && (

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { storedQueryOptions } from "@/lib/storedQuery";
 
 export type SiteSettings = {
   maintenanceMode: boolean;
@@ -41,8 +42,18 @@ export const fetchSiteSettings = async (): Promise<SiteSettings> => {
   return { ...defaultSiteSettings, ...((data?.settings as Partial<SiteSettings>) || {}) };
 };
 
-// Falls back to the defaults while loading or if the settings cannot be read.
+// Starts from the copy saved by the last visit (so the design does not flash from the defaults),
+// refreshes in the background, and falls back to the defaults if the settings cannot be read.
+const settingsQuery = () => storedQueryOptions("site-settings", fetchSiteSettings);
+
 export const useSiteSettings = (): SiteSettings => {
-  const { data } = useQuery({ queryKey: SITE_SETTINGS_KEY, queryFn: fetchSiteSettings, staleTime: 60_000 });
+  const { data } = useQuery(settingsQuery());
   return data ?? defaultSiteSettings;
+};
+
+// True once real settings are known (saved copy or first answer). Used to hold the very first
+// paint of a first-time visitor for a moment instead of showing the default design.
+export const useSiteSettingsReady = (): boolean => {
+  const { data, isError } = useQuery(settingsQuery());
+  return data !== undefined || isError;
 };

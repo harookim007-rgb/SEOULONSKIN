@@ -1,5 +1,6 @@
 import { PRODUCT_GRID } from "@/lib/productGrid";
 import { useState, useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -47,60 +48,90 @@ const ProductDetail = () => {
   const { isWishlisted, toggleWishlist } = useWishlist();
   const { allowReviews } = useSiteSettings();
   const { t, language } = useLanguage();
-  const [product, setProduct] = useState<any>(null);
-  const [related, setRelated] = useState<any[]>([]);
-  const [reviews, setReviews] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [filterRating, setFilterRating] = useState(0);
   const [addedOpen, setAddedOpen] = useState(false);
   const AD = ADDED_I18N[language] || ADDED_I18N.en;
 
-
-  const loadProduct = async () => {
-    const { data } = await supabase.from("products").select("*, categories(*)").eq("slug", slug).single();
-    setProduct(data);
-    if (data) {
-      fetchReviews(data.id);
-      if (data.related_product_ids?.length) {
-        const { data: rel } = await supabase
-          .from("products")
-          .select("*")
-          .in("id", data.related_product_ids)
-          .eq("is_active", true);
-        setRelated(rel || []);
-      } else {
-        setRelated([]);
+  // The product usually is already in a cached list (the card that was clicked): show it at
+  // once instead of a loading screen, and fill in the rest when the full row arrives.
+  const fromLists = () => {
+    for (const [, list] of queryClient.getQueriesData<any>({ queryKey: ["products"] })) {
+      const arr = Array.isArray(list) ? list : Array.isArray(list?.items) ? list.items : null;
+      const hit = arr?.find((p: any) => p?.slug === slug && "description" in p);
+      if (hit) {
+        const cats = queryClient.getQueryData<any[]>(["categories"]) || [];
+        return { ...hit, categories: cats.find(c => c.id === hit.category_id) || null };
       }
     }
-    setIsLoading(false);
+    return undefined;
   };
+  const { data: product, isPending } = useQuery({
+    queryKey: ["product", slug],
+    queryFn: async () => {
+      const { data } = await supabase.from("products").select("*, categories(*)").eq("slug", slug).maybeSingle();
+      return data ?? null;
+    },
+    placeholderData: fromLists,
+    staleTime: 30_000,
+    gcTime: 30 * 60_000,
+  });
+  const productId: string | undefined = product?.id;
+  const relatedIds: string[] = product?.related_product_ids || [];
+  const { data: related = [] } = useQuery({
+    queryKey: ["products", "related", relatedIds.join(",")],
+    queryFn: async () => {
+      const { data } = await supabase.from("products").select("*").in("id", relatedIds).eq("is_active", true);
+      return data || [];
+    },
+    enabled: relatedIds.length > 0,
+    staleTime: 60_000,
+  });
+  const { data: reviews = [] } = useQuery({
+    queryKey: ["reviews", productId],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("reviews")
+        .select("*, profiles(display_name)")
+        .eq("product_id", productId!)
+        .order("created_at", { ascending: false });
+      return data || [];
+    },
+    enabled: !!productId,
+    staleTime: 30_000,
+  });
 
   useEffect(() => {
-    loadProduct();
     // Realtime sync: refetch when this product is updated by admin
     const ch = supabase
       .channel(`product-${slug}`)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "products" }, (payload: any) => {
-        if (payload.new?.slug === slug || payload.old?.slug === slug) loadProduct();
+        if (payload.new?.slug === slug || payload.old?.slug === slug) queryClient.invalidateQueries({ queryKey: ["product", slug] });
       })
       .subscribe();
     return () => { supabase.removeChannel(ch); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug]);
-
-  const fetchReviews = async (productId: string) => {
-    const { data } = await supabase
-      .from("reviews")
-      .select("*, profiles(display_name)")
-      .eq("product_id", productId)
-      .order("created_at", { ascending: false });
-    setReviews(data || []);
-  };
+  }, [slug, queryClient]);
 
   const filteredReviews = filterRating > 0 ? reviews.filter(r => r.rating === filterRating) : reviews;
   const dateFmt = language === "de" ? "de-DE" : language === "es" ? "es-ES" : language === "fr" ? "fr-FR" : language === "pt" ? "pt-BR" : language === "ja" ? "ja-JP" : language === "zh" ? "zh-CN" : "en-US";
 
-  if (isLoading) return <div className="min-h-dvh"><Navigation /><div className="flex items-center justify-center py-32 text-sm text-muted-foreground">{t("pd_loading")}</div></div>;
+  // Only reached when the product is not in any list yet (e.g. a shared link): a quiet skeleton
+  // in the page's own layout rather than a "Loading..." screen.
+  if (isPending && !product) return (
+    <div className="min-h-dvh">
+      <Navigation />
+      <section className="py-8 md:py-16 px-4 md:px-6 lg:px-8">
+        <div className="container max-w-6xl grid md:grid-cols-2 gap-8 md:gap-16">
+          <div className="aspect-square bg-muted/50 animate-pulse" />
+          <div className="space-y-4 md:py-8">
+            <div className="h-3 w-24 bg-muted animate-pulse" />
+            <div className="h-8 w-3/4 bg-muted animate-pulse" />
+            <div className="h-6 w-32 bg-muted animate-pulse" />
+          </div>
+        </div>
+      </section>
+    </div>
+  );
   if (!product) return <div className="min-h-dvh"><Navigation /><div className="flex items-center justify-center py-32 text-sm text-muted-foreground">{t("pd_not_found")}</div></div>;
 
   const pdName = getLocalizedProductName(product, language) || product.name;

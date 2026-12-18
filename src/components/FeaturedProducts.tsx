@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useCategories, useProductQuery } from "@/hooks/useStoreData";
 import { Link } from "react-router-dom";
 import ProductCard from "@/components/ProductCard";
 import { ArrowRight } from "lucide-react";
@@ -27,29 +27,24 @@ interface FeaturedProductsProps {
 const FeaturedProducts = ({ source = "featured", categoryId = "", limit = 10, columns = 5, title = "", subtitle = "" }: FeaturedProductsProps) => {
   const gridClass = GRID[columns] || GRID[5];
   const { t, language } = useLanguage();
-  const [products, setProducts] = useState<any[]>([]);
-  const [category, setCategory] = useState<any>(null);
-
-  useEffect(() => {
-    const load = async () => {
-      let query = supabase.from("products").select("*").eq("is_active", true);
-      if (source === "featured") query = query.eq("is_featured", true);
-      if (source === "category") {
-        if (!categoryId) { setProducts([]); setCategory(null); return; }
-        // A top category also includes its subcategories.
-        const { data: cats } = await supabase.from("categories").select("*");
-        const cat = (cats || []).find(c => c.id === categoryId) || null;
-        setCategory(cat);
-        query = query.in("category_id", cat ? categoryIdsFor(cats || [], cat.slug) : [categoryId]);
-      }
-      query = source === "ranking"
-        ? query.order("manual_rank", { ascending: true, nullsFirst: false }).order("review_count", { ascending: false })
-        : query.order("created_at", { ascending: false });
-      const { data } = await query.limit(limit);
-      setProducts(data || []);
-    };
-    load();
-  }, [source, categoryId, limit]);
+  // Cached per block so returning to the home page shows the products at once.
+  const { data: categories } = useCategories();
+  const category = source === "category" ? (categories || []).find((c: any) => c.id === categoryId) || null : null;
+  const { data: productData } = useProductQuery(["home", source, categoryId, limit, source === "category" ? !!categories : true], async () => {
+    let query = supabase.from("products").select("*").eq("is_active", true);
+    if (source === "featured") query = query.eq("is_featured", true);
+    if (source === "category") {
+      if (!categoryId) return [];
+      // A top category also includes its subcategories.
+      query = query.in("category_id", category ? categoryIdsFor(categories || [], category.slug) : [categoryId]);
+    }
+    query = source === "ranking"
+      ? query.order("manual_rank", { ascending: true, nullsFirst: false }).order("review_count", { ascending: false })
+      : query.order("created_at", { ascending: false });
+    const { data } = await query.limit(limit);
+    return data || [];
+  }, source !== "category" || !!categories);
+  const products: any[] = productData || [];
 
   const isFeatured = source === "featured";
   const heading = title.trim()

@@ -36,11 +36,19 @@ const CART_MSG = {
 const CART_CHANGED = "cart-changed";
 const announceChange = () => window.dispatchEvent(new Event(CART_CHANGED));
 
+// The last cart seen, so a page that opens starts from it (the header count does not blink
+// from 0 on every page change) while it refreshes.
+let lastCart: { userId: string; items: CartItem[] } | null = null;
+
 export const useCart = () => {
   const { user } = useAuth();
   const { language } = useLanguage();
   const msg = CART_MSG[language] || CART_MSG.en;
-  const [items, setItems] = useState<CartItem[]>([]);
+  const [items, setItemsState] = useState<CartItem[]>(() => (user && lastCart?.userId === user.id ? lastCart.items : []));
+  const setItems = useCallback((next: CartItem[]) => {
+    lastCart = user ? { userId: user.id, items: next } : null;
+    setItemsState(next);
+  }, [user]);
   const [isLoading, setIsLoading] = useState(false);
   const [adding, setAdding] = useState(false);
 
@@ -53,7 +61,7 @@ export const useCart = () => {
       .eq("user_id", user.id);
     setItems((data || []).map((item: any) => ({ ...item, product: item.products })));
     setIsLoading(false);
-  }, [user]);
+  }, [user, setItems]);
 
   useEffect(() => {
     fetchCart();

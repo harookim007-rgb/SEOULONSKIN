@@ -25,7 +25,8 @@ const langLabels: Record<Language, string> = {
   en: "English", es: "Español", de: "Deutsch", fr: "Français", pt: "Português", ja: "日本語", zh: "中文", 
 };
 
-type MenuItem = { id: string; label: string; link: string; sort_order: number; is_visible: boolean; translations?: Record<string, string> | null };
+import { useQueryClient } from "@tanstack/react-query";
+import { MENU_KEY, useMenuItems, type MenuItem } from "@/hooks/useStoreData";
 
 const Navigation = () => {
   const { user, isAdmin } = useAuth();
@@ -34,30 +35,30 @@ const Navigation = () => {
   const { pathname } = useLocation();
   const { allowWishlist } = useSiteSettings();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
-
-
-  // Task 10: dynamic menu from DB
+  // Menu from 메뉴 관리, cached across pages and visits so the header never flashes the
+  // built-in menu first; admin edits arrive live.
+  const queryClient = useQueryClient();
+  const { data: menuData, isFetched: menuFetched } = useMenuItems();
+  const menuItems = menuData || [];
   useEffect(() => {
-    let mounted = true;
-    supabase.from("menu_items").select("*").eq("is_visible", true).order("sort_order")
-      .then(({ data }) => { if (mounted && data) setMenuItems(data as MenuItem[]); });
     const ch = supabase
-      .channel("menu-items-live")
+      .channel(`menu-items-live-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "menu_items" }, () => {
-        supabase.from("menu_items").select("*").eq("is_visible", true).order("sort_order")
-          .then(({ data }) => { if (mounted && data) setMenuItems(data as MenuItem[]); });
+        queryClient.invalidateQueries({ queryKey: [MENU_KEY] });
       })
       .subscribe();
-    return () => { mounted = false; supabase.removeChannel(ch); };
-  }, []);
+    return () => { supabase.removeChannel(ch); };
+  }, [queryClient]);
 
   // Resolve label: "nav_" keys use the built-in dictionary, anything else uses the
   // translations saved by the admin menu screen and falls back to the literal label
   const resolveLabel = (m: MenuItem) =>
     m.label.startsWith("nav_") ? (t as any)(m.label) : m.translations?.[language] || m.label;
 
-  const navLinks: { to?: string; label: string; onClick?: () => void }[] = menuItems.length > 0
+  // Until the menu is known (first visit only), show no links rather than the built-in ones.
+  const navLinks: { to?: string; label: string; onClick?: () => void }[] = menuData === undefined && !menuFetched
+    ? []
+    : menuItems.length > 0
     ? menuItems.map((m) => {
         // "__routine__" (set in 메뉴 관리) is the Make Your Routine page
         if (m.link === "__routine__") return { to: "/routine", label: resolveLabel(m) };

@@ -5,7 +5,7 @@ import Hero from "@/components/Hero";
 import FeaturedProducts from "@/components/FeaturedProducts";
 import BeautyConsultation from "@/components/BeautyConsultation";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { supabase } from "@/integrations/supabase/client";
+import { useCategories } from "@/hooks/useStoreData";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useDesign } from "@/hooks/useDesign";
 import { localizeCategory } from "@/lib/categoryI18n";
@@ -76,10 +76,7 @@ const youtubeId = (url: string) => url.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\
 
 const CategoryLinks = ({ title }: { title: string }) => {
   const { t, language } = useLanguage();
-  const [categories, setCategories] = useState<any[]>([]);
-  useEffect(() => {
-    supabase.from("categories").select("*").order("sort_order").then(({ data }) => setCategories(data || []));
-  }, []);
+  const categories = useCategories().data || [];
   if (categories.length === 0) return null;
   return (
     <div className="container px-4 md:px-8">

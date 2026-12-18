@@ -1,8 +1,8 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage, type Language } from "@/contexts/LanguageContext";
-import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { useSiteSettings, useSiteSettingsReady } from "@/hooks/useSiteSettings";
 import BrandLogo from "@/components/BrandLogo";
 
 const maintenanceText: Record<Language, { title: string; desc: string }> = {
@@ -21,6 +21,15 @@ const SiteGate = ({ children }: { children: ReactNode }) => {
   const { isAdmin, isLoading } = useAuth();
   const { language } = useLanguage();
   const { maintenanceMode, googleAnalyticsId } = useSiteSettings();
+  const ready = useSiteSettingsReady();
+  // A first-time visitor has no saved settings yet: wait briefly for them rather than painting
+  // the default design and then switching. Never wait more than 2.5 s.
+  const [waitedEnough, setWaitedEnough] = useState(false);
+  useEffect(() => {
+    if (ready) return;
+    const t = window.setTimeout(() => setWaitedEnough(true), 2500);
+    return () => window.clearTimeout(t);
+  }, [ready]);
 
   useEffect(() => {
     if (!/^G-[A-Z0-9]+$/i.test(googleAnalyticsId) || document.getElementById("ga-script")) return;
@@ -38,6 +47,7 @@ const SiteGate = ({ children }: { children: ReactNode }) => {
 
   // Admins keep full access, and the sign-in page stays reachable so they can log in.
   const exempt = pathname.startsWith("/admin") || pathname.startsWith("/auth");
+  if (!ready && !waitedEnough && !pathname.startsWith("/admin")) return <div className="min-h-dvh bg-background" />;
   if (maintenanceMode && !exempt && !isAdmin) {
     if (isLoading) return null;
     const text = maintenanceText[language] || maintenanceText.en;
