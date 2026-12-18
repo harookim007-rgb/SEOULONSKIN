@@ -194,6 +194,14 @@
   100% { margin-left: calc(var(--sway, 60px) * 0.5); }
 }
 
+/* Top greeting bar: each new line rises in softly */
+.greeting-in { animation: greeting-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes greeting-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .greeting-in { animation: none; } }
+
 /* Tapped petal: small pieces scatter and fade */
 .petal-fragment {
   margin: -3px 0 0 -2.5px;
