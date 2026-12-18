@@ -193,6 +193,29 @@
   100% { margin-left: calc(var(--sway, 60px) * 0.5); }
 }
 
+/* Tapped petal: small pieces scatter and fade */
+.petal-fragment {
+  margin: -3px 0 0 -2.5px;
+  opacity: 0;
+  animation: petal-fragment 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes petal-fragment {
+  0% { opacity: 0.9; transform: translate(0, 0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 10px)) rotate(var(--rot)) scale(0.4); }
+}
+/* ...and soft hearts float up and fade */
+.petal-heart {
+  left: 0; top: 0;
+  translate: -50% -50%;
+  opacity: 0;
+  animation: petal-heart 1.3s ease-out forwards;
+}
+@keyframes petal-heart {
+  0% { opacity: 0; transform: translate(var(--dx), 0) scale(0.4); }
+  25% { opacity: 0.85; transform: translate(var(--dx), -10px) scale(1); }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * 1.4), -46px) scale(0.9); }
+}
+
 /* WebView / KakaoTalk compatibility */
 @supports (-webkit-touch-callout: none) {
   .h-screen, [style*="100vh"] {

@@ -38,8 +38,8 @@ const GlobalPetals = () => {
   return (
     <>
       <ScatteredFlorals count={7} />
-      {/* Above the page content (z-40) but below the header (z-50) and dialogs; clicks pass through. */}
-      <div className="pointer-events-none fixed inset-0 z-40">
+      {/* Over the page (z-30), under the header (z-50) and dialogs. Only the petals themselves catch clicks. */}
+      <div className="pointer-events-none fixed inset-0 z-30">
         <FallingPetals count={16} />
       </div>
     </>

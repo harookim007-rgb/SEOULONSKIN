@@ -110,8 +110,8 @@ const Navigation = () => {
             {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
 
-          {/* Logo */}
-          <div className="flex-1 lg:flex-none flex justify-center lg:justify-start min-w-0 overflow-hidden">
+          {/* Logo sits at the top left on every screen size */}
+          <div className="flex-1 lg:flex-none flex justify-start min-w-0 overflow-hidden">
             <div className="lg:hidden">
               <BrandLogo size="sm" showTagline={true} />
             </div>
