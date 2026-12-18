@@ -181,10 +181,10 @@
 
 @keyframes petal-fall {
   0% {
-    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    transform: translate3d(0, var(--fall-from, -10vh), 0) rotate(0deg);
   }
   100% {
-    transform: translate3d(0, 110vh, 0) rotate(360deg);
+    transform: translate3d(0, var(--fall-to, 110vh), 0) rotate(360deg);
   }
 }
 

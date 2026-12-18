@@ -10,6 +10,7 @@ import { useLanguage, Language } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import CartDrawer from "@/components/CartDrawer";
 import BrandLogo from "@/components/BrandLogo";
+import FallingPetals from "@/components/FallingPetals";
 import RollingGreeting from "@/components/RollingGreeting";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import HintBubble from "@/components/HintBubble";
@@ -29,7 +30,7 @@ type MenuItem = { id: string; label: string; link: string; sort_order: number; i
 
 const Navigation = () => {
   const { user, isAdmin } = useAuth();
-  const { header } = useDesign();
+  const { header, effects } = useDesign();
   const { t, language, setLanguage } = useLanguage();
   const { pathname } = useLocation();
   const { allowWishlist } = useSiteSettings();
@@ -101,12 +102,16 @@ const Navigation = () => {
           </button>
 
           {/* Logo sits at the top left on every screen size */}
-          <div className="flex-1 lg:flex-none flex justify-start min-w-0 overflow-hidden">
-            <div className="lg:hidden">
-              <BrandLogo size="sm" showTagline={true} />
-            </div>
-            <div className="hidden lg:block">
-              <BrandLogo size="md" showTagline={true} />
+          <div className="flex-1 lg:flex-none flex justify-start min-w-0 overflow-x-clip">
+            <div className="relative min-w-0">
+              <div className="lg:hidden">
+                <BrandLogo size="sm" showTagline={true} />
+              </div>
+              <div className="hidden lg:block">
+                <BrandLogo size="md" showTagline={true} />
+              </div>
+              {/* Cherry blossom petals fall only over the logo (디자인 > 꽃잎 효과) */}
+              {effects.petals && <FallingPetals count={9} compact />}
             </div>
           </div>
 

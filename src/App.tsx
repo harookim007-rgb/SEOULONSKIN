@@ -24,7 +24,6 @@ import { useDesign } from "./hooks/useDesign";
 import NotFound from "./pages/NotFound";
 import Ranking from "./pages/Ranking";
 import Routine from "./pages/Routine";
-import FallingPetals from "./components/FallingPetals";
 import ScatteredFlorals from "./components/FloralDecor";
 import LoginDialog from "./components/LoginDialog";
 import Cafe24Handoff from "./components/Cafe24Handoff";
@@ -39,10 +38,6 @@ const GlobalPetals = () => {
   return (
     <>
       <ScatteredFlorals count={7} />
-      {/* Over the page (z-30), under the header (z-50) and dialogs. Only the petals themselves catch clicks. */}
-      <div className="pointer-events-none fixed inset-0 z-30">
-        <FallingPetals count={16} />
-      </div>
     </>
   );
 };
