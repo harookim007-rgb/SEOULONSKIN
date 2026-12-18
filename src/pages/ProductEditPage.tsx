@@ -430,6 +430,7 @@ const ProductEditPage = () => {
     categories: categories.find(c => c.id === form.category_id) || null,
     benefits: form.benefits,
     related_product_ids: form.related_product_ids,
+    ingredients: form.ingredients,
   };
 
   return (

@@ -24,7 +24,9 @@ export const GradeDot = ({ grade, className = "" }: { grade: number | null; clas
 
 type SheetState = { title: string; items: Ingredient[] } | null;
 
-const IngredientAnalysis = ({ value }: { value: unknown }) => {
+// compact: the short version shown next to the price (composition, flagged groups and the main
+// purposes) with a link to the full analysis further down the page.
+const IngredientAnalysis = ({ value, compact = false, moreHref }: { value: unknown; compact?: boolean; moreHref?: string }) => {
   const { language } = useLanguage();
   const tx = ingredientUi(language);
   const data = useMemo(() => readProductIngredients(value), [value]);
@@ -49,12 +51,24 @@ const IngredientAnalysis = ({ value }: { value: unknown }) => {
   const sep = language === "ja" ? "・" : language === "zh" ? "、" : ", ";
 
   return (
-    <section className="font-sans">
-      <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">{tx("section")}</h2>
+    <section className={`font-sans ${compact ? "rounded-xl border border-border p-4 md:p-5" : ""}`}>
+      {compact ? (
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-sm md:text-base font-semibold uppercase tracking-[0.12em]">{tx("section")}</h3>
+          {moreHref && (
+            <a href={moreHref} onClick={e => { e.preventDefault(); document.getElementById(moreHref.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
+              className="flex items-center gap-0.5 text-xs md:text-sm text-muted-foreground hover:text-foreground">
+              {tx("viewAll")}<ChevronRight className="h-4 w-4" />
+            </a>
+          )}
+        </div>
+      ) : (
+        <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">{tx("section")}</h2>
+      )}
 
       {/* Composition by grade */}
-      <h3 className="mt-8 text-base md:text-lg font-semibold">{tx("composition")}</h3>
-      <div className="mt-4 -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide">
+      {!compact && <h3 className="mt-8 text-base md:text-lg font-semibold">{tx("composition")}</h3>}
+      <div className={`${compact ? "mt-3" : "mt-4"} -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide`}>
         {chips.map(c => {
           const items = c.band === "all" ? a.items : a.bands[c.band];
           const zero = c.count === 0;
@@ -64,7 +78,7 @@ const IngredientAnalysis = ({ value }: { value: unknown }) => {
               type="button"
               disabled={zero}
               onClick={() => open(c.band === "all" ? tx("allList") : `${BAND_STYLE[c.band].range} ${c.label}`.trim(), items)}
-              className="flex shrink-0 items-center gap-2 rounded-full bg-muted/70 px-4 py-2.5 text-sm md:text-[15px] transition-colors hover:bg-muted disabled:cursor-default disabled:hover:bg-muted/70"
+              className={`flex shrink-0 items-center gap-2 rounded-full bg-muted/70 ${compact ? "px-3 py-2 text-xs md:text-sm" : "px-4 py-2.5 text-sm md:text-[15px]"} transition-colors hover:bg-muted disabled:cursor-default disabled:hover:bg-muted/70`}
             >
               {c.band !== "all" && (
                 <span className={`inline-flex h-6 items-center justify-center rounded-full px-2 text-xs font-bold ${BAND_STYLE[c.band].dot}`}>
@@ -77,27 +91,33 @@ const IngredientAnalysis = ({ value }: { value: unknown }) => {
           );
         })}
       </div>
-      <div className="mt-5 flex h-3 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
+      <div className={`${compact ? "mt-3 h-2" : "mt-5 h-3"} flex w-full overflow-hidden rounded-full bg-muted`} aria-hidden="true">
         {(["unknown", "low", "mid", "high"] as GradeBand[]).map(b =>
           a.bands[b].length ? <div key={b} className={BAND_STYLE[b].bar} style={{ width: `${(a.bands[b].length / total) * 100}%` }} /> : null,
         )}
       </div>
 
       {/* Flagged groups */}
-      <div className="mt-8 border-t border-border pt-8">
+      <div className={compact ? "mt-4 border-t border-border pt-3" : "mt-8 border-t border-border pt-8"}>
         <button type="button" onClick={() => open(tx("allList"), a.items)} className="group flex w-full items-center justify-between text-left">
-          <h3 className="text-base md:text-lg font-semibold">{tx("allList")} <span className="tabular-nums">{total}</span></h3>
+          <h3 className={compact ? "text-sm md:text-[15px] font-semibold" : "text-base md:text-lg font-semibold"}>{tx("allList")} <span className="tabular-nums">{total}</span></h3>
           <span className="flex items-center gap-1 text-sm text-muted-foreground group-hover:text-foreground">{tx("viewAll")}<ChevronRight className="h-4 w-4" /></span>
         </button>
-        <div className="mt-4 space-y-1">
+        <div className={compact ? "mt-1" : "mt-4 space-y-1"}>
           <GroupRow label={tx("caution20")} items={a.caution20} free={tx("free")} onOpen={open} />
           <GroupRow label={tx("allergen")} items={a.allergens} free={tx("free")} onOpen={open} />
           {a.functional.map(f => <GroupRow key={f.flag} label={tx(f.flag)} items={f.items} free={tx("free")} onOpen={open} />)}
         </div>
       </div>
 
+      {compact && top.length > 0 && (
+        <p className="mt-3 border-t border-border pt-3 text-sm leading-snug text-muted-foreground">
+          {renderHelp(tx("purposeHelp"), <span className="font-semibold text-foreground">{top.join(sep)}</span>)}
+        </p>
+      )}
+
       {/* By purpose */}
-      {top.length > 0 && (
+      {!compact && top.length > 0 && (
         <div className="mt-8 border-t border-border pt-8">
           <h3 className="text-base md:text-lg font-semibold">{tx("byPurpose")}</h3>
           <p className="mt-2 text-lg md:text-xl font-semibold leading-snug text-muted-foreground">
@@ -127,7 +147,7 @@ const IngredientAnalysis = ({ value }: { value: unknown }) => {
           <p className="mt-6 text-xs leading-relaxed text-muted-foreground">{tx("purposeNote")}</p>
         </div>
       )}
-      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{tx("gradeNote")}</p>
+      {!compact && <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{tx("gradeNote")}</p>}
 
       <Sheet open={!!sheet} onOpenChange={o => !o && setSheet(null)}>
         <SheetContent side="bottom" className="mx-auto max-h-[82dvh] w-full max-w-2xl overflow-y-auto rounded-t-2xl px-5 pb-8 pt-3 md:px-8">

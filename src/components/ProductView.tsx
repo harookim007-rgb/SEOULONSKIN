@@ -11,6 +11,8 @@ import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { getLocalizedBenefit, getLocalizedBrand, getLocalizedDescription, getLocalizedProductName, productUi } from "@/lib/productI18n";
 import ImageLightbox from "@/components/ImageLightbox";
 import { CurrencyToggle } from "@/components/CurrencyToggle";
+import IngredientAnalysis from "@/components/IngredientAnalysis";
+import { readProductIngredients } from "@/lib/ingredients/analyze";
 
 export interface ProductViewData {
   name: string;
@@ -31,6 +33,7 @@ export interface ProductViewData {
   categories?: { name?: string; slug?: string } | null;
   translations?: any;
   benefits?: string[] | null;
+  ingredients?: unknown;
 }
 
 interface Props {
@@ -70,6 +73,7 @@ const ProductView = ({ product, preview = false, onAddToCart, onBuyNow, onToggle
   const localizedBrand = getLocalizedBrand(product, language);
   const localizedDescription = getLocalizedDescription(product, language);
   const labels = productUi(language);
+  const hasIngredients = readProductIngredients(product.ingredients).list.length > 0;
   const altBase = product.image_alt || localizedName || "product image";
 
   // Embla
@@ -193,6 +197,9 @@ const ProductView = ({ product, preview = false, onAddToCart, onBuyNow, onToggle
               {localizedDescription}
             </p>
           )}
+
+          {/* Ingredient summary (full analysis further down, under the Ingredients tab) */}
+          {hasIngredients && <IngredientAnalysis value={product.ingredients} compact moreHref={preview ? undefined : "#pd-ingredients"} />}
 
           {/* Shipping estimate by country */}
           <ShippingEstimate />
