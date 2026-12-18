@@ -56,7 +56,7 @@ const QA = () => {
         <div className="container max-w-4xl">
           <div className="mb-16 space-y-3">
             <p className="text-sm font-sans tracking-[0.3em] uppercase text-muted-foreground">{t("qa_tagline")}</p>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-light">{t("qa_title")}</h1>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-semibold tracking-tight">{t("qa_title")}</h1>
             <p className="text-base md:text-lg text-muted-foreground font-light max-w-lg leading-relaxed">{t("qa_subtitle")}</p>
           </div>
 
@@ -65,7 +65,7 @@ const QA = () => {
               <div key={idx}>
                 <div className="flex items-center gap-3 mb-7">
                   <cat.icon className="w-5 h-5 text-muted-foreground" />
-                  <h2 className="text-xl md:text-2xl font-serif font-light" style={{ ...fontStyle, color: style.titleColor || undefined }}>{cat.category}</h2>
+                  <h2 className="text-xl md:text-2xl font-serif font-semibold tracking-tight" style={{ ...fontStyle, color: style.titleColor || undefined }}>{cat.category}</h2>
                 </div>
                 <Accordion type="single" collapsible className="space-y-0">
                   {cat.questions.map((item, qIdx) => (
@@ -84,7 +84,7 @@ const QA = () => {
           </div>
 
           <div className="mt-20 py-12 px-8 border border-border text-center space-y-4">
-            <h3 className="text-xl font-serif font-light">{t("qa_not_found")}</h3>
+            <h3 className="text-xl font-serif font-semibold tracking-tight">{t("qa_not_found")}</h3>
             <p className="text-sm text-muted-foreground font-light">{t("qa_not_found_desc")}</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
               <a href={`mailto:${SUPPORT_EMAIL}`} className="inline-flex items-center justify-center px-8 py-3 bg-foreground text-background text-xs tracking-[0.15em] uppercase">

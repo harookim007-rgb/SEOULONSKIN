@@ -83,7 +83,7 @@ const CompleteProfile = () => {
       <section className="py-12 md:py-20 px-4 flex items-center justify-center">
         <div className="w-full max-w-lg space-y-8">
           <div className="text-center space-y-3">
-            <h1 className="text-2xl md:text-3xl font-serif font-light">{t("cp_title")}</h1>
+            <h1 className="text-2xl md:text-3xl font-serif font-semibold tracking-tight">{t("cp_title")}</h1>
             <p className="text-sm text-muted-foreground">{t("cp_subtitle")}</p>
           </div>
 

@@ -7,7 +7,6 @@ import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
 import SEO from "@/components/SEO";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Search } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -16,6 +15,7 @@ import { categoryIdsFor, childCategories, topCategories } from "@/lib/categoryTr
 import { PRODUCT_GRID } from "@/lib/productGrid";
 
 const SUB_ALL: Record<string, string> = { en: "All", es: "Todo", de: "Alle", fr: "Tout", pt: "Tudo", ja: "すべて", zh: "全部" };
+const COUNT_LABEL: Record<string, string> = { en: "products", es: "productos", de: "Produkte", fr: "produits", pt: "produtos", ja: "件の商品", zh: "件商品" };
 import { getLocalizedBrand, getLocalizedProductName } from "@/lib/productI18n";
 
 const Products = () => {
@@ -98,24 +98,58 @@ const Products = () => {
       <PageBlocks page="products" part="top" />
       <section className="py-8 md:py-16 px-3 md:px-6 lg:px-8">
         <div className="container">
-          {/* Header */}
-          <div className="mb-8 md:mb-12">
-            <h1 className="text-2xl md:text-4xl lg:text-5xl font-serif font-light">{t("products_title")}</h1>
+          {/* Header: title, then the category tabs underlined like a shop menu */}
+          <div className="mb-6 md:mb-8 text-center">
+            <h1 className="text-3xl md:text-5xl font-serif font-semibold tracking-tight">{t("products_title")}</h1>
+            <p className="mt-3 text-xs md:text-sm font-sans font-medium uppercase tracking-[0.25em] text-muted-foreground">K-Beauty · SEOUL ON SKIN</p>
           </div>
 
-          {/* Filters */}
-          <div className="flex flex-col gap-3 md:gap-4 mb-6 md:mb-8 pb-6 md:pb-8 border-b border-border">
-            <form onSubmit={handleSearch} className="flex gap-2 flex-1 max-w-md">
-              <div className="relative flex-1">
+          <nav className="border-b border-border mb-4 md:mb-5">
+            <div className="flex justify-start md:justify-center gap-6 md:gap-10 overflow-x-auto scrollbar-hide -mx-1 px-1">
+              {[{ id: "all", slug: "all", label: t("products_all") }, ...topCategories(categories).map(c => ({ id: c.id, slug: c.slug, label: localizeCategory(c, t as any, language) }))].map(c => {
+                const active = c.slug === "all" ? category === "all" : category === c.slug || activeTop?.id === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    onClick={() => setCategory(c.slug)}
+                    className={`relative shrink-0 whitespace-nowrap py-3 md:py-4 text-[13px] md:text-[15px] font-sans font-semibold uppercase tracking-[0.08em] transition-colors ${active ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                  >
+                    {c.label}
+                    <span className={`absolute inset-x-0 -bottom-px h-[2px] bg-foreground transition-transform duration-300 origin-center ${active ? "scale-x-100" : "scale-x-0"}`} />
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+
+          {/* Subcategories of the chosen top category */}
+          {activeTop && subCategories.length > 0 && (
+            <div className="flex md:justify-center gap-2 overflow-x-auto pb-4 md:pb-5 -mx-1 px-1 scrollbar-hide">
+              {[{ id: "top", slug: activeTop.slug, label: SUB_ALL[language] || SUB_ALL.en }, ...subCategories.map(c => ({ id: c.id, slug: c.slug, label: localizeCategory(c, t as any, language) }))].map(c => (
+                <button
+                  key={c.id}
+                  onClick={() => setCategory(c.slug)}
+                  className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-1.5 text-xs md:text-sm font-sans transition-colors min-h-[34px] ${category === c.slug ? "border-foreground bg-foreground text-background font-semibold" : "border-border text-muted-foreground hover:border-foreground hover:text-foreground"}`}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Toolbar: count on the left, search and sort on the right */}
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 mb-6 md:mb-8">
+            <p className="text-xs md:text-sm font-sans text-muted-foreground">
+              {isLoading ? "\u00a0" : <><span className="font-semibold text-foreground tabular-nums">{products.length}</span> {COUNT_LABEL[language] || COUNT_LABEL.en}</>}
+            </p>
+            <div className="flex items-center gap-2">
+              <form onSubmit={handleSearch} className="relative flex-1 sm:w-64 sm:flex-none">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input placeholder={t("products_search")} className="pl-10 rounded-none border-border text-sm" value={search}
+                <Input placeholder={t("products_search")} aria-label={t("products_search_btn")} className="h-10 pl-9 rounded-full border-border bg-muted/40 text-sm focus-visible:bg-background" value={search}
                   onChange={e => setSearch(e.target.value)} />
-              </div>
-              <Button type="submit" variant="outline" className="rounded-none text-xs tracking-wider uppercase">{t("products_search_btn")}</Button>
-            </form>
-            <div className="flex gap-2 flex-wrap overflow-x-auto">
+              </form>
               <Select value={sort} onValueChange={setSort}>
-                <SelectTrigger className="w-[110px] md:w-[130px] rounded-none text-xs min-h-[44px]"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-10 w-[140px] md:w-[160px] rounded-full text-xs md:text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="popular">{t("products_popular")}</SelectItem>
                   <SelectItem value="newest">{t("products_newest")}</SelectItem>
@@ -126,50 +160,6 @@ const Products = () => {
               </Select>
             </div>
           </div>
-
-          {/* Category pills */}
-          <div className="flex gap-2 overflow-x-auto pb-4 md:pb-6 mb-2 -mx-1 px-1 scrollbar-hide">
-            <button
-              onClick={() => setCategory("all")}
-              className={`text-xs md:text-sm font-sans font-medium whitespace-nowrap px-3 md:px-4 py-2 border transition-colors min-h-[40px] ${
-                category === "all" ? "bg-foreground text-background border-foreground" : "border-border text-muted-foreground hover:text-foreground hover:border-foreground"
-              }`}
-            >
-              {t("products_all")}
-            </button>
-            {topCategories(categories).map(c => (
-              <button
-                key={c.id}
-                onClick={() => setCategory(c.slug)}
-                className={`text-xs md:text-sm font-sans font-medium whitespace-nowrap px-3 md:px-4 py-2 border transition-colors min-h-[40px] ${
-                  category === c.slug || activeTop?.id === c.id ? "bg-foreground text-background border-foreground" : "border-border text-muted-foreground hover:text-foreground hover:border-foreground"
-                }`}
-              >
-                {localizeCategory(c, t as any, language)}
-              </button>
-            ))}
-          </div>
-
-          {/* Subcategories of the chosen top category */}
-          {activeTop && subCategories.length > 0 && (
-            <div className="flex gap-2 overflow-x-auto -mt-2 pb-4 md:pb-6 mb-2 -mx-1 px-1 scrollbar-hide">
-              <button
-                onClick={() => setCategory(activeTop.slug)}
-                className={`text-xs md:text-sm whitespace-nowrap px-3 py-1.5 rounded-full border transition-colors min-h-[36px] ${category === activeTop.slug ? "border-primary text-primary bg-primary/5 font-semibold" : "border-transparent text-muted-foreground hover:text-foreground"}`}
-              >
-                {SUB_ALL[language] || SUB_ALL.en}
-              </button>
-              {subCategories.map(c => (
-                <button
-                  key={c.id}
-                  onClick={() => setCategory(c.slug)}
-                  className={`text-xs md:text-sm whitespace-nowrap px-3 py-1.5 rounded-full border transition-colors min-h-[36px] ${category === c.slug ? "border-primary text-primary bg-primary/5 font-semibold" : "border-transparent text-muted-foreground hover:text-foreground"}`}
-                >
-                  {localizeCategory(c, t as any, language)}
-                </button>
-              ))}
-            </div>
-          )}
 
           {/* Grid */}
           {isLoading ? (

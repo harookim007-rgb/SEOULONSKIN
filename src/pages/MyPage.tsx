@@ -177,7 +177,7 @@ const MyPage = () => {
       <section className="py-12 md:py-16 px-4">
         <div className="container max-w-5xl">
           <div className="flex items-center justify-between mb-6">
-            <h1 className="text-2xl md:text-3xl font-serif font-light">{t("mp_title")}</h1>
+            <h1 className="text-2xl md:text-3xl font-serif font-semibold tracking-tight">{t("mp_title")}</h1>
             <Button variant="outline" onClick={signOut} className="rounded-full gap-2 px-5 h-10 text-xs font-semibold tracking-wider uppercase border-foreground/20 hover:bg-foreground hover:text-background transition-colors">
               <LogOut className="h-3.5 w-3.5" />{t("mp_logout")}
             </Button>
@@ -336,7 +336,7 @@ const MyPage = () => {
       <Dialog open={!!reviewTarget} onOpenChange={(o) => !o && setReviewTarget(null)}>
         <DialogContent className="max-w-md rounded-none">
           <DialogHeader>
-            <DialogTitle className="font-serif font-light text-lg">{R.write}</DialogTitle>
+            <DialogTitle className="font-serif font-semibold tracking-tight text-lg">{R.write}</DialogTitle>
           </DialogHeader>
           {reviewTarget && (
             <div className="space-y-4">

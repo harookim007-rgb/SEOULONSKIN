@@ -109,7 +109,7 @@ const Contact = () => {
         <div className="container max-w-6xl">
           <div className="mb-12 md:mb-16 space-y-3">
             <p className="text-xs font-sans tracking-[0.3em] uppercase text-muted-foreground">{t("contact_tagline")}</p>
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-serif font-light">{t("contact_title")}</h1>
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-serif font-semibold tracking-tight">{t("contact_title")}</h1>
             <p className="text-sm text-muted-foreground font-light max-w-lg">{t("contact_subtitle")}</p>
           </div>
 

@@ -79,6 +79,7 @@ const Navigation = () => {
 
 
       <header
+        data-site-header
         className={`${header.sticky ? "sticky top-0" : "relative"} z-50 w-full bg-background`}
         style={{ paddingTop: "env(safe-area-inset-top)", paddingLeft: "env(safe-area-inset-left)", paddingRight: "env(safe-area-inset-right)" }}
       >

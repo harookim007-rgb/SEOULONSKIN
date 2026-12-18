@@ -41,11 +41,16 @@ interface Props {
   onToggleWishlist?: () => void;
   isWishlisted?: boolean;
   isAddingToCart?: boolean;
+  // "summary" = category, pictures, price and buttons; "details" = benefits, detail images and
+  // the long description. The product page renders them apart so its tab bar can sit between.
+  part?: "all" | "summary" | "details";
 }
 
 const FALLBACK_IMG = "/placeholder.svg";
 
-const ProductView = ({ product, preview = false, onAddToCart, onBuyNow, onToggleWishlist, isWishlisted, isAddingToCart }: Props) => {
+const ProductView = ({ product, preview = false, onAddToCart, onBuyNow, onToggleWishlist, isWishlisted, isAddingToCart, part = "all" }: Props) => {
+  const showSummary = part !== "details";
+  const showDetails = part !== "summary";
   const { t, formatPrice, language } = useLanguage();
   const { allowWishlist } = useSiteSettings();
   const [quantity, setQuantity] = useState(1);
@@ -101,7 +106,7 @@ const ProductView = ({ product, preview = false, onAddToCart, onBuyNow, onToggle
   return (
     <div className="space-y-12 md:space-y-16">
       {/* Category badge above image, left aligned in empty whitespace */}
-      {product.categories?.name && (
+      {showSummary && product.categories?.name && (
         <div className="-mb-8 md:-mb-12">
           <span className="inline-block text-[10px] md:text-xs font-sans tracking-[0.2em] uppercase border border-border px-3 py-1.5 bg-background">
             {localizeCategory(product.categories as any, t as any, language)}
@@ -110,7 +115,7 @@ const ProductView = ({ product, preview = false, onAddToCart, onBuyNow, onToggle
       )}
 
       {/* Top: image slider + info */}
-      <div className="grid md:grid-cols-2 gap-8 md:gap-16">
+      {showSummary && <div className="grid md:grid-cols-2 gap-8 md:gap-16">
         {/* Slider */}
         <div className="relative group">
           <div className="overflow-hidden min-h-[320px] md:min-h-[520px] bg-muted/30 flex items-center" ref={emblaRef}>
@@ -245,10 +250,10 @@ const ProductView = ({ product, preview = false, onAddToCart, onBuyNow, onToggle
             )}
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* Efficacy / benefits circles */}
-      {(product.benefits && product.benefits.length > 0) && (
+      {showDetails && (product.benefits && product.benefits.length > 0) && (
         <div className="max-w-3xl mx-auto">
           <h3 className="text-center text-sm tracking-[0.3em] uppercase text-foreground/70 font-sans font-semibold mb-6">{labels.keyBenefits}</h3>
           <div className="flex flex-wrap justify-center gap-4 md:gap-8">
@@ -265,7 +270,7 @@ const ProductView = ({ product, preview = false, onAddToCart, onBuyNow, onToggle
 
 
       {/* Detail images (vertical scroll) */}
-      {detailImages.length > 0 && (
+      {showDetails && detailImages.length > 0 && (
         <div className="space-y-0 max-w-3xl mx-auto">
           {detailImages.map((src, i) => (
             <img
@@ -282,7 +287,7 @@ const ProductView = ({ product, preview = false, onAddToCart, onBuyNow, onToggle
       )}
 
       {/* Bottom description */}
-      {showBottom && (product.description_bottom || localizedDescription) && (
+      {showDetails && showBottom && (product.description_bottom || localizedDescription) && (
         <div className="max-w-3xl mx-auto">
           <DescriptionBlock html={product.description_bottom || localizedDescription || ""} />
         </div>

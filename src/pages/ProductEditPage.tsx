@@ -17,6 +17,9 @@ import ImageUploader from "@/components/admin/ImageUploader";
 import RichTextEditor from "@/components/RichTextEditor";
 import ProductView from "@/components/ProductView";
 import { BENEFIT_OPTIONS } from "@/components/admin/AdminProducts";
+import IngredientEditor from "@/components/admin/IngredientEditor";
+import IngredientAnalysis from "@/components/IngredientAnalysis";
+import { readProductIngredients, type ProductIngredients } from "@/lib/ingredients/analyze";
 
 type DescPos = "none" | "top" | "bottom" | "both";
 
@@ -47,6 +50,7 @@ interface FormState {
   related_product_ids: string[];
   cafe24_buy_url: string;
   cafe24_product_no: string;
+  ingredients: ProductIngredients;
 }
 
 const emptyForm: FormState = {
@@ -57,6 +61,7 @@ const emptyForm: FormState = {
   stock: "0", is_active: true, is_featured: false, is_best: false, tags: "",
   benefits: [], skin_types: [], consult_tags: [], related_product_ids: [],
   cafe24_buy_url: "", cafe24_product_no: "",
+  ingredients: { list: [] },
 };
 
 // Task 8: Horizontal, drag-drop image gallery with per-image link
@@ -165,6 +170,7 @@ const ProductEditPage = () => {
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const saveTimerRef = useRef<number | null>(null);
   const inFlightRef = useRef(false);
+  const hasIngredientsColumnRef = useRef(false);
   const historyStartRef = useRef<number>(typeof window !== "undefined" ? window.history.length : 0);
   const returnTo = (location.state as { returnTo?: string } | null)?.returnTo || "/admin?tab=products";
 
@@ -228,7 +234,9 @@ const ProductEditPage = () => {
               related_product_ids: data.related_product_ids || [],
               cafe24_buy_url: data.cafe24_buy_url || "",
               cafe24_product_no: data.cafe24_product_no || "",
+              ingredients: readProductIngredients((data as any).ingredients),
             };
+            hasIngredientsColumnRef.current = "ingredients" in data;
           }
         }
         setForm(next);
@@ -267,7 +275,9 @@ const ProductEditPage = () => {
         related_product_ids: d.related_product_ids || [],
         cafe24_buy_url: d.cafe24_buy_url || "",
         cafe24_product_no: d.cafe24_product_no || "",
+        ingredients: readProductIngredients((d as any).ingredients),
       };
+      hasIngredientsColumnRef.current = "ingredients" in d;
       setForm(next);
       initialFormRef.current = JSON.stringify(next);
       setLoading(false);
@@ -331,6 +341,11 @@ const ProductEditPage = () => {
       related_product_ids: form.related_product_ids,
       cafe24_buy_url: form.cafe24_buy_url.trim() || null,
       cafe24_product_no: form.cafe24_product_no.trim() || null,
+      // Only sent once the column exists (migration 20261218020000) or when ingredients were entered,
+      // so products still save before the SQL has been run.
+      ...(hasIngredientsColumnRef.current || form.ingredients.list.length
+        ? { ingredients: form.ingredients.list.length ? form.ingredients : null }
+        : {}),
     };
     let error: any = null;
     if (currentId) {
@@ -348,7 +363,8 @@ const ProductEditPage = () => {
     inFlightRef.current = false;
     if (error) {
       setStatus("error");
-      if (!silent) toast.error("저장 실패: " + error.message);
+      if (/ingredients/i.test(error.message || "")) toast.error("성분을 저장하려면 Supabase SQL Editor에서 마이그레이션 20261218020000_product_ingredients.sql을 먼저 실행해 주세요.");
+      else if (!silent) toast.error("저장 실패: " + error.message);
       return false;
     }
     initialFormRef.current = JSON.stringify(form);
@@ -443,6 +459,7 @@ const ProductEditPage = () => {
             <TabsTrigger value="info">기본 정보</TabsTrigger>
             <TabsTrigger value="images">이미지</TabsTrigger>
             <TabsTrigger value="description">상품 설명</TabsTrigger>
+            <TabsTrigger value="ingredients">성분{form.ingredients.list.length ? ` (${form.ingredients.list.length})` : ""}</TabsTrigger>
             <TabsTrigger value="extras">효능/연계</TabsTrigger>
             <TabsTrigger value="cafe24">카페24</TabsTrigger>
             <TabsTrigger value="preview" className="gap-1"><Eye className="h-3 w-3" />미리보기</TabsTrigger>
@@ -540,6 +557,12 @@ const ProductEditPage = () => {
             </CardContent></Card>
           </TabsContent>
 
+          <TabsContent value="ingredients" className="mt-4">
+            <Card><CardContent className="pt-6">
+              <IngredientEditor value={form.ingredients} onChange={ingredients => setForm(f => ({ ...f, ingredients }))} />
+            </CardContent></Card>
+          </TabsContent>
+
           <TabsContent value="extras" className="mt-4 space-y-6">
             <Card><CardContent className="pt-6 space-y-3">
               <Label className="text-base">상품 효능 ({form.benefits.length}개)</Label>
@@ -634,6 +657,9 @@ const ProductEditPage = () => {
           <TabsContent value="preview" className="mt-4">
             <Card><CardContent className="pt-6">
               <ProductView product={previewProduct as any} preview />
+              {form.ingredients.list.length > 0 && (
+                <div className="mx-auto mt-16 max-w-3xl"><IngredientAnalysis value={form.ingredients} /></div>
+              )}
             </CardContent></Card>
           </TabsContent>
         </Tabs>

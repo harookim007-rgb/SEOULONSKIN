@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Trophy, Medal, Award } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import Navigation from "@/components/Navigation";
 import { PageBlocks } from "@/components/home/HomeBlocks";
@@ -42,47 +41,67 @@ type Product = {
   translations?: any;
 };
 
-const RankMedal = ({ rank }: { rank: number }) => {
-  if (rank === 1) return <div className="flex h-10 w-10 md:h-12 md:w-12 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-yellow-500 text-background shadow-md"><Trophy className="h-5 w-5 md:h-6 md:w-6" /></div>;
-  if (rank === 2) return <div className="flex h-10 w-10 md:h-12 md:w-12 items-center justify-center rounded-full bg-gradient-to-br from-slate-200 to-slate-400 text-background shadow-md"><Medal className="h-5 w-5 md:h-6 md:w-6" /></div>;
-  if (rank === 3) return <div className="flex h-10 w-10 md:h-12 md:w-12 items-center justify-center rounded-full bg-gradient-to-br from-orange-300 to-amber-700 text-background shadow-md"><Award className="h-5 w-5 md:h-6 md:w-6" /></div>;
-  return <div className="flex h-10 w-10 md:h-12 md:w-12 items-center justify-center text-base md:text-lg font-serif text-muted-foreground tabular-nums">{rank}</div>;
-};
-
+// Rows 4 and down: a big plain number, the picture and the details.
 const RankingRow = ({ product, rank, salesCount, soldLabel }: { product: Product; rank: number; salesCount: number; soldLabel: string }) => {
   const { language, formatPrice } = useLanguage();
-  const translatedName = getLocalizedProductName(product, language);
-  const translatedBrand = getLocalizedBrand(product, language);
+  const name = getLocalizedProductName(product, language);
+  const brand = getLocalizedBrand(product, language);
   const img = product.thumbnail_url || product.image_url || "/placeholder.svg";
-  const isTop3 = rank <= 3;
+  const off = discountOf(product);
   return (
-    <Link
-      to={`/products/${product.slug}`}
-      className={`group flex items-center gap-3 md:gap-4 py-3 md:py-4 px-2 md:px-4 border-b border-border/60 hover:bg-muted/40 transition-colors ${isTop3 ? "bg-muted/20" : ""}`}
-    >
-      <RankMedal rank={rank} />
-      <div className="relative h-16 w-16 md:h-20 md:w-20 shrink-0 overflow-hidden bg-muted">
-        <img src={img} alt={translatedName} className="h-full w-full object-contain transition-transform duration-500" loading="lazy" />
+    <Link to={`/products/${product.slug}`} className="group flex items-center gap-4 md:gap-6 py-4 md:py-5 border-b border-border/70 last:border-b-0">
+      <span className="w-8 md:w-10 shrink-0 text-center font-sans text-xl md:text-2xl font-bold tabular-nums text-foreground/80">{rank}</span>
+      <div className="h-20 w-20 md:h-24 md:w-24 shrink-0 overflow-hidden rounded-md bg-muted/40">
+        <img src={img} alt={name} className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105" loading="lazy" />
       </div>
       <div className="flex-1 min-w-0">
-        {translatedBrand && <div className="text-[10px] md:text-xs uppercase tracking-[0.15em] text-muted-foreground mb-1 truncate">{translatedBrand}</div>}
-        <div className="text-sm md:text-base font-serif leading-snug line-clamp-2 group-hover:text-primary transition-colors">{translatedName}</div>
-        <div className="mt-1 flex items-center gap-2 text-xs md:text-sm">
-          <span className="font-medium">{formatPrice(Number(product.price))}</span>
-          {product.original_price && Number(product.original_price) > Number(product.price) && (
-            <span className="text-muted-foreground line-through text-[11px] md:text-xs">{formatPrice(Number(product.original_price))}</span>
-          )}
+        {brand && <div className="mb-1 truncate font-sans text-[11px] md:text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">{brand}</div>}
+        <div className="font-sans text-sm md:text-base font-medium leading-snug line-clamp-2 group-hover:underline underline-offset-4">{name}</div>
+        <div className="mt-1.5 flex items-baseline gap-2 font-sans text-sm md:text-base">
+          {off > 0 && <span className="font-bold text-primary">{off}%</span>}
+          <span className="font-bold">{formatPrice(Number(product.price))}</span>
+          {off > 0 && <span className="text-xs text-muted-foreground line-through">{formatPrice(Number(product.original_price))}</span>}
         </div>
       </div>
       {salesCount > 0 && (
-        <div className="hidden sm:flex flex-col items-end gap-1 text-right">
-          <div className="text-[10px] md:text-xs uppercase tracking-wider text-muted-foreground">{soldLabel}</div>
-          <div className="text-sm md:text-base font-serif tabular-nums">{salesCount.toLocaleString()}</div>
+        <div className="hidden sm:block shrink-0 text-right font-sans">
+          <div className="text-base md:text-lg font-bold tabular-nums">{salesCount.toLocaleString()}</div>
+          <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{soldLabel}</div>
         </div>
       )}
     </Link>
   );
 };
+
+// TOP 1-3: tall cards with the picture first and the rank as a badge on it.
+const PodiumCard = ({ product, rank, salesCount, soldLabel }: { product: Product; rank: number; salesCount: number; soldLabel: string }) => {
+  const { language, formatPrice } = useLanguage();
+  const name = getLocalizedProductName(product, language);
+  const brand = getLocalizedBrand(product, language);
+  const img = product.thumbnail_url || product.image_url || "/placeholder.svg";
+  const off = discountOf(product);
+  return (
+    <Link to={`/products/${product.slug}`} className={`group block ${rank === 1 ? "col-span-2 md:col-span-1" : ""}`}>
+      <div className={`relative aspect-square overflow-hidden rounded-lg bg-muted/40 ring-1 ${rank === 1 ? "ring-amber-400/70" : "ring-border"}`}>
+        <img src={img} alt={name} className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105" loading={rank === 1 ? "eager" : "lazy"} />
+        <span className={`absolute left-0 top-0 flex h-11 w-11 md:h-14 md:w-14 items-center justify-center rounded-br-lg font-sans text-lg md:text-2xl font-bold ${rank === 1 ? "bg-foreground text-amber-300" : "bg-foreground/85 text-background"}`}>{rank}</span>
+      </div>
+      <div className="pt-3 md:pt-4 font-sans">
+        {brand && <div className="mb-1 truncate text-[11px] md:text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">{brand}</div>}
+        <div className="text-sm md:text-base font-medium leading-snug line-clamp-2 group-hover:underline underline-offset-4">{name}</div>
+        <div className="mt-1.5 flex items-baseline gap-2 text-sm md:text-base">
+          {off > 0 && <span className="font-bold text-primary">{off}%</span>}
+          <span className="font-bold">{formatPrice(Number(product.price))}</span>
+          {off > 0 && <span className="text-xs text-muted-foreground line-through">{formatPrice(Number(product.original_price))}</span>}
+        </div>
+        {salesCount > 0 && <div className="mt-1 text-xs text-muted-foreground tabular-nums">{salesCount.toLocaleString()} {soldLabel}</div>}
+      </div>
+    </Link>
+  );
+};
+
+const discountOf = (p: Product) =>
+  p.original_price && Number(p.original_price) > Number(p.price) ? Math.round((1 - Number(p.price) / Number(p.original_price)) * 100) : 0;
 
 type RankItem = { product: Product; salesCount: number };
 
@@ -162,49 +181,56 @@ const Ranking = () => {
       <Navigation />
       <PageBlocks page="ranking" part="top" />
       <section className="py-8 md:py-16 px-3 md:px-6 lg:px-8">
-        <div className="container max-w-4xl">
-          <div className="mb-8 md:mb-12 text-center">
-            <h1 className="text-3xl md:text-5xl font-serif font-light">{tr("title")}</h1>
+        <div className="container max-w-5xl">
+          <div className="mb-8 md:mb-10 text-center">
+            <h1 className="text-3xl md:text-5xl font-serif font-semibold tracking-tight">{tr("title")}</h1>
+            <p className="mt-3 text-xs md:text-sm font-sans font-medium uppercase tracking-[0.25em] text-muted-foreground">Best of K-Beauty</p>
           </div>
 
-          <div className="flex justify-center mb-6 md:mb-8">
-            <div className="inline-flex border border-border rounded-full p-1 bg-background/40 backdrop-blur-sm">
-              {periods.map((p) => (
-                <button
-                  key={p}
-                  onClick={() => setPeriod(p)}
-                  className={`px-5 md:px-7 py-2 text-xs md:text-sm tracking-wider rounded-full transition-colors min-h-[36px] ${
-                    period === p ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {tr(`period_${p}`)}
-                </button>
+          <div className="mb-8 md:mb-10 flex justify-center border-b border-border">
+            {periods.map((p) => (
+              <button
+                key={p}
+                onClick={() => setPeriod(p)}
+                className={`relative px-6 md:px-10 py-3 font-sans text-sm md:text-[15px] font-semibold uppercase tracking-[0.08em] transition-colors ${period === p ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                {tr(`period_${p}`)}
+                <span className={`absolute inset-x-0 -bottom-px h-[2px] bg-foreground transition-transform duration-300 ${period === p ? "scale-x-100" : "scale-x-0"}`} />
+              </button>
+            ))}
+          </div>
+
+          {loading ? (
+            <div className="space-y-10">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+                {[0, 1, 2].map(i => <div key={i} className={`aspect-square rounded-lg bg-muted animate-pulse ${i === 0 ? "col-span-2 md:col-span-1" : ""}`} />)}
+              </div>
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="flex items-center gap-4">
+                  <div className="h-6 w-8 bg-muted animate-pulse" />
+                  <div className="h-20 w-20 rounded-md bg-muted animate-pulse" />
+                  <div className="flex-1 space-y-2"><div className="h-3 w-1/3 bg-muted animate-pulse" /><div className="h-3 w-2/3 bg-muted animate-pulse" /></div>
+                </div>
               ))}
             </div>
-          </div>
-
-          <div className="border border-border bg-background/40 backdrop-blur-sm">
-            {loading ? (
-              <div className="divide-y divide-border">
-                {[...Array(8)].map((_, i) => (
-                  <div key={i} className="flex items-center gap-4 py-4 px-4">
-                    <div className="h-12 w-12 rounded-full bg-muted animate-pulse" />
-                    <div className="h-20 w-20 bg-muted animate-pulse" />
-                    <div className="flex-1 space-y-2">
-                      <div className="h-3 w-1/3 bg-muted animate-pulse" />
-                      <div className="h-3 w-2/3 bg-muted animate-pulse" />
-                    </div>
-                  </div>
+          ) : visible.length === 0 ? (
+            <div className="py-20 text-center text-muted-foreground text-sm">{tr("no_data")}</div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-8 md:gap-6">
+                {visible.slice(0, 3).map((r) => (
+                  <PodiumCard key={r.product.id} rank={r.rank} salesCount={r.salesCount} product={r.product} soldLabel={tr("sold")} />
                 ))}
               </div>
-            ) : visible.length === 0 ? (
-              <div className="py-20 text-center text-muted-foreground text-sm">{tr("no_data")}</div>
-            ) : (
-              visible.map((r) => (
-                <RankingRow key={r.product.id} rank={r.rank} salesCount={r.salesCount} product={r.product} soldLabel={tr("sold")} />
-              ))
-            )}
-          </div>
+              {visible.length > 3 && (
+                <div className="mt-10 md:mt-14 border-t-2 border-foreground">
+                  {visible.slice(3).map((r) => (
+                    <RankingRow key={r.product.id} rank={r.rank} salesCount={r.salesCount} product={r.product} soldLabel={tr("sold")} />
+                  ))}
+                </div>
+              )}
+            </>
+          )}
         </div>
       </section>
       <PageBlocks page="ranking" part="bottom" />

@@ -417,7 +417,7 @@ const Checkout = () => {
         <Navigation />
         <section className="py-12 md:py-20 px-4">
           <div className="container max-w-2xl">
-            <h1 className="text-2xl md:text-3xl font-serif font-light mb-2">{t.placed_title}</h1>
+            <h1 className="text-2xl md:text-3xl font-serif font-semibold tracking-tight mb-2">{t.placed_title}</h1>
             <p className="text-sm text-muted-foreground mb-8">{t.placed_sub_a} <strong>{deadlineHours}{language === "ja" ? "時間" : language === "zh" ? "小时" : " " + t.hours}</strong> {t.placed_sub_b}</p>
 
             <div className="border-2 border-foreground p-6 space-y-5 bg-card">
@@ -461,7 +461,7 @@ const Checkout = () => {
       <Navigation />
       <section className="py-12 md:py-16 px-4">
         <div className="container max-w-4xl">
-          <h1 className="text-2xl md:text-3xl font-serif font-light mb-2">{t.title}</h1>
+          <h1 className="text-2xl md:text-3xl font-serif font-semibold tracking-tight mb-2">{t.title}</h1>
           <p className="text-sm text-muted-foreground mb-8">{t.subtitle_a} <strong>{t.bank_section}</strong> · {t.subtitle_b} {deadlineHours} {t.hours}.</p>
 
           <form onSubmit={onSubmit} className="grid md:grid-cols-3 gap-8">

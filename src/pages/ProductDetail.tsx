@@ -11,6 +11,10 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
 import ProductView from "@/components/ProductView";
+import ProductTabs from "@/components/ProductTabs";
+import IngredientAnalysis from "@/components/IngredientAnalysis";
+import { ingredientUi } from "@/lib/ingredients/i18n";
+import { readProductIngredients } from "@/lib/ingredients/analyze";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
@@ -94,12 +98,14 @@ const ProductDetail = () => {
   };
 
   const filteredReviews = filterRating > 0 ? reviews.filter(r => r.rating === filterRating) : reviews;
-  const dateFmt = language === "de" ? "de-DE" : language === "es" ? "es-ES" : language === "fr" ? "fr-FR" : language === "pt" ? "pt-BR" : "en-US";
+  const dateFmt = language === "de" ? "de-DE" : language === "es" ? "es-ES" : language === "fr" ? "fr-FR" : language === "pt" ? "pt-BR" : language === "ja" ? "ja-JP" : language === "zh" ? "zh-CN" : "en-US";
 
   if (isLoading) return <div className="min-h-dvh"><Navigation /><div className="flex items-center justify-center py-32 text-sm text-muted-foreground">{t("pd_loading")}</div></div>;
   if (!product) return <div className="min-h-dvh"><Navigation /><div className="flex items-center justify-center py-32 text-sm text-muted-foreground">{t("pd_not_found")}</div></div>;
 
   const pdName = getLocalizedProductName(product, language) || product.name;
+  const ix = ingredientUi(language);
+  const hasIngredients = readProductIngredients(product.ingredients).list.length > 0;
   const pdDesc = (product.translations?.[language]?.description || product.description || `${pdName} — SEOUL ON SKIN K-Beauty`).toString().replace(/<[^>]*>/g, "").slice(0, 158);
   const pdImage = product.image_url || product.thumbnail_url || undefined;
   const pdJsonLd = {
@@ -163,13 +169,32 @@ const ProductDetail = () => {
             }}
             onToggleWishlist={() => toggleWishlist(product.id)}
             isWishlisted={isWishlisted(product.id)}
+            part="summary"
           />
+
+          <div className="mt-12 md:mt-16">
+            <ProductTabs tabs={[
+              { id: "pd-details", label: ix("tabDetails") },
+              ...(hasIngredients ? [{ id: "pd-ingredients", label: ix("tabIngredients") }] : []),
+              ...(allowReviews ? [{ id: "pd-reviews", label: `${ix("tabReviews")} ${reviews.length}` }] : []),
+            ]} />
+          </div>
+
+          <div id="pd-details" className="pt-10 md:pt-14">
+            <ProductView product={product} part="details" />
+          </div>
+
+          {hasIngredients && (
+            <div id="pd-ingredients" className="mx-auto mt-16 md:mt-24 max-w-3xl">
+              <IngredientAnalysis value={product.ingredients} />
+            </div>
+          )}
 
           {/* Related products */}
           {related.length > 0 && (
             <div className="mt-20 md:mt-28">
               <div className="border-b border-border pb-4 mb-8">
-                <h2 className="text-xl md:text-2xl font-serif font-light">{productUi(language).related}</h2>
+                <h2 className="text-xl md:text-2xl font-serif font-semibold tracking-tight">{productUi(language).related}</h2>
               </div>
               <div className={PRODUCT_GRID}>
                 {related.map((r) => <ProductCard key={r.id} product={r} />)}
@@ -179,9 +204,9 @@ const ProductDetail = () => {
 
 
           {/* Reviews */}
-          {allowReviews && <div className="mt-20 md:mt-28 space-y-8">
+          {allowReviews && <div id="pd-reviews" className="mt-20 md:mt-28 space-y-8">
             <div className="border-b border-border pb-4">
-              <h2 className="text-xl md:text-2xl font-serif font-light">{t("pd_review_section")} ({reviews.length})</h2>
+              <h2 className="text-xl md:text-2xl font-serif font-semibold tracking-tight">{t("pd_review_section")} ({reviews.length})</h2>
             </div>
 
             <div className="flex gap-2 flex-wrap">
@@ -243,7 +268,7 @@ const ProductDetail = () => {
       <Dialog open={addedOpen} onOpenChange={setAddedOpen}>
         <DialogContent className="max-w-sm rounded-none">
           <DialogHeader>
-            <DialogTitle className="font-serif font-light text-lg">{AD.title}</DialogTitle>
+            <DialogTitle className="font-serif font-semibold tracking-tight text-lg">{AD.title}</DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground pt-1">{AD.msg}</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col sm:flex-row gap-2 pt-2">
