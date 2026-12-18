@@ -302,6 +302,43 @@ export const CONSULT_TEXTS: Record<string, Texts> = {
       combination_scalp: ["混合頭皮", "部位によって皮脂と乾燥が異なる。"],
     },
   },
+  zh: {
+    ui: {
+      title: "找到最适合你的产品", ask: "你在寻找什么？",
+      skin: "护肤", skinSub: "测测你的肤质", makeup: "彩妆", makeupSub: "找到你想要的妆容", hair: "头发与头皮", hairSub: "检测头皮类型",
+      skinIntro: "现在来快速测一测你的肤质吧！", skinIntroSub: "请回答 5 个问题。", start: "开始测试", knowType: "我已经知道我的肤质",
+      pickType: "请选择你的肤质", question: "问题", of: "/", back: "返回", startOver: "重新开始", close: "关闭", dontShowToday: "今天不再显示",
+      yourSkin: "你的肤质", yourLook: "你的妆容", yourScalp: "你的头皮类型", lookAsk: "你喜欢什么样的妆容？", scalpAsk: "你的头皮状态如何？",
+      recommended: "为你推荐", routine: "请按以下顺序使用", none: "商品正在准备中，请从全部商品中挑选。",
+      viewAll: "查看全部商品", view: "查看", oilyArea: "易出油部位", dryArea: "易干燥部位", sensitiveArea: "敏感部位", breakouts: "痘痘", balanced: "状态均衡",
+      seeProducts: "查看推荐商品",
+    },
+    questions: [
+      ["洗脸后什么都不涂，几个小时后皮肤会怎样？", "非常紧绷并起皮", "紧绷、有点干", "很舒适", "全脸泛油光", "额头和鼻子出油，脸颊干燥", "表面油腻但内里紧绷"],
+      ["中午时，T 区（额头和鼻子）的状态如何？", "干燥起皮", "清爽", "有点油光", "非常油"],
+      ["脸颊的状态如何？", "粗糙起皮", "紧绷", "舒适", "泛油光"],
+      ["你多久长一次痘痘？", "几乎不长", "偶尔", "经常"],
+      ["使用新化妆品或换季时，皮肤会有什么反应？", "几乎没有反应", "偶尔泛红", "经常泛红、发痒或刺痛"],
+    ],
+    skin: {
+      extremely_dry: ["极干性肌肤", "非常干燥，容易起皮。"],
+      dry: ["干性肌肤", "缺油缺水，容易紧绷。"],
+      normal: ["中性肌肤", "油水平衡相对稳定。"],
+      oily: ["油性肌肤", "全脸油脂分泌多，容易泛油光。"],
+      combination: ["混合性肌肤", "不同部位的肌肤状态不同。"],
+      sensitive: ["敏感肌肤", "容易泛红，对刺激敏感。"],
+      dehydrated_oily: ["外油内干肌肤", "油脂多但内里缺水。"],
+      acne_prone: ["易长痘肌肤", "经常长痘和粉刺。"],
+    },
+    looks: looks({ natural: "自然清爽的日常妆", dewy: "水润光泽妆", soft_matte: "柔雾细腻妆", soft_glam: "精致立体妆", romantic: "粉色蜜桃系甜美妆", bold_glam: "浓郁华丽妆" }),
+    scalp: {
+      oily_scalp: ["油性头皮", "油脂分泌多，容易油腻。"],
+      dry_scalp: ["干性头皮", "干燥紧绷，容易有头皮屑。"],
+      normal_scalp: ["中性头皮", "油水平衡较好。"],
+      sensitive_scalp: ["敏感头皮", "容易发痒或受刺激。"],
+      combination_scalp: ["混合性头皮", "不同部位的油脂和干燥程度不同。"],
+    },
+  },
 };
 
 export const consultTexts = (language: string) => CONSULT_TEXTS[language] || CONSULT_TEXTS.en;

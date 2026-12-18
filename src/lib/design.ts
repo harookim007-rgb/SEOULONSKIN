@@ -38,7 +38,7 @@ export type SiteDesign = {
 
 export const defaultDesign: SiteDesign = {
   colors: { primary: "350 32% 62%", background: "36 30% 97%", foreground: "24 18% 18%" },
-  fonts: { heading: "Playfair Display", body: "Inter", scale: 100 },
+  fonts: { heading: "Inter", body: "Inter", scale: 100 },
   home: { blocks: defaultBlocks() },
   pages: normalizePages(null),
   effects: { petals: true },
@@ -98,7 +98,7 @@ const normalizePopup = (raw: any): SitePopup | null => {
   };
 };
 
-export const HEADING_FONTS = ["Playfair Display", "Cormorant Garamond", "DM Serif Display", "Noto Serif KR", "Inter", "Noto Sans KR"];
+export const HEADING_FONTS = ["Inter", "Noto Sans KR", "Cormorant Garamond", "DM Serif Display", "Noto Serif KR"];
 export const BODY_FONTS = ["Inter", "Noto Sans KR", "DM Sans", "Nanum Gothic"];
 export const FONT_SCALES = [
   { value: 94, label: "작게" },

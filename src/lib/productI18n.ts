@@ -70,16 +70,16 @@ const brandFallbacks: Record<string, Partial<Record<Language, string>>> = {
 };
 
 const benefitLabels: Record<string, Partial<Record<Language, string>>> = {
-  "보습": { en: "Hydration", es: "Hidratación", de: "Feuchtigkeit", fr: "Hydratation", pt: "Hidratação", ja: "保湿"},
-  "미백": { en: "Brightening", es: "Luminosidad", de: "Aufhellung", fr: "Éclat", pt: "Clareamento", ja: "ブライトニング"},
-  "주름개선": { en: "Anti-wrinkle", es: "Antiarrugas", de: "Anti-Falten", fr: "Anti-rides", pt: "Antirrugas", ja: "シワ改善"},
-  "진정": { en: "Soothing", es: "Calmante", de: "Beruhigend", fr: "Apaisant", pt: "Calmante", ja: "鎮静"},
-  "탄력": { en: "Firming", es: "Firmeza", de: "Straffung", fr: "Fermeté", pt: "Firmeza", ja: "ハリ"},
-  "트러블케어": { en: "Blemish Care", es: "Imperfecciones", de: "Unreinheiten", fr: "Imperfections", pt: "Controle de acne", ja: "トラブルケア"},
-  "자외선차단": { en: "UV Protection", es: "Protección UV", de: "UV-Schutz", fr: "Protection UV", pt: "Proteção UV", ja: "UVカット"},
-  "모공케어": { en: "Pore Care", es: "Poros", de: "Porenpflege", fr: "Pores", pt: "Poros", ja: "毛穴ケア"},
-  "각질케어": { en: "Exfoliation", es: "Exfoliación", de: "Peeling", fr: "Exfoliation", pt: "Esfoliação", ja: "角質ケア"},
-  "영양": { en: "Nourishing", es: "Nutrición", de: "Nährend", fr: "Nutrition", pt: "Nutrição", ja: "栄養"},
+  "보습": { en: "Hydration", es: "Hidratación", de: "Feuchtigkeit", fr: "Hydratation", pt: "Hidratação", ja: "保湿", zh: "保湿" },
+  "미백": { en: "Brightening", es: "Luminosidad", de: "Aufhellung", fr: "Éclat", pt: "Clareamento", ja: "ブライトニング", zh: "提亮" },
+  "주름개선": { en: "Anti-wrinkle", es: "Antiarrugas", de: "Anti-Falten", fr: "Anti-rides", pt: "Antirrugas", ja: "シワ改善", zh: "抗皱" },
+  "진정": { en: "Soothing", es: "Calmante", de: "Beruhigend", fr: "Apaisant", pt: "Calmante", ja: "鎮静", zh: "舒缓" },
+  "탄력": { en: "Firming", es: "Firmeza", de: "Straffung", fr: "Fermeté", pt: "Firmeza", ja: "ハリ", zh: "紧致" },
+  "트러블케어": { en: "Blemish Care", es: "Imperfecciones", de: "Unreinheiten", fr: "Imperfections", pt: "Controle de acne", ja: "トラブルケア", zh: "祛痘护理" },
+  "자외선차단": { en: "UV Protection", es: "Protección UV", de: "UV-Schutz", fr: "Protection UV", pt: "Proteção UV", ja: "UVカット", zh: "防晒" },
+  "모공케어": { en: "Pore Care", es: "Poros", de: "Porenpflege", fr: "Pores", pt: "Poros", ja: "毛穴ケア", zh: "毛孔护理" },
+  "각질케어": { en: "Exfoliation", es: "Exfoliación", de: "Peeling", fr: "Exfoliation", pt: "Esfoliação", ja: "角質ケア", zh: "去角质" },
+  "영양": { en: "Nourishing", es: "Nutrición", de: "Nährend", fr: "Nutrition", pt: "Nutrição", ja: "栄養", zh: "滋养" },
 };
 
 export const getLocalizedProductName = (product: any, language: Language): string => {
@@ -121,10 +121,10 @@ export const getLocalizedBenefit = (benefit: string, language: Language): string
 };
 
 export const productUi = (language: Language) => ({
-  new: { en: "NEW", es: "NUEVO", de: "NEU", fr: "NOUVEAU", pt: "NOVO", ja: "新商品"}[language] || "NEW",
+  new: { en: "NEW", es: "NUEVO", de: "NEU", fr: "NOUVEAU", pt: "NOVO", ja: "新商品", zh: "新品" }[language] || "NEW",
   best: "HOT",
-  buyNow: { en: "Buy Now", es: "Comprar ahora", de: "Jetzt kaufen", fr: "Acheter", pt: "Comprar agora", ja: "今すぐ購入"}[language] || "Buy Now",
-  keyBenefits: { en: "Key Benefits", es: "Beneficios", de: "Vorteile", fr: "Bénéfices", pt: "Benefícios", ja: "主な効果"}[language] || "Key Benefits",
-  related: { en: "You may also like", es: "También te puede gustar", de: "Das könnte Ihnen gefallen", fr: "Vous aimerez aussi", pt: "Você também pode gostar", ja: "おすすめ商品"}[language] || "You may also like",
-  outOfStock: { en: "Out of Stock", es: "Agotado", de: "Ausverkauft", fr: "Épuisé", pt: "Esgotado", ja: "在庫切れ"}[language] || "Out of Stock",
+  buyNow: { en: "Buy Now", es: "Comprar ahora", de: "Jetzt kaufen", fr: "Acheter", pt: "Comprar agora", ja: "今すぐ購入", zh: "立即购买" }[language] || "Buy Now",
+  keyBenefits: { en: "Key Benefits", es: "Beneficios", de: "Vorteile", fr: "Bénéfices", pt: "Benefícios", ja: "主な効果", zh: "主要功效" }[language] || "Key Benefits",
+  related: { en: "You may also like", es: "También te puede gustar", de: "Das könnte Ihnen gefallen", fr: "Vous aimerez aussi", pt: "Você também pode gostar", ja: "おすすめ商品", zh: "猜你喜欢" }[language] || "You may also like",
+  outOfStock: { en: "Out of Stock", es: "Agotado", de: "Ausverkauft", fr: "Épuisé", pt: "Esgotado", ja: "在庫切れ", zh: "缺货" }[language] || "Out of Stock",
 });

@@ -24,6 +24,7 @@ const L = {
   fr: { title: "Bienvenue !", sub: "Nous sommes SEOUL ON SKIN", desc: "Connectez-vous avec Google pour enregistrer vos favoris et accélérer le paiement.", google: "Continuer avec Google" },
   pt: { title: "Bem-vindo!", sub: "Somos a SEOUL ON SKIN", desc: "Entre com o Google para salvar seus favoritos e finalizar a compra mais rápido.", google: "Continuar com Google" },
   ja: { title: "ようこそ！", sub: "SEOUL ON SKIN です", desc: "Googleでログインすると、お気に入りを保存してスムーズにお買い物できます。", google: "Googleで続ける" },
+  zh: { title: "欢迎！", sub: "这里是 SEOUL ON SKIN", desc: "使用 Google 登录，即可保存收藏并更顺畅地购物。", google: "使用 Google 继续" },
 } as const;
 
 const GoogleIcon = () => (

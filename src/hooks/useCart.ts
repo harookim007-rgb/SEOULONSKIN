@@ -28,6 +28,7 @@ const CART_MSG = {
   fr: { login: "Veuillez vous connecter.", added: "Ajouté au panier !", fail: "Échec de l’ajout au panier." },
   pt: { login: "Faça login primeiro.", added: "Adicionado ao carrinho!", fail: "Falha ao adicionar ao carrinho." },
   ja: { login: "ログインしてください。", added: "カートに追加しました！", fail: "カートへの追加に失敗しました。" },
+  zh: { login: "请先登录。", added: "已加入购物车！", fail: "加入购物车失败。" },
 };
 
 // Every component keeps its own copy of the cart, so a change made in one (e.g. a product card)

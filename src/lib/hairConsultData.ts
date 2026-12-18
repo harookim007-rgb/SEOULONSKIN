@@ -85,6 +85,17 @@ export const HAIR_TEXTS: Record<string, HairText> = {
       smooth: "さらさら", voluminous: "ふんわり", defined_curls: "まとまるカール", natural_styling: "自然なスタイリング",
     },
   },
+  zh: {
+    title: "找到最适合你的护发产品", sub: "找到适合你头发和头皮的产品。", start: "开始",
+    questions: { product: "你在寻找什么？", scalp: "你的头皮类型是？", hair: "你的发质是？", concern: "你最主要的烦恼是？", result: "你想要什么样的效果？" },
+    options: {
+      shampoo: "洗发水", treatment: "护发素/发膜", "scalp-care": "头皮护理", styling: "造型", "hair-oil": "护发精油",
+      oily_scalp: "油性", dry_scalp: "干性", normal_scalp: "中性", sensitive_scalp: "敏感", combination_scalp: "混合性",
+      straight: "直发", wavy: "波浪发", curly: "卷发", coily: "小卷发", fine: "细软发", thick: "粗硬发",
+      damage: "受损", frizz: "毛躁", volume: "缺乏蓬松感", dandruff: "头皮屑", hair_loss: "脱发", color_care: "染后护色",
+      smooth: "顺滑", voluminous: "蓬松", defined_curls: "卷度分明", natural_styling: "自然造型",
+    },
+  },
 };
 
 export const hairTexts = (language: string) => HAIR_TEXTS[language] || HAIR_TEXTS.en;

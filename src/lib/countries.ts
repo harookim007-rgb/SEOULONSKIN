@@ -20,7 +20,7 @@ const RAW =
 
 export type Country = { code: string; dial: string; name: string };
 
-const LOCALE: Record<Language, string> = { en: "en", es: "es", de: "de", fr: "fr", pt: "pt", ja: "ja" };
+const LOCALE: Record<Language, string> = { en: "en", es: "es", de: "de", fr: "fr", pt: "pt", ja: "ja", zh: "zh-CN" };
 const english = new Intl.DisplayNames(["en"], { type: "region" });
 
 const CODES = RAW.split(/\s+/).filter(Boolean).map(pair => {

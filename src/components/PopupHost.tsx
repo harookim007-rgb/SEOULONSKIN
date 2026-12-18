@@ -13,6 +13,7 @@ const TEXT: Record<Language, { close: string; day: string; week: string }> = {
   fr: { close: "Fermer", day: "Ne plus afficher aujourd'hui", week: "Ne plus afficher pendant une semaine" },
   pt: { close: "Fechar", day: "Não mostrar hoje", week: "Não mostrar por uma semana" },
   ja: { close: "閉じる", day: "今日は表示しない", week: "1週間表示しない" },
+  zh: { close: "关闭", day: "今天不再显示", week: "一周内不再显示" },
 };
 
 const HIDE_KEY = (id: string) => `popup-hide-${id}`;

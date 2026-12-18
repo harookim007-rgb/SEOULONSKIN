@@ -12,6 +12,7 @@ const bookmarkTexts: Record<string, { line1: string; line2: string; title: strin
   fr: { line1: "VOTRE", line2: "ROUTINE", title: "Beauté Personnalisée", subtitle: "Personnalisez Votre Routine", hover: "Personnalisez votre routine beauté avec notre conseiller beauté. Découvrez des produits faits pour vous.", cats: ["Peau", "Corps", "Cheveux"] },
   pt: { line1: "SUA", line2: "ROTINA", title: "Beleza Personalizada", subtitle: "Personalize Sua Rotina", hover: "Personalize sua rotina de beleza com nosso consultor de beleza. Descubra produtos perfeitos para você.", cats: ["Pele", "Corpo", "Cabelo"] },
   ja: { line1: "あなたの", line2: "ルーティン", title: "パーソナルビューティー", subtitle: "あなたのルーティンを作る", hover: "ビューティーアドバイザーが肌・ボディ・髪に合う商品を提案します。", cats: ["スキン", "ボディ", "ヘア"] },
+  zh: { line1: "定制你的", line2: "护理流程", title: "个性化美妆", subtitle: "打造你的护理流程", hover: "美妆顾问为您推荐适合肌肤、身体和头发的产品。", cats: ["肌肤", "身体", "头发"] },
 };
 
 const FloatingButtons = () => {

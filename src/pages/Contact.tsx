@@ -27,6 +27,7 @@ const EXTRA: Record<Language, {
   fr: { type: "Type de demande", order: "Commande (facultatif)", noOrder: "Pas liée à une commande", product: "Produit (facultatif)", allProducts: "Toute la commande", name: "Nom", emailTitle: "E-mail", emailNote: "Nous répondons à chaque demande par e-mail.", chatTitle: "Chat", chatNote: "Vous pouvez aussi nous écrire via le bouton de chat en bas à droite.", chatBtn: "Ouvrir le chat", pickType: "Veuillez choisir un type de demande." },
   pt: { type: "Tipo de pedido", order: "Pedido (opcional)", noOrder: "Não é sobre um pedido", product: "Produto (opcional)", allProducts: "O pedido inteiro", name: "Nome", emailTitle: "E-mail", emailNote: "Respondemos a todas as mensagens por e-mail.", chatTitle: "Chat", chatNote: "Você também pode falar conosco pelo botão de chat no canto inferior direito.", chatBtn: "Abrir chat", pickType: "Escolha o tipo de pedido." },
   ja: { type: "お問い合わせの種類", order: "ご注文（任意）", noOrder: "注文以外のお問い合わせ", product: "商品（任意）", allProducts: "注文全体", name: "お名前", emailTitle: "メール", emailNote: "すべてのお問い合わせにメールでご返信します。", chatTitle: "チャット", chatNote: "右下のチャットボタンからもお問い合わせいただけます。", chatBtn: "チャットを開く", pickType: "お問い合わせの種類を選択してください。" },
+  zh: { type: "咨询类型", order: "订单（选填）", noOrder: "与订单无关的咨询", product: "商品（选填）", allProducts: "整个订单", name: "姓名", emailTitle: "电子邮箱", emailNote: "所有咨询都会通过邮件回复。", chatTitle: "在线聊天", chatNote: "也可以通过右下角的聊天按钮咨询。", chatBtn: "打开聊天", pickType: "请选择咨询类型。" },
 };
 
 type OrderOption = { id: string; created_at: string; items: string[] };

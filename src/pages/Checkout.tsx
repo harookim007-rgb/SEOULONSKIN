@@ -22,7 +22,7 @@ const emptyAddress = {
   city: "", state: "", postal_code: "", country: "South Korea", country_code: "KR",
 };
 
-type LangKey = "en" | "es" | "de" | "fr" | "pt" | "ja";
+type LangKey = "en" | "es" | "de" | "fr" | "pt" | "ja" | "zh";
 
 const CO: Record<LangKey, Record<string, string>> = {
   en: {
@@ -152,6 +152,27 @@ const CO: Record<LangKey, Record<string, string>> = {
     to_orders: "注文履歴へ", continue: "ショッピングを続ける", copied: "コピーしました",
     success: "ご注文を受け付けました。ご入金をお待ちしています。", fail: "注文に失敗しました。",
   },
+  zh: {
+    title: "订单", subtitle_a: "支付方式：", subtitle_b: "银行转账 · 未付款的订单将自动取消（期限",
+    hours: "小时）", shipping_info: "收货信息", recipient: "收件人", phone: "电话号码",
+    country: "国家", country_ph: "选择国家", address: "地址", address_ph: "街道、门牌号",
+    detail: "详细地址", detail_ph: "公寓、房间号等", city: "城市", state: "州 / 省",
+    postal: "邮政编码", req: "配送备注", req_ph: "例如：请放在门口",
+    bank_section: "银行转账", depositor: "汇款人姓名", depositor_ph: "实际汇款人的姓名",
+    deposit_to: "收款账户：", holder: "户名：", points_label: "使用积分（持有：",
+    use_all: "全部使用", summary: "订单内容", subtotal: "商品合计", shipping_fee: "运费",
+    est: "预计", days: "天", points: "积分", total: "合计", processing: "处理中...",
+    submit: "下单 / 获取转账信息", confirm_title: "请确认收货地址",
+    edit: "修改", confirm: "确认并下单", login_req: "请先登录。",
+    cart_empty: "购物车是空的。", err_country: "请选择配送国家。",
+    err_required: "为必填项。", placed_title: "订单已提交",
+    placed_sub_a: "请在", placed_sub_b: "内汇款至以下账户。超过期限订单将自动取消。",
+    bank_info: "银行转账信息", bank: "银行", account: "账号", holder_l: "户名",
+    business: "商家名称", order_no: "订单号", subtotal_l: "商品合计", shipping_l: "运费",
+    points_used: "已用积分", amount_due: "应付金额", deadline: "付款期限：",
+    to_orders: "查看我的订单", continue: "继续购物", copied: "已复制",
+    success: "订单已提交，等待您的付款。", fail: "下单失败。",
+  },
 };
 
 const COUPON_T: Record<LangKey, {
@@ -164,6 +185,7 @@ const COUPON_T: Record<LangKey, {
   fr: { label: "Code promo", ph: "Saisir le code", apply: "Appliquer", remove: "Retirer", discount: "Code promo", applied: "Code promo appliqué.", not_found: "Ce code promo n'est pas valide.", not_started: "Ce code promo n'est pas encore actif.", expired: "Ce code promo a expiré.", used_up: "Ce code promo a atteint sa limite d'utilisation.", min_order: "Montant minimum de commande pour ce code :" },
   pt: { label: "Código do cupom", ph: "Digite o código", apply: "Aplicar", remove: "Remover", discount: "Cupom", applied: "Cupom aplicado.", not_found: "Este código de cupom não é válido.", not_started: "Este cupom ainda não está ativo.", expired: "Este cupom expirou.", used_up: "Este cupom atingiu o limite de uso.", min_order: "Valor mínimo do pedido para este cupom:" },
   ja: { label: "クーポンコード", ph: "コードを入力", apply: "適用", remove: "解除", discount: "クーポン", applied: "クーポンを適用しました。", not_found: "このクーポンコードは無効です。", not_started: "このクーポンはまだ利用できません。", expired: "このクーポンは有効期限が切れています。", used_up: "このクーポンは利用上限に達しました。", min_order: "このクーポンの最低注文金額:" },
+  zh: { label: "优惠码", ph: "请输入优惠码", apply: "使用", remove: "取消", discount: "优惠券", applied: "优惠券已使用。", not_found: "该优惠码无效。", not_started: "该优惠券尚未生效。", expired: "该优惠券已过期。", used_up: "该优惠券已达到使用上限。", min_order: "该优惠券的最低订单金额：" },
 };
 
 const Checkout = () => {
@@ -396,7 +418,7 @@ const Checkout = () => {
         <section className="py-12 md:py-20 px-4">
           <div className="container max-w-2xl">
             <h1 className="text-2xl md:text-3xl font-serif font-light mb-2">{t.placed_title}</h1>
-            <p className="text-sm text-muted-foreground mb-8">{t.placed_sub_a} <strong>{deadlineHours}{language === "ja" ? "時間" : " " + t.hours}</strong> {t.placed_sub_b}</p>
+            <p className="text-sm text-muted-foreground mb-8">{t.placed_sub_a} <strong>{deadlineHours}{language === "ja" ? "時間" : language === "zh" ? "小时" : " " + t.hours}</strong> {t.placed_sub_b}</p>
 
             <div className="border-2 border-foreground p-6 space-y-5 bg-card">
               <div className="flex items-center gap-2 text-xs tracking-[0.18em] uppercase font-sans font-bold"><Wallet className="h-4 w-4" /> {t.bank_info}</div>

@@ -32,6 +32,7 @@ const ADDED_I18N: Record<string, { title: string; msg: string; checkout: string;
   fr: { title: "Ajouté au panier", msg: "Le produit a été ajouté au panier.", checkout: "Payer maintenant", keep: "Continuer les achats" },
   pt: { title: "Adicionado ao carrinho", msg: "O produto foi adicionado ao carrinho.", checkout: "Finalizar compra", keep: "Continuar comprando" },
   ja: { title: "カートに追加しました", msg: "この商品がカートに追加されました。", checkout: "今すぐ購入", keep: "買い物を続ける" },
+  zh: { title: "已加入购物车", msg: "该商品已加入购物车。", checkout: "立即购买", keep: "继续购物" },
 };
 
 const ProductDetail = () => {
@@ -206,6 +207,7 @@ const ProductDetail = () => {
                 fr: "Les avis ne peuvent être rédigés que depuis Mon Compte après la livraison.",
                 pt: "As avaliações só podem ser escritas em Minha Conta após a entrega.",
                 ja: "レビューは配送完了後、マイページから作成できます。",
+                zh: "商品送达后，可在“我的页面”中撰写评价。",
               }[language]}
             </div>
 

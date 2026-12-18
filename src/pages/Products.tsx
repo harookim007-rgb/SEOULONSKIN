@@ -15,7 +15,7 @@ import { localizeCategory } from "@/lib/categoryI18n";
 import { categoryIdsFor, childCategories, topCategories } from "@/lib/categoryTree";
 import { PRODUCT_GRID } from "@/lib/productGrid";
 
-const SUB_ALL: Record<string, string> = { en: "All", es: "Todo", de: "Alle", fr: "Tout", pt: "Tudo", ja: "すべて"};
+const SUB_ALL: Record<string, string> = { en: "All", es: "Todo", de: "Alle", fr: "Tout", pt: "Tudo", ja: "すべて", zh: "全部" };
 import { getLocalizedBrand, getLocalizedProductName } from "@/lib/productI18n";
 
 const Products = () => {

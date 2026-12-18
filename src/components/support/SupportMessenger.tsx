@@ -10,7 +10,7 @@ import HintBubble from "@/components/HintBubble";
 
 const HINT: Record<string, string> = {
   en: "Questions? Ask us here", es: "¿Dudas? Pregúntanos aquí", de: "Fragen? Hier fragen", fr: "Une question ? Écrivez-nous ici",
-  pt: "Dúvidas? Fale conosco aqui", ja: "お問い合わせはこちら", 
+  pt: "Dúvidas? Fale conosco aqui", ja: "お問い合わせはこちら", zh: "有疑问？在这里咨询我们", 
 };
 
 interface OrderLite { id: string; created_at: string; status: string; items: string }
@@ -22,6 +22,7 @@ const ATTACH_I18N: Record<string, { attach: string; max: string; uploadFail: str
   fr: { attach: "Joindre une image", max: "Jusqu'à 5 images.", uploadFail: "Échec du téléchargement" },
   pt: { attach: "Anexar imagem", max: "Até 5 imagens.", uploadFail: "Falha no envio da imagem" },
   ja: { attach: "画像を添付", max: "画像は5枚までです。", uploadFail: "画像のアップロードに失敗しました" },
+  zh: { attach: "添加图片", max: "最多可添加 5 张图片。", uploadFail: "图片上传失败" },
 };
 
 async function shrink(file: File, max = 1280, quality = 0.82): Promise<Blob> {

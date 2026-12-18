@@ -12,6 +12,7 @@ const maintenanceText: Record<Language, { title: string; desc: string }> = {
   fr: { title: "Nous revenons bientôt", desc: "Notre boutique est en maintenance programmée. Merci de revenir dans quelques instants." },
   pt: { title: "Voltamos em breve", desc: "Nossa loja está em manutenção programada. Volte em instantes." },
   ja: { title: "まもなく再開します", desc: "ただいまメンテナンス中です。しばらくしてからもう一度お越しください。" },
+  zh: { title: "即将回来", desc: "网站正在维护中，请稍后再来。" },
 };
 
 // Applies the admin "사이트 설정" values that affect the whole site: maintenance mode and Google Analytics.

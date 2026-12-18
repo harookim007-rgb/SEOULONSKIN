@@ -13,7 +13,7 @@ import {
 import { ArrowRight, BadgeCheck, CreditCard, ExternalLink, Sparkles, UserPlus } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
 
-type LangKey = "en" | "es" | "de" | "fr" | "pt" | "ja";
+type LangKey = "en" | "es" | "de" | "fr" | "pt" | "ja" | "zh";
 
 type Copy = {
   lead: string;
@@ -107,6 +107,19 @@ const L: Record<LangKey, Copy> = {
     afterCta: "注文書を開く",
     opened: "決済ページを新しいタブで開きました。",
     secure: "安全な決済 · カード・銀行振込",
+  },
+  zh: {
+    lead: "付款将在安全的支付页面完成，支持信用卡和银行转账。",
+    joinTitle: "注册会员即可累积积分",
+    joinDesc: "注册会员后可累积积分，查看订单和下次购物也会更加便捷。",
+    joinCta: "注册并继续",
+    memberCta: "我已是会员",
+    guestCta: "不注册，直接继续",
+    afterTitle: "注册完成了吗？",
+    afterDesc: "回到这里打开您的订单，您选择的商品都还保留着。",
+    afterCta: "打开我的订单",
+    opened: "支付页面已在新标签页中打开。",
+    secure: "安全支付 · 银行卡和转账",
   },
 };
 

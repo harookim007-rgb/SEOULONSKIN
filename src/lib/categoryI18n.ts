@@ -22,7 +22,10 @@ export const localizeCategory = (
     const translated = t(key);
     if (translated && translated !== key) return translated;
   }
-  const saved = language ? (category.translations as Record<string, string> | null)?.[language] : undefined;
+  const names = category.translations as Record<string, string> | null;
+  const saved = language ? names?.[language] : undefined;
   if (typeof saved === "string" && saved.trim()) return saved;
+  // A language added later (e.g. zh) may not have a saved name yet: English reads better than Korean.
+  if (language && language !== "en" && typeof names?.en === "string" && names.en.trim()) return names.en;
   return category.name || "";
 };
