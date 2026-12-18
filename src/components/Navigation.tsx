@@ -102,7 +102,7 @@ const Navigation = () => {
         }`}
         style={{ paddingTop: "env(safe-area-inset-top)", paddingLeft: "env(safe-area-inset-left)", paddingRight: "env(safe-area-inset-right)" }}
       >
-        <div className="container flex h-16 md:h-24 items-center justify-between gap-2 px-2 sm:px-3 md:px-6 lg:px-8">
+        <div className="container flex h-20 lg:h-32 items-center justify-between gap-2 px-2 sm:px-3 md:px-6 lg:px-8">
           {/* Mobile menu toggle */}
           <button
             aria-label="Menu"

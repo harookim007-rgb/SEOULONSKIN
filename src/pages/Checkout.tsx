@@ -512,7 +512,7 @@ const Checkout = () => {
             </div>
 
             <div>
-              <div className="sticky top-24 border border-border p-6 space-y-4">
+              <div className="sticky top-36 border border-border p-6 space-y-4">
                 <h2 className="text-sm font-sans font-medium tracking-[0.15em] uppercase">{t.summary}</h2>
                 {items.map(it => (
                   <div key={it.id} className="flex justify-between text-sm font-light">
