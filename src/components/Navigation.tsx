@@ -90,7 +90,8 @@ const Navigation = () => {
         }`}
         style={{ paddingTop: "env(safe-area-inset-top)", paddingLeft: "env(safe-area-inset-left)", paddingRight: "env(safe-area-inset-right)" }}
       >
-        <div className="container flex h-[84px] lg:h-32 xl:h-36 items-center justify-between gap-2 px-2 sm:px-3 md:px-6 lg:px-8">
+        {/* Full width with small side padding, so the logo sits close to the left edge */}
+        <div className="w-full flex h-[76px] lg:h-[118px] xl:h-[138px] items-center justify-between gap-2 px-2 sm:px-3 lg:px-5">
           {/* Mobile menu toggle */}
           <button
             aria-label="Menu"
