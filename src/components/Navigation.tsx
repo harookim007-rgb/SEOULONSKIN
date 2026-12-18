@@ -33,15 +33,9 @@ const Navigation = () => {
   const { t, language, setLanguage } = useLanguage();
   const { pathname } = useLocation();
   const { allowWishlist } = useSiteSettings();
-  const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   // Task 10: dynamic menu from DB
   useEffect(() => {
@@ -85,9 +79,7 @@ const Navigation = () => {
 
 
       <header
-        className={`${header.sticky ? "sticky top-0" : "relative"} z-50 w-full transition-all duration-300 ${
-          scrolled ? "bg-background/95 backdrop-blur-xl shadow-soft" : "bg-background"
-        }`}
+        className={`${header.sticky ? "sticky top-0" : "relative"} z-50 w-full bg-background`}
         style={{ paddingTop: "env(safe-area-inset-top)", paddingLeft: "env(safe-area-inset-left)", paddingRight: "env(safe-area-inset-right)" }}
       >
         {/* Full width with small side padding, so the logo sits close to the left edge */}

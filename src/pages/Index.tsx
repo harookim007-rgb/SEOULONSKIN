@@ -35,11 +35,7 @@ const Index = () => {
 
   return (
     <div
-      className="min-h-[100dvh] overflow-x-hidden relative"
-      style={{
-        background:
-          "linear-gradient(180deg, hsl(var(--sky-soft)) 0%, hsl(var(--background)) 28%, hsl(var(--background)) 70%, hsl(var(--primary-soft)) 100%)",
-      }}
+      className="min-h-[100dvh] overflow-x-hidden relative bg-background"
     >
       <SEO
         title={metaTitle || STORE_TITLE}
