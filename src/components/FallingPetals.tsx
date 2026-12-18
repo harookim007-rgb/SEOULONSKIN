@@ -5,6 +5,8 @@ interface FallingPetalsProps {
   className?: string;
   /** Small petals falling a short way, for a small area such as around the logo. */
   compact?: boolean;
+  /** Fewer, paler, slower petals that stay in the background. */
+  soft?: boolean;
 }
 
 // Cherry blossom petal in the logo's pinks: a rounded petal with the notch at its tip.
@@ -41,18 +43,19 @@ type PetalSpec = {
 type Burst = { id: number; x: number; y: number; tone: number };
 
 let seq = 0;
-const makePetal = (i: number, fromTop = false, compact = false): PetalSpec => {
+const makePetal = (i: number, fromTop = false, compact = false, soft = false): PetalSpec => {
   // compact: a short fall across a small area, so smaller and quicker petals
-  const duration = compact ? 6 + Math.random() * 4 : 18 + Math.random() * 14;
+  // soft: pale and slow, barely noticeable
+  const duration = compact ? 6 + Math.random() * 4 : soft ? 24 + Math.random() * 12 : 18 + Math.random() * 14;
   return {
     key: `sakura-${i}-${++seq}`,
     left: Math.random() * 100,
-    size: compact ? 8 + Math.random() * 5 : 12 + Math.random() * 9,
+    size: compact ? 8 + Math.random() * 5 : soft ? 10 + Math.random() * 6 : 12 + Math.random() * 9,
     duration,
     delay: fromTop ? 0 : -Math.random() * duration, // start mid-fall so the area is never empty
     sway: (compact ? 12 + Math.random() * 22 : 40 + Math.random() * 80) * (Math.random() > 0.5 ? 1 : -1),
     swaySpeed: compact ? 2.5 + Math.random() * 2 : 4 + Math.random() * 3,
-    opacity: compact ? 0.6 + Math.random() * 0.3 : 0.45 + Math.random() * 0.3,
+    opacity: compact ? 0.6 + Math.random() * 0.3 : soft ? 0.2 + Math.random() * 0.18 : 0.45 + Math.random() * 0.3,
     tone: i % PETAL_TONES.length,
   };
 };
@@ -74,8 +77,8 @@ const HEARTS = [
  * burst into small pieces and a few hearts that float up and fade; a new petal then
  * starts again from the top. Only the petals catch clicks; everything else passes through.
  */
-const FallingPetals = ({ count = 16, className = "", compact = false }: FallingPetalsProps) => {
-  const initial = useMemo(() => Array.from({ length: count }, (_, i) => makePetal(i, false, compact)), [count, compact]);
+const FallingPetals = ({ count = 16, className = "", compact = false, soft = false }: FallingPetalsProps) => {
+  const initial = useMemo(() => Array.from({ length: count }, (_, i) => makePetal(i, false, compact, soft)), [count, compact, soft]);
   const [petals, setPetals] = useState<PetalSpec[]>(initial);
   const [bursts, setBursts] = useState<Burst[]>([]);
   const box = useRef<HTMLDivElement>(null);
@@ -89,8 +92,8 @@ const FallingPetals = ({ count = 16, className = "", compact = false }: FallingP
       setBursts(list => [...list, burst]);
       window.setTimeout(() => setBursts(list => list.filter(b => b.id !== id)), 1600);
     }
-    setPetals(list => list.map((p, i) => (i === index ? makePetal(i, true, compact) : p)));
-  }, [petals, compact]);
+    setPetals(list => list.map((p, i) => (i === index ? makePetal(i, true, compact, soft) : p)));
+  }, [petals, compact, soft]);
 
   return (
     <div ref={box} className={`pointer-events-none absolute inset-0 motion-reduce:hidden ${className}`} aria-hidden="true">
@@ -109,6 +112,7 @@ const FallingPetals = ({ count = 16, className = "", compact = false }: FallingP
             animation: `petal-fall ${p.duration}s linear ${p.delay}s infinite, petal-sway ${p.swaySpeed}s ease-in-out ${p.delay}s infinite alternate`,
             ["--sway" as string]: `${p.sway}px`,
             ...(compact ? { ["--fall-from" as string]: "-24px", ["--fall-to" as string]: "170px" } : {}),
+            ...(soft ? { ["--fall-from" as string]: "-24px", ["--fall-to" as string]: "calc(100dvh + 24px)" } : {}),
           }}
         >
           <Petal tone={p.tone} gradId={p.key} />

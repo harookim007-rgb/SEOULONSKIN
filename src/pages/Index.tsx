@@ -5,11 +5,12 @@ import FloatingButtons from "@/components/FloatingButtons";
 import SEO from "@/components/SEO";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useDesign } from "@/hooks/useDesign";
+import FallingPetals from "@/components/FallingPetals";
 import { STORE_TITLE } from "@/lib/shop";
 
 const Index = () => {
   const { metaTitle, metaDescription, ogImage } = useSiteSettings();
-  const { home } = useDesign();
+  const { home, effects } = useDesign();
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -48,6 +49,12 @@ const Index = () => {
         jsonLd={jsonLd}
       />
       <Navigation />
+      {/* Soft cherry blossom petals over the first screen of the home page only (디자인 > 꽃잎 효과) */}
+      {effects.petals && (
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[100dvh] z-30">
+          <FallingPetals count={6} soft />
+        </div>
+      )}
       <HomeBlocks blocks={home.blocks} />
 
       <Footer />
