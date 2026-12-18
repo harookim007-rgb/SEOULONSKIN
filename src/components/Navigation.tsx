@@ -35,13 +35,11 @@ const Navigation = () => {
   const { allowWishlist } = useSiteSettings();
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
-  const [pastBrand, setPastBrand] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
 
   useEffect(() => {
-    const onScroll = () => { setScrolled(window.scrollY > 50); setPastBrand(window.scrollY > 220); };
-    onScroll();
+    const onScroll = () => setScrolled(window.scrollY > 50);
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -102,7 +100,7 @@ const Navigation = () => {
         }`}
         style={{ paddingTop: "env(safe-area-inset-top)", paddingLeft: "env(safe-area-inset-left)", paddingRight: "env(safe-area-inset-right)" }}
       >
-        <div className="container flex h-20 lg:h-28 xl:h-32 items-center justify-between gap-2 px-2 sm:px-3 md:px-6 lg:px-8">
+        <div className="container flex h-[84px] lg:h-32 xl:h-36 items-center justify-between gap-2 px-2 sm:px-3 md:px-6 lg:px-8">
           {/* Mobile menu toggle */}
           <button
             aria-label="Menu"
@@ -113,10 +111,7 @@ const Navigation = () => {
           </button>
 
           {/* Logo */}
-          {/* On the home page the big logo below is the brand; the header logo appears once it scrolls away. */}
-          <div className={`flex-1 lg:flex-none flex justify-center lg:justify-start min-w-0 overflow-hidden transition-opacity duration-500 ${
-            pathname === "/" && !pastBrand ? "opacity-0 pointer-events-none" : "opacity-100"
-          }`}>
+          <div className="flex-1 lg:flex-none flex justify-center lg:justify-start min-w-0 overflow-hidden">
             <div className="lg:hidden">
               <BrandLogo size="sm" showTagline={true} />
             </div>

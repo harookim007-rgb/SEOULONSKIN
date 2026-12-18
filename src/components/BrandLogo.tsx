@@ -14,8 +14,8 @@ interface BrandLogoProps {
 // The logo picture has a transparent background, so it sits on any page colour.
 // Each size is a largest height; the logo also shrinks to fit narrower spaces (max-w-full).
 const SIZES = {
-  sm: "max-h-[48px] xs:max-h-[54px]",
-  md: "max-h-[84px] xl:max-h-[104px]",
+  sm: "max-h-[56px] xs:max-h-[64px]",
+  md: "max-h-[104px] xl:max-h-[124px]",
   lg: "max-h-[150px] md:max-h-[200px]",
 };
 

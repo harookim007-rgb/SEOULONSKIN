@@ -1,7 +1,6 @@
 import Navigation from "@/components/Navigation";
 import BeautyConsultation from "@/components/BeautyConsultation";
 import HomeBlocks from "@/components/home/HomeBlocks";
-import BrandStage from "@/components/home/BrandStage";
 import Footer from "@/components/Footer";
 import FloatingButtons from "@/components/FloatingButtons";
 import SEO from "@/components/SEO";
@@ -50,7 +49,6 @@ const Index = () => {
         jsonLd={jsonLd}
       />
       <Navigation />
-      <BrandStage />
       <HomeBlocks blocks={home.blocks} />
 
       <Footer />
