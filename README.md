@@ -25,7 +25,7 @@ The application demonstrates:
 
 **Production Website**
 
-https://youthroom.shop/
+https://seoulonskin.shop/
 
 ---
 
