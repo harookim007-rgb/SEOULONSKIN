@@ -16,7 +16,7 @@ interface BrandLogoProps {
 // and the taegeuk circle from the logo stands in for the O of SEOUL.
 // The name's font size sets the logo's width; the skyline stretches to that width.
 const SIZES = {
-  sm: { name: "text-[19px] xs:text-[21px]", tag: "text-[7px] xs:text-[7.5px] mt-[3px]" },
+  sm: { name: "text-[19px] min-[400px]:text-[21px]", tag: "text-[7px] min-[400px]:text-[7.5px] mt-[3px]" },
   md: { name: "text-[28px] xl:text-[33px]", tag: "text-[9.5px] xl:text-[11px] mt-1" },
   lg: { name: "text-[38px] md:text-[50px]", tag: "text-[12px] md:text-[15px] mt-1.5" },
 };

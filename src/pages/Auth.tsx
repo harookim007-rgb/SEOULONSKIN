@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import BrandLogo from "@/components/BrandLogo";
+import HelloWorld from "@/components/HelloWorld";
 import { Loader2 } from "lucide-react";
 
 const Auth = () => {
@@ -54,14 +55,14 @@ const Auth = () => {
   return (
     <div className="min-h-dvh">
       <Navigation />
-      <section className="py-16 md:py-24 px-4 flex items-center justify-center min-h-[70dvh]">
-        <div className="w-full max-w-md space-y-8">
-          <div className="text-center space-y-3 flex flex-col items-center">
+      <section className="py-12 md:py-16 px-4 flex items-center justify-center min-h-[70dvh]">
+        <div className="w-full max-w-[760px] space-y-6 md:space-y-8">
+          <div className="text-center space-y-5 md:space-y-7 flex flex-col items-center">
             <BrandLogo size="lg" showTagline={true} asLink={false} />
-            <p className="text-base text-foreground/70 font-medium pt-2">{t("auth_subtitle")}</p>
+            <HelloWorld />
           </div>
 
-          <div className="space-y-5 border border-border/60 p-6 md:p-8 bg-background/80 backdrop-blur-sm">
+          <div className="mx-auto w-full max-w-md space-y-5 border border-border/60 p-6 md:p-8 bg-background/80 backdrop-blur-sm">
             <Button
               type="button"
               variant="outline"
