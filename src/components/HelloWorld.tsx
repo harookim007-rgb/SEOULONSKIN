@@ -3,76 +3,90 @@ import { useEffect, useState } from "react";
 // The sign-in page's greeting: "안녕하세요" in brush lettering with hand-written hellos from
 // other countries around it. It is one SVG per screen size, so the words keep their places.
 
-type Word = { text: string; x: number; y: number; size: number; rotate?: number; color: string; font: string; lang: string };
-type Layout = { width: number; height: number; main: { x: number; y: number; size: number }; stroke: string; words: Word[]; doodles: Doodle[] };
-type Doodle = { kind: "flower" | "heart" | "star" | "petal"; x: number; y: number; scale: number; rotate?: number; color: string };
+type Word = { text: string; x: number; y: number; size: number; rotate: number; color: string; font: Font; lang: string };
+type Font = { family: string; weight?: number };
+type Layout = {
+  width: number; height: number;
+  main: { x: number; y: number; size: number };
+  heart: { x: number; y: number; scale: number }; // sits inside the ㅇ of 안
+  flower: { x: number; y: number; scale: number }; // beside Aloha
+  words: Word[];
+};
 
 const MAIN = "안녕하세요";
-const INK = "#1f1f1f", RED = "#c9353d", BLUE = "#24539f", GREEN = "#3d7a5c", PINK = "#d9697a", OCHRE = "#b67a1e";
-const BRUSH = "'Nanum Brush Script'", PEN = "'Caveat'", ROUND = "'Gaegu'", JA = "'Yomogi'", ZH = "'Ma Shan Zheng'";
+const INK = "#262626", RED = "#cf4347", BLUE = "#3a57a7", PINK = "#d9697a", PURPLE = "#7a55c7";
+const BRUSH: Font = { family: "Nanum Brush Script" };
+const F = {
+  THIN: { family: "Sue Ellen Francisco" }, PLAY: { family: "Over the Rainbow" }, LOOSE: { family: "Reenie Beanie" },
+  HAND: { family: "Patrick Hand" }, PEN: { family: "Caveat", weight: 500 }, DECO: { family: "Poiret One" },
+  SERIF: { family: "Cormorant Garamond", weight: 500 }, EL: { family: "Mynerve" }, AR: { family: "Playpen Sans Arabic" },
+  JA: { family: "Yomogi" }, ZH: { family: "Ma Shan Zheng" },
+} satisfies Record<string, Font>;
 
 const WIDE: Layout = {
-  width: 760, height: 300,
-  main: { x: 372, y: 186, size: 148 },
-  stroke: "M204 214 C 282 200, 392 224, 544 206",
+  width: 720, height: 545,
+  main: { x: 360, y: 158, size: 190 },
+  heart: { x: 82, y: 125, scale: 0.6 },
+  flower: { x: 508, y: 478, scale: 1.2 },
   words: [
-    { text: "Hello!", x: 300, y: 52, size: 46, rotate: -5, color: INK, font: PEN, lang: "en" },
-    { text: "Bonjour", x: 452, y: 46, size: 42, rotate: 5, color: BLUE, font: PEN, lang: "fr" },
-    { text: "¡Hola!", x: 146, y: 72, size: 44, rotate: -11, color: RED, font: PEN, lang: "es" },
-    { text: "こんにちは", x: 628, y: 78, size: 28, rotate: 6, color: PINK, font: JA, lang: "ja" },
-    { text: "你好", x: 78, y: 144, size: 46, rotate: -8, color: INK, font: ZH, lang: "zh" },
-    { text: "Olá!", x: 684, y: 142, size: 42, rotate: -6, color: GREEN, font: PEN, lang: "pt" },
-    { text: "Hallo", x: 104, y: 208, size: 36, rotate: 5, color: GREEN, font: ROUND, lang: "de" },
-    { text: "Привет!", x: 684, y: 208, size: 36, rotate: 5, color: BLUE, font: PEN, lang: "ru" },
-    { text: "Merhaba", x: 172, y: 266, size: 36, rotate: -5, color: BLUE, font: PEN, lang: "tr" },
-    { text: "Xin chào", x: 308, y: 274, size: 34, rotate: 3, color: RED, font: PEN, lang: "vi" },
-    { text: "Ciao!", x: 432, y: 270, size: 38, rotate: -6, color: OCHRE, font: PEN, lang: "it" },
-    { text: "Hej!", x: 526, y: 266, size: 34, rotate: 6, color: INK, font: ROUND, lang: "sv" },
-    { text: "Cześć", x: 624, y: 264, size: 36, rotate: -7, color: PINK, font: PEN, lang: "pl" },
-  ],
-  doodles: [
-    { kind: "flower", x: 220, y: 34, scale: 1, rotate: 10, color: PINK },
-    { kind: "heart", x: 374, y: 34, scale: 0.8, rotate: -10, color: RED },
-    { kind: "petal", x: 548, y: 60, scale: 1, rotate: 30, color: PINK },
-    { kind: "star", x: 46, y: 88, scale: 0.8, color: OCHRE },
-    { kind: "star", x: 718, y: 88, scale: 0.7, color: OCHRE },
-    { kind: "petal", x: 38, y: 190, scale: 0.9, rotate: -40, color: PINK },
-    { kind: "flower", x: 706, y: 256, scale: 0.9, rotate: -8, color: RED },
-    { kind: "heart", x: 92, y: 258, scale: 0.65, rotate: 12, color: PINK },
+    { text: "CIAO!", lang: "it", font: F.THIN, color: BLUE, x: 118, y: 262, size: 44, rotate: -2 },
+    { text: "SALAM!", lang: "ar-Latn", font: F.THIN, color: RED, x: 236, y: 262, size: 44, rotate: -3 },
+    { text: "Hello!", lang: "en", font: F.PLAY, color: INK, x: 378, y: 254, size: 56, rotate: -3 },
+    { text: "Chào!", lang: "vi", font: F.HAND, color: RED, x: 634, y: 248, size: 38, rotate: -3 },
+    { text: "Bonjour", lang: "fr", font: F.PLAY, color: INK, x: 520, y: 280, size: 48, rotate: 8 },
+    { text: "¡Hola!", lang: "es", font: F.LOOSE, color: RED, x: 96, y: 336, size: 62, rotate: -7 },
+    { text: "Salut!!!", lang: "ro", font: F.HAND, color: INK, x: 222, y: 328, size: 44, rotate: -7 },
+    { text: "Hey!", lang: "en-US", font: F.LOOSE, color: BLUE, x: 350, y: 324, size: 60, rotate: -4 },
+    { text: "Guten Tag", lang: "de", font: F.HAND, color: BLUE, x: 648, y: 334, size: 38, rotate: 9 },
+    { text: "Olá!", lang: "pt", font: F.LOOSE, color: RED, x: 492, y: 350, size: 60, rotate: 5 },
+    { text: "你好", lang: "zh", font: F.ZH, color: INK, x: 62, y: 412, size: 50, rotate: -12 },
+    { text: "Hej!", lang: "sv", font: F.LOOSE, color: RED, x: 178, y: 402, size: 56, rotate: 7 },
+    { text: "Привет!", lang: "ru", font: F.PEN, color: INK, x: 322, y: 398, size: 46, rotate: -2 },
+    { text: "Hi", lang: "en-GB", font: F.THIN, color: INK, x: 588, y: 412, size: 60, rotate: 2 },
+    { text: "こんにちは", lang: "ja", font: F.JA, color: PINK, x: 472, y: 418, size: 27, rotate: -5 },
+    { text: "مرحبًا!", lang: "ar", font: F.AR, color: INK, x: 150, y: 464, size: 32, rotate: 2 },
+    { text: "Kamusta!", lang: "fil", font: F.DECO, color: PURPLE, x: 296, y: 460, size: 32, rotate: 0 },
+    { text: "Aloha", lang: "haw", font: F.HAND, color: INK, x: 438, y: 470, size: 40, rotate: 16 },
+    { text: "Hei!", lang: "no", font: F.SERIF, color: BLUE, x: 640, y: 462, size: 44, rotate: 14 },
+    { text: "Γειά σου", lang: "el", font: F.EL, color: INK, x: 218, y: 520, size: 34, rotate: -12 },
+    { text: "Përshëndetje!", lang: "sq", font: F.HAND, color: RED, x: 392, y: 522, size: 34, rotate: 0 },
   ],
 };
 
 const NARROW: Layout = {
-  width: 360, height: 262,
-  main: { x: 180, y: 158, size: 100 },
-  stroke: "M66 178 C 130 168, 210 186, 296 172",
+  width: 360, height: 412,
+  main: { x: 180, y: 96, size: 108 },
+  heart: { x: 20, y: 77, scale: 0.36 },
+  flower: { x: 214, y: 350, scale: 0.8 },
   words: [
-    { text: "Hello!", x: 138, y: 42, size: 32, rotate: -5, color: INK, font: PEN, lang: "en" },
-    { text: "Bonjour", x: 232, y: 40, size: 29, rotate: 5, color: BLUE, font: PEN, lang: "fr" },
-    { text: "¡Hola!", x: 50, y: 60, size: 30, rotate: -11, color: RED, font: PEN, lang: "es" },
-    { text: "こんにちは", x: 298, y: 74, size: 17, rotate: 6, color: PINK, font: JA, lang: "ja" },
-    { text: "你好", x: 112, y: 82, size: 25, rotate: -6, color: GREEN, font: ZH, lang: "zh" },
-    { text: "Olá!", x: 206, y: 78, size: 25, rotate: -5, color: OCHRE, font: PEN, lang: "pt" },
-    { text: "Hallo", x: 48, y: 212, size: 25, rotate: 5, color: GREEN, font: ROUND, lang: "de" },
-    { text: "Merhaba", x: 130, y: 214, size: 26, rotate: -4, color: BLUE, font: PEN, lang: "tr" },
-    { text: "Привет!", x: 226, y: 212, size: 26, rotate: 4, color: RED, font: PEN, lang: "ru" },
-    { text: "Ciao!", x: 310, y: 208, size: 27, rotate: -7, color: INK, font: PEN, lang: "it" },
-    { text: "Xin chào", x: 92, y: 246, size: 24, rotate: -3, color: PINK, font: PEN, lang: "vi" },
-    { text: "Hej!", x: 180, y: 248, size: 23, rotate: 5, color: INK, font: ROUND, lang: "sv" },
-    { text: "Cześć", x: 262, y: 246, size: 25, rotate: -5, color: GREEN, font: PEN, lang: "pl" },
-  ],
-  doodles: [
-    { kind: "flower", x: 320, y: 32, scale: 0.75, rotate: 10, color: PINK },
-    { kind: "heart", x: 184, y: 22, scale: 0.5, rotate: -10, color: RED },
-    { kind: "star", x: 22, y: 96, scale: 0.55, color: OCHRE },
-    { kind: "flower", x: 326, y: 240, scale: 0.65, rotate: -8, color: RED },
-    { kind: "heart", x: 28, y: 242, scale: 0.5, rotate: 12, color: PINK },
+    { text: "CIAO!", lang: "it", font: F.THIN, color: BLUE, x: 42, y: 172, size: 29, rotate: -2 },
+    { text: "SALAM!", lang: "ar-Latn", font: F.THIN, color: RED, x: 121, y: 170, size: 29, rotate: -3 },
+    { text: "Hello!", lang: "en", font: F.PLAY, color: INK, x: 212, y: 168, size: 35, rotate: -3 },
+    { text: "Chào!", lang: "vi", font: F.HAND, color: RED, x: 312, y: 166, size: 25, rotate: -4 },
+    { text: "Bonjour", lang: "fr", font: F.PLAY, color: INK, x: 294, y: 208, size: 31, rotate: 6 },
+    { text: "¡Hola!", lang: "es", font: F.LOOSE, color: RED, x: 46, y: 216, size: 41, rotate: -7 },
+    { text: "Salut!!!", lang: "ro", font: F.HAND, color: INK, x: 128, y: 214, size: 29, rotate: -6 },
+    { text: "Hey!", lang: "en-US", font: F.LOOSE, color: BLUE, x: 212, y: 212, size: 39, rotate: -4 },
+    { text: "Guten Tag", lang: "de", font: F.HAND, color: BLUE, x: 290, y: 254, size: 26, rotate: 6 },
+    { text: "Olá!", lang: "pt", font: F.LOOSE, color: RED, x: 206, y: 262, size: 39, rotate: 4 },
+    { text: "你好", lang: "zh", font: F.ZH, color: INK, x: 40, y: 266, size: 32, rotate: -10 },
+    { text: "Hej!", lang: "sv", font: F.LOOSE, color: RED, x: 122, y: 262, size: 37, rotate: 6 },
+    { text: "Привет!", lang: "ru", font: F.PEN, color: INK, x: 60, y: 312, size: 30, rotate: -3 },
+    { text: "Hi", lang: "en-GB", font: F.THIN, color: INK, x: 152, y: 310, size: 36, rotate: 2 },
+    { text: "こんにちは", lang: "ja", font: F.JA, color: PINK, x: 238, y: 304, size: 18, rotate: -4 },
+    { text: "مرحبًا!", lang: "ar", font: F.AR, color: INK, x: 326, y: 306, size: 22, rotate: 2 },
+    { text: "Kamusta!", lang: "fil", font: F.DECO, color: PURPLE, x: 64, y: 354, size: 22, rotate: 0 },
+    { text: "Aloha", lang: "haw", font: F.HAND, color: INK, x: 166, y: 350, size: 28, rotate: 10 },
+    { text: "Hei!", lang: "no", font: F.SERIF, color: BLUE, x: 306, y: 352, size: 30, rotate: 10 },
+    { text: "Γειά σου", lang: "el", font: F.EL, color: INK, x: 110, y: 396, size: 23, rotate: -8 },
+    { text: "Përshëndetje!", lang: "sq", font: F.HAND, color: RED, x: 246, y: 394, size: 23, rotate: 0 },
   ],
 };
 
-// Only the letters used here are downloaded, so the five lettering fonts stay tiny.
-const FONT_TEXT = [...new Set(MAIN + [...WIDE.words, ...NARROW.words].map(w => w.text).join(""))].sort().join("");
-const FONT_URL = `https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&family=Caveat:wght@600&family=Gaegu:wght@700&family=Yomogi&family=Ma+Shan+Zheng&text=${encodeURIComponent(FONT_TEXT)}&display=block`;
+// Only the letters used here are downloaded, so the lettering fonts stay small.
+const FONTS: Font[] = [BRUSH, ...Object.values(F)];
+const FONT_TEXT = [...new Set(MAIN + WIDE.words.map(w => w.text).join(""))].sort().join("");
+const FONT_URL = `https://fonts.googleapis.com/css2?${FONTS.map(f => `family=${f.family.replace(/ /g, "+")}${f.weight ? `:wght@${f.weight}` : ""}`).join("&")}&text=${encodeURIComponent(FONT_TEXT)}&display=block`;
 
 // The drawing appears once its fonts are ready, instead of switching fonts in front of the visitor.
 const useLettering = () => {
@@ -81,8 +95,8 @@ const useLettering = () => {
     let live = true;
     const show = () => { if (live) setReady(true); };
     const load = () => Promise.all([
-      document.fonts.load(`100px ${BRUSH}`, MAIN), document.fonts.load(`600 40px ${PEN}`, "Привет Cześć"),
-      document.fonts.load(`700 40px ${ROUND}`, "Hallo"), document.fonts.load(`40px ${JA}`, "こんにちは"), document.fonts.load(`40px ${ZH}`, "你好"),
+      document.fonts.load(`100px "${BRUSH.family}"`, MAIN),
+      ...WIDE.words.map(w => document.fonts.load(`${w.font.weight || 400} 40px "${w.font.family}"`, w.text)),
     ]).then(show, show);
     let link = document.getElementById("hello-fonts") as HTMLLinkElement | null;
     if (link?.dataset.loaded) load();
@@ -104,35 +118,30 @@ const useLettering = () => {
   return ready;
 };
 
-const DoodleShape = ({ kind, color }: { kind: Doodle["kind"]; color: string }) => {
-  const line = { fill: "none", stroke: color, strokeWidth: 2.4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  if (kind === "heart") return <path d="M0 10 C -16 0, -12 -13, -4 -11 C -1 -10, 0 -7, 0 -5 C 1 -9, 4 -12, 8 -10 C 15 -7, 11 3, 0 10 Z" fill={color} />;
-  if (kind === "petal") return <path d="M-10 5 C -9 -6, 1 -10, 11 -6 C 8 4, 0 9, -10 5 Z" fill={color} opacity="0.55" />;
-  if (kind === "star") return <path d="M0 -12 L3 -3 L12 -2 L5 4 L8 13 L0 8 L-8 12 L-5 3 L-12 -3 L-3 -3 Z" {...line} />;
-  return (
-    <g>
-      {[0, 72, 144, 216, 288].map(a => <path key={a} d="M0 -3 C -8 -8, -6 -17, -1 -15 C 0 -14, 1 -14, 2 -15 C 7 -16, 8 -8, 0 -3 Z" fill={color} opacity="0.6" transform={`rotate(${a})`} />)}
-      <circle r="2.6" fill={OCHRE} />
-    </g>
-  );
-};
+// 안녕하세요 is written first (0.8 s in index.css); the other hellos follow straight after it.
+const AFTER_MAIN = 0.75;
+const STEP = 0.05;
 
 const Drawing = ({ layout, className }: { layout: Layout; className: string }) => (
   <svg viewBox={`0 0 ${layout.width} ${layout.height}`} className={className} aria-hidden="true">
     <g className="hello-main">
-      <text x={layout.main.x} y={layout.main.y} fontSize={layout.main.size} textAnchor="middle" fill={INK} style={{ fontFamily: `${BRUSH}, 'Nanum Pen Script', cursive` }}>{MAIN}</text>
+      <text x={layout.main.x} y={layout.main.y} fontSize={layout.main.size} textAnchor="middle" fill="#171717" style={{ fontFamily: `"${BRUSH.family}", "Nanum Pen Script", cursive` }}>{MAIN}</text>
     </g>
-    <path className="hello-stroke" d={layout.stroke} pathLength={1} fill="none" stroke={RED} strokeWidth={layout.width > 500 ? 5 : 3.5} strokeLinecap="round" />
+    <g transform={`translate(${layout.heart.x} ${layout.heart.y}) rotate(-8) scale(${layout.heart.scale})`}>
+      <path className="hello-pop" style={{ animationDelay: `${AFTER_MAIN - 0.1}s` }} d="M0 10 C -16 0, -12 -13, -4 -11 C -1 -10, 0 -7, 0 -5 C 1 -9, 4 -12, 8 -10 C 15 -7, 11 3, 0 10 Z" fill="#e5383b" />
+    </g>
     {layout.words.map((w, i) => (
-      <g key={w.lang} transform={`translate(${w.x} ${w.y}) rotate(${w.rotate || 0})`}>
-        <text lang={w.lang} className="hello-pop" textAnchor="middle" fontSize={w.size} fill={w.color} stroke={w.font === JA ? w.color : undefined} strokeWidth={w.font === JA ? w.size / 40 : undefined} style={{ fontFamily: `${w.font}, cursive`, fontWeight: w.font === PEN ? 600 : w.font === ROUND ? 700 : 400, animationDelay: `${0.75 + i * 0.07}s` }}>{w.text}</text>
+      <g key={w.lang} transform={`translate(${w.x} ${w.y}) rotate(${w.rotate})`}>
+        <text lang={w.lang} direction={w.lang === "ar" ? "rtl" : undefined} className="hello-pop" textAnchor="middle" fontSize={w.size} fill={w.color} style={{ fontFamily: `"${w.font.family}", cursive`, fontWeight: w.font.weight || 400, animationDelay: `${AFTER_MAIN + i * STEP}s` }}>{w.text}</text>
       </g>
     ))}
-    {layout.doodles.map((d, i) => (
-      <g key={i} transform={`translate(${d.x} ${d.y}) rotate(${d.rotate || 0}) scale(${d.scale})`}>
-        <g className="hello-pop" style={{ animationDelay: `${1.2 + i * 0.07}s` }}><DoodleShape kind={d.kind} color={d.color} /></g>
+    <g transform={`translate(${layout.flower.x} ${layout.flower.y}) rotate(12) scale(${layout.flower.scale})`}>
+      <g className="hello-pop" style={{ animationDelay: `${AFTER_MAIN + layout.words.length * STEP}s` }}>
+        {[0, 72, 144, 216, 288].map(a => <path key={a} d="M0 -1 C -10 -6, -8 -18, -1 -16 C 0 -15, 1 -15, 2 -16 C 9 -18, 10 -6, 0 -1 Z" fill="#ef7d8e" stroke="#d9596d" strokeWidth="0.8" transform={`rotate(${a})`} />)}
+        <path d="M0 0 L 5 -9" stroke="#f2b632" strokeWidth="2.2" strokeLinecap="round" />
+        <circle r="2.4" fill="#c9353d" />
       </g>
-    ))}
+    </g>
   </svg>
 );
 
@@ -140,8 +149,8 @@ const HelloWorld = () => {
   const ready = useLettering();
   return (
     <div role="img" aria-label="안녕하세요 · Hello · Bonjour · Hola" className="w-full select-none">
-      <div className="sm:hidden mx-auto w-full max-w-[400px] aspect-[360/262]">{ready && <Drawing layout={NARROW} className="h-full w-full" />}</div>
-      <div className="hidden sm:block mx-auto w-full max-w-[760px] aspect-[760/300]">{ready && <Drawing layout={WIDE} className="h-full w-full" />}</div>
+      <div className="sm:hidden mx-auto w-full max-w-[400px] aspect-[360/412]">{ready && <Drawing layout={NARROW} className="h-full w-full" />}</div>
+      <div className="hidden sm:block mx-auto w-full max-w-[640px] aspect-[720/545]">{ready && <Drawing layout={WIDE} className="h-full w-full" />}</div>
     </div>
   );
 };

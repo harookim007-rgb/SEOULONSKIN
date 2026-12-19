@@ -295,10 +295,8 @@ html.admin-theme :is(input, textarea, select, [role="combobox"]) { background-co
 @media (prefers-reduced-motion: reduce) { .consult-in { animation: none; } }
 
 /* Sign-in greeting (HelloWorld.tsx): 안녕하세요 is written from left to right, then the other hellos pop in */
-.hello-main { animation: helloWrite 1s cubic-bezier(0.45, 0, 0.2, 1) both; }
-.hello-stroke { stroke-dasharray: 1; animation: helloStroke 0.5s ease-out 0.7s both; }
-.hello-pop { transform-box: fill-box; transform-origin: center; animation: helloPop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.hello-main { animation: helloWrite 0.8s cubic-bezier(0.45, 0, 0.2, 1) both; }
+.hello-pop { transform-box: fill-box; transform-origin: center; animation: helloPop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
 @keyframes helloWrite { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -5% -10% 0); } }
-@keyframes helloStroke { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
 @keyframes helloPop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .hello-main, .hello-stroke, .hello-pop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hello-main, .hello-pop { animation: none; } }
