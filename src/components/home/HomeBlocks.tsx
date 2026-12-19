@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { GripVertical, Pencil } from "lucide-react";
 import Hero from "@/components/Hero";
 import FeaturedProducts from "@/components/FeaturedProducts";
+import ScrollShow from "@/components/home/ScrollShow";
 import BeautyConsultation from "@/components/BeautyConsultation";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useCategories } from "@/hooks/useStoreData";
@@ -136,6 +137,8 @@ const BlockContent = ({ block }: { block: HomeBlock }) => {
       return <Hero height={s.height} interval={s.interval} />;
     case "products":
       return <FeaturedProducts source={s.source} categoryId={s.category} limit={s.count} columns={s.columns} title={s.title} subtitle={s.subtitle} />;
+    case "scrollShow":
+      return <ScrollShow source={s.source} categoryId={s.category} count={s.count} heading={s.heading} promos={s.promos} theme={s.theme} pace={s.pace} preview={designDraft.get() !== null} />;
     case "consultation":
       return <BeautyConsultation mode="section" />;
     case "categories":

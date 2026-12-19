@@ -16,18 +16,20 @@ const Index = () => {
       "@context": "https://schema.org",
       "@type": "Organization",
       name: "SEOUL ON SKIN",
-      url: "https://youthroom.shop",
-      logo: "https://youthroom.shop/logo.png",
+      alternateName: ["SEOULONSKIN", "서울온스킨"],
+      url: "https://www.seoulonskin.shop",
+      logo: "https://www.seoulonskin.shop/logo.png",
       sameAs: [],
     },
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
       name: "SEOUL ON SKIN",
-      url: "https://youthroom.shop",
+      alternateName: ["SEOULONSKIN", "서울온스킨"],
+      url: "https://www.seoulonskin.shop",
       potentialAction: {
         "@type": "SearchAction",
-        target: "https://youthroom.shop/products?q={search_term_string}",
+        target: "https://www.seoulonskin.shop/products?q={search_term_string}",
         "query-input": "required name=search_term_string",
       },
     },
@@ -35,7 +37,7 @@ const Index = () => {
 
   return (
     <div
-      className="min-h-[100dvh] overflow-x-hidden relative bg-background"
+      className="min-h-[100dvh] overflow-x-clip relative bg-background"
     >
       <SEO
         title={metaTitle || STORE_TITLE}

@@ -492,7 +492,7 @@ const AdminDesign = () => {
             {([
               ["sticky", "헤더 상단 고정", "스크롤해도 메뉴가 화면 위에 따라옵니다"],
               ["greeting", "인사말 띠", "헤더 위의 언어별 인사 문구"],
-              ["floating", "플로팅 버튼", "화면 오른쪽의 루틴 탭과 상담 버튼"],
+              ["floating", "플로팅 버튼", "화면 오른쪽 아래의 상담 버튼"],
             ] as const).map(([key, label, desc]) => (
               <div key={key} className="flex items-center justify-between gap-3">
                 <div className="min-w-0">

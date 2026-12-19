@@ -136,6 +136,12 @@
     max-width: 100vw;
   }
 
+  /* "hidden" on body makes it a scroll container of its own, which stops position: sticky
+     (the site header, product tabs, scroll promotion) from working. */
+  body {
+    overflow-x: clip;
+  }
+
   body {
     @apply text-foreground font-sans antialiased;
     background: linear-gradient(180deg, hsl(38 45% 97%) 0%, hsl(36 30% 98%) 45%, hsl(32 28% 97%) 100%);

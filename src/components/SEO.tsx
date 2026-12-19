@@ -1,6 +1,6 @@
 import { Helmet } from "react-helmet-async";
 
-const SITE = "https://youthroom.shop";
+const SITE = "https://www.seoulonskin.shop";
 
 interface SEOProps {
   title: string;

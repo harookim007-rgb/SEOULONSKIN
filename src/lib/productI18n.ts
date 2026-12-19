@@ -124,6 +124,7 @@ export const productUi = (language: Language) => ({
   new: { en: "NEW", es: "NUEVO", de: "NEU", fr: "NOUVEAU", pt: "NOVO", ja: "新商品", zh: "新品" }[language] || "NEW",
   best: "HOT",
   buyNow: { en: "Buy Now", es: "Comprar ahora", de: "Jetzt kaufen", fr: "Acheter", pt: "Comprar agora", ja: "今すぐ購入", zh: "立即购买" }[language] || "Buy Now",
+  viewProduct: { en: "View product", es: "Ver producto", de: "Produkt ansehen", fr: "Voir le produit", pt: "Ver produto", ja: "商品を見る", zh: "查看商品" }[language] || "View product",
   keyBenefits: { en: "Key Benefits", es: "Beneficios", de: "Vorteile", fr: "Bénéfices", pt: "Benefícios", ja: "主な効果", zh: "主要功效" }[language] || "Key Benefits",
   related: { en: "You may also like", es: "También te puede gustar", de: "Das könnte Ihnen gefallen", fr: "Vous aimerez aussi", pt: "Você também pode gostar", ja: "おすすめ商品", zh: "猜你喜欢" }[language] || "You may also like",
   outOfStock: { en: "Out of Stock", es: "Agotado", de: "Ausverkauft", fr: "Épuisé", pt: "Esgotado", ja: "在庫切れ", zh: "缺货" }[language] || "Out of Stock",

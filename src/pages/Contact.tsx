@@ -101,7 +101,7 @@ const Contact = () => {
         title="Contact SEOUL ON SKIN | K-Beauty Support"
         description="Reach the SEOUL ON SKIN customer support team for order help and product questions."
         path="/contact"
-        jsonLd={{ "@context": "https://schema.org", "@type": "Organization", name: "SEOUL ON SKIN", email: SUPPORT_EMAIL, url: "https://youthroom.shop/contact" }}
+        jsonLd={{ "@context": "https://schema.org", "@type": "Organization", name: "SEOUL ON SKIN", email: SUPPORT_EMAIL, url: "https://www.seoulonskin.shop/contact" }}
       />
       <Navigation />
       <PageBlocks page="contact" part="top" />

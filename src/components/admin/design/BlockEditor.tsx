@@ -11,7 +11,7 @@ import ImageUploader from "@/components/admin/ImageUploader";
 import BannerImages from "@/components/admin/design/BannerImages";
 import {
   BLOCK_GROUPS, BLOCK_TYPES, BLOCK_WIDTHS, MAX_BLOCKS, cloneBlock, newBlock,
-  type BlockField, type BlockItem, type BlockType, type BlockWidth, type HomeBlock,
+  type BlockField, type BlockItem, type BlockType, type BlockWidth, type HomeBlock, type PromoItem,
 } from "@/lib/homeBlocks";
 
 interface BlockEditorProps {
@@ -47,6 +47,11 @@ const summary = (b: HomeBlock) => {
   const text = [b.s.heading, b.s.title, b.s.alt, b.s.url].find(v => typeof v === "string" && v.trim());
   if (text) return text as string;
   if (b.type === "products") return { featured: "추천 상품", ranking: "랭킹", new: "신상품", category: "카테고리 상품" }[b.s.source as string] || "";
+  if (b.type === "scrollShow") {
+    const own = (b.s.promos as PromoItem[]).length;
+    const auto = { new: "신상품", sale: "할인 상품", featured: "추천 상품", ranking: "랭킹", category: "카테고리 상품" }[b.s.source as string];
+    return [own > 0 && `프로모션 ${own}개`, auto].filter(Boolean).join(" + ");
+  }
   if (b.type === "spacer") return `${b.s.height}px`;
   return BLOCK_TYPES[b.type].desc;
 };
@@ -73,6 +78,39 @@ const ItemsField = ({ field, items, onChange }: { field: Extract<BlockField, { k
       ))}
       <Button variant="outline" size="sm" className="w-full gap-1.5" disabled={items.length >= field.max} onClick={() => onChange([...items, { title: "", body: "" }])}>
         <Plus className="h-4 w-4" />{field.label} 추가 ({items.length}/{field.max})
+      </Button>
+    </div>
+  );
+};
+
+const PromosField = ({ max, items, onChange }: { max: number; items: PromoItem[]; onChange: (items: PromoItem[]) => void }) => {
+  const set = (i: number, patch: Partial<PromoItem>) => onChange(items.map((it, idx) => (idx === i ? { ...it, ...patch } : it)));
+  const move = (i: number, dir: -1 | 1) => {
+    const next = [...items];
+    [next[i], next[i + dir]] = [next[i + dir], next[i]];
+    onChange(next);
+  };
+  return (
+    <div className="space-y-2">
+      {items.map((it, i) => (
+        <div key={i} className="rounded-md border border-border p-2.5 space-y-2 bg-muted/30">
+          <div className="flex items-center gap-1">
+            <span className="min-w-0 flex-1 text-sm font-medium">프로모션 {i + 1}</span>
+            <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" disabled={i === 0} onClick={() => move(i, -1)} aria-label="위로"><ArrowUp className="h-4 w-4" /></Button>
+            <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" disabled={i === items.length - 1} onClick={() => move(i, 1)} aria-label="아래로"><ArrowDown className="h-4 w-4" /></Button>
+            <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 text-destructive" onClick={() => onChange(items.filter((_, idx) => idx !== i))} aria-label="삭제"><Trash2 className="h-4 w-4" /></Button>
+          </div>
+          <ImageUploader value={it.image} onChange={url => set(i, { image: url })} folder="home" aspect="free" />
+          <Input value={it.title} maxLength={120} placeholder="제목 (예: Holiday Sale 30% off)" aria-label="제목" onChange={e => set(i, { title: e.target.value })} />
+          <Textarea value={it.body} rows={2} maxLength={400} placeholder="설명 (선택)" aria-label="설명" onChange={e => set(i, { body: e.target.value })} />
+          <div className="grid grid-cols-2 gap-2">
+            <Input value={it.buttonLabel} maxLength={40} placeholder="버튼 문구" aria-label="버튼 문구" onChange={e => set(i, { buttonLabel: e.target.value })} />
+            <Input value={it.link} maxLength={500} placeholder="/products" aria-label="버튼 링크" onChange={e => set(i, { link: e.target.value })} />
+          </div>
+        </div>
+      ))}
+      <Button variant="outline" size="sm" className="w-full gap-1.5" disabled={items.length >= max} onClick={() => onChange([...items, { image: "", title: "", body: "", buttonLabel: "Shop now", link: "/products" }])}>
+        <Plus className="h-4 w-4" />프로모션 추가 ({items.length}/{max})
       </Button>
     </div>
   );
@@ -196,6 +234,9 @@ const BlockEditor = ({ blocks, onChange, openId, setOpenId, onFocus, home, onExt
         break;
       case "images":
         control = <ImagesField max={f.max} images={value as string[]} onChange={images => setting(b, f.key, images)} />;
+        break;
+      case "promos":
+        control = <PromosField max={f.max} items={value as PromoItem[]} onChange={items => setting(b, f.key, items)} />;
         break;
       case "datetime":
         control = <Input type="datetime-local" value={value} onChange={e => setting(b, f.key, e.target.value)} />;

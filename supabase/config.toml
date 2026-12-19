@@ -4,8 +4,8 @@ project_id = "wlqulztkqjbzmrfhyggv"
 verify_jwt = false
 
 [auth]
-site_url = "https://youthroom.shop"
-additional_redirect_urls = ["https://youthroom.shop/**", "https://www.youthroom.shop/**", "http://localhost:8080/**"]
+site_url = "https://www.seoulonskin.shop"
+additional_redirect_urls = ["https://www.seoulonskin.shop/**", "https://seoulonskin.shop/**", "http://localhost:8080/**", "http://localhost:8090/**"]
 
 [auth.external.google]
 enabled = true

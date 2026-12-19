@@ -37,7 +37,7 @@ const AdminOtpGate = ({ userId, onVerified }: Props) => {
         const details = (error as any).context ? await (error as any).context.text().catch(() => "") : "";
         try {
           const parsed = details ? JSON.parse(details) : null;
-          throw new Error(parsed?.error || (error as any).message || "발송 실패");
+          throw new Error([parsed?.error, parsed?.details].filter(Boolean).join(" · ") || (error as any).message || "발송 실패");
         } catch (e: any) {
           throw new Error(e?.message || (error as any).message || "발송 실패");
         }

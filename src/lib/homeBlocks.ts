@@ -5,9 +5,10 @@
 export type BlockType =
   | "hero" | "products" | "categories" | "consultation" | "text" | "image" | "imageText"
   | "promo" | "cards" | "accordion" | "video" | "spacer" | "divider" | "html"
-  | "button" | "gallery" | "countdown" | "pageContent";
+  | "button" | "gallery" | "countdown" | "scrollShow" | "pageContent";
 
 export type BlockItem = { title: string; body: string };
+export type PromoItem = { image: string; title: string; body: string; buttonLabel: string; link: string };
 export const BLOCK_WIDTHS = [3, 4, 6, 8, 9, 12] as const;
 export type BlockWidth = (typeof BLOCK_WIDTHS)[number];
 
@@ -26,6 +27,7 @@ export type HomeBlock = {
 };
 
 export type BlockField =
+  | { key: string; kind: "promos"; label: string; max: number; hint?: string; showIf?: (s: Record<string, any>) => boolean }
   | { key: string; kind: "images"; label: string; max: number; hint?: string; showIf?: (s: Record<string, any>) => boolean }
   | { key: string; kind: "text" | "textarea" | "link" | "image" | "code" | "category" | "datetime"; label: string; max: number; hint?: string; placeholder?: string; showIf?: (s: Record<string, any>) => boolean }
   | { key: string; kind: "select"; label: string; options: { value: string | number; label: string }[]; hint?: string; showIf?: (s: Record<string, any>) => boolean }
@@ -65,6 +67,19 @@ export const BLOCK_TYPES: Record<BlockType, BlockDef> = {
       { key: "columns", kind: "select", label: "PC 한 줄 상품 수", options: [4, 5, 6].map(n => ({ value: n, label: `${n}개씩` })) },
       { key: "title", kind: "text", label: "제목 (선택)", max: 60, placeholder: "비워두면 언어별 기본 제목" },
       { key: "subtitle", kind: "text", label: "설명 (선택)", max: 120, placeholder: "비워두면 언어별 기본 설명" },
+    ],
+  },
+  scrollShow: {
+    label: "스크롤 프로모션", desc: "스크롤하면 신상품·할인·행사가 차례로 넘어가는 화면", group: "쇼핑", chrome: false,
+    defaults: { source: "new", category: "", count: 4, promos: [], heading: "", theme: "soft", pace: "normal" },
+    fields: [
+      { key: "promos", kind: "promos", label: "직접 만든 프로모션", max: 6, hint: "상품보다 먼저 나옵니다. 행사가 끝나면 삭제하세요" },
+      { key: "source", kind: "select", label: "자동으로 보여줄 상품", options: [{ value: "new", label: "신상품 (최근 등록순)" }, { value: "sale", label: "할인 상품 (정가보다 싼 상품)" }, { value: "featured", label: "추천 상품" }, { value: "ranking", label: "랭킹" }, { value: "category", label: "카테고리 선택" }, { value: "none", label: "없음 (직접 만든 프로모션만)" }] },
+      { key: "category", kind: "category", label: "카테고리", max: 60, showIf: s => s.source === "category" },
+      { key: "count", kind: "select", label: "상품 개수", options: [1, 2, 3, 4, 5, 6].map(n => ({ value: n, label: `${n}개` })), showIf: s => s.source !== "none" },
+      { key: "heading", kind: "text", label: "작은 제목 (선택)", max: 40, placeholder: "예: Holiday Sale" },
+      { key: "theme", kind: "select", label: "배경", options: [{ value: "soft", label: "브랜드 연한색" }, { value: "plain", label: "기본 배경" }, { value: "dark", label: "어둡게" }] },
+      { key: "pace", kind: "select", label: "넘어가는 속도", options: [{ value: "fast", label: "빠르게 (조금만 스크롤)" }, { value: "normal", label: "기본" }, { value: "slow", label: "천천히 (많이 스크롤)" }] },
     ],
   },
   categories: {
@@ -227,6 +242,12 @@ const normalizeSettings = (type: BlockType, raw: any): Record<string, any> => {
     if (f.kind === "select") out[f.key] = oneOf(type === "products" && f.key === "columns" && (v === 3 || v === 4) ? v + 1 : v, f.options.map(o => o.value), fallback);
     else if (f.kind === "number") out[f.key] = typeof v === "number" && Number.isFinite(v) ? Math.min(f.max, Math.max(f.min, Math.round(v))) : fallback;
     else if (f.kind === "images") out[f.key] = (Array.isArray(v) ? v : []).filter((u: unknown) => typeof u === "string" && u.trim()).slice(0, f.max).map((u: string) => u.slice(0, 2000));
+    else if (f.kind === "promos") {
+      const text = (value: unknown, max: number) => (typeof value === "string" ? value.slice(0, max) : "");
+      out[f.key] = (Array.isArray(v) ? v : []).slice(0, f.max).map((it: any): PromoItem => ({
+        image: text(it?.image, 2000), title: text(it?.title, 120), body: text(it?.body, 400), buttonLabel: text(it?.buttonLabel, 40), link: text(it?.link, 500),
+      }));
+    }
     else if (f.kind === "items") {
       out[f.key] = (Array.isArray(v) ? v : fallback).slice(0, f.max).map((it: any) => ({
         title: typeof it?.title === "string" ? it.title.slice(0, 160) : "",
@@ -312,7 +333,7 @@ const linkOk = (link: unknown) => {
 
 // Returns the first block whose link field is not a usable address, for a publish-time warning.
 export const findBadLink = (blocks: HomeBlock[]): HomeBlock | null =>
-  blocks.find(b => BLOCK_TYPES[b.type].fields.some(f => f.kind === "link" && !linkOk(b.s[f.key]))) || null;
+  blocks.find(b => BLOCK_TYPES[b.type].fields.some(f => (f.kind === "link" && !linkOk(b.s[f.key])) || (f.kind === "promos" && (b.s[f.key] as PromoItem[]).some(p => !linkOk(p.link))))) || null;
 
 const blank = (...values: unknown[]) => values.every(v => !String(v ?? "").trim());
 
@@ -333,6 +354,7 @@ export const isEmptyBlock = (b: HomeBlock): boolean => {
     case "gallery": return (s.images as string[]).length === 0;
     case "countdown": return blank(s.endsAt) || (new Date(s.endsAt).getTime() <= Date.now() && blank(s.doneText));
     case "products": return s.source === "category" && blank(s.category);
+    case "scrollShow": return !(s.promos as PromoItem[]).some(p => !blank(p.title, p.image)) && (s.source === "none" || (s.source === "category" && blank(s.category)));
     default: return false;
   }
 };
