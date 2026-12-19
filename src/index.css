@@ -293,3 +293,16 @@ html.admin-theme :is(input, textarea, select, [role="combobox"]) { background-co
 @keyframes consult-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .consult-in { animation: consult-in .45s ease both; }
 @media (prefers-reduced-motion: reduce) { .consult-in { animation: none; } }
+
+/* Sign-in greeting (components/hello): 안녕하세요 is brushed in syllable by syllable, the other hellos
+   are written around it from left to right and then drift very slightly. */
+.hello-brush { transform-box: fill-box; transform-origin: 50% 60%; animation: helloBrush 0.5s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.hello-write { animation: helloWrite 0.55s cubic-bezier(0.4, 0, 0.3, 1) both; }
+.hello-float { animation: helloFloat 5s ease-in-out infinite; }
+@keyframes helloBrush {
+  from { clip-path: polygon(-10% -10%, -10% -10%, -10% -10%); transform: translateY(5px) scale(1.06); }
+  to { clip-path: polygon(-10% -10%, 230% -10%, -10% 230%); transform: none; }
+}
+@keyframes helloWrite { from { clip-path: inset(-15% 103% -15% -3%); opacity: 0; } 20% { opacity: 1; } to { clip-path: inset(-15% -3% -15% -3%); opacity: 1; } }
+@keyframes helloFloat { 0%, 100% { transform: none; } 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .hello-brush, .hello-write, .hello-float { animation: none; } }
