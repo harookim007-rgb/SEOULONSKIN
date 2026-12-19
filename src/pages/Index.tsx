@@ -11,29 +11,6 @@ import { STORE_TITLE } from "@/lib/shop";
 const Index = () => {
   const { metaTitle, metaDescription, ogImage } = useSiteSettings();
   const { home, effects } = useDesign();
-  const jsonLd = [
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      name: "SEOUL ON SKIN",
-      alternateName: ["SEOULONSKIN", "서울온스킨"],
-      url: "https://www.seoulonskin.shop",
-      logo: "https://www.seoulonskin.shop/logo.png",
-      sameAs: [],
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      name: "SEOUL ON SKIN",
-      alternateName: ["SEOULONSKIN", "서울온스킨"],
-      url: "https://www.seoulonskin.shop",
-      potentialAction: {
-        "@type": "SearchAction",
-        target: "https://www.seoulonskin.shop/products?q={search_term_string}",
-        "query-input": "required name=search_term_string",
-      },
-    },
-  ];
 
   return (
     <div
@@ -44,7 +21,6 @@ const Index = () => {
         description={metaDescription || "SEOUL ON SKIN — Seoul's beauty, on your skin. A K-Beauty cosmetic shop selling curated Korean skincare, makeup, hair and body care at honest prices, shipped worldwide."}
         path="/"
         image={ogImage || undefined}
-        jsonLd={jsonLd}
       />
       <Navigation />
       {/* Soft cherry blossom petals over the first screen of the home page only (디자인 > 꽃잎 효과) */}

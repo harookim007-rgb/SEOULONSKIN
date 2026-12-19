@@ -1,5 +1,6 @@
 {
   "redirects": [
+    { "source": "/", "has": [{ "type": "host", "value": "seoulonskin.shop" }], "destination": "https://www.seoulonskin.shop/", "permanent": true },
     { "source": "/:path*", "has": [{ "type": "host", "value": "seoulonskin.shop" }], "destination": "https://www.seoulonskin.shop/:path*", "permanent": true }
   ],
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]

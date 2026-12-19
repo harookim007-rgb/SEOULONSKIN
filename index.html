@@ -11,8 +11,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 
-    <link rel="icon" href="/favicon.png" type="image/png">
-    <link rel="shortcut icon" href="/favicon.png" type="image/png">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
 
     <meta property="og:type" content="website" />
@@ -25,6 +26,43 @@
     <meta name="twitter:title" content="SEOUL ON SKIN | K-Beauty Cosmetic Shop">
     <meta name="twitter:description" content="SEOUL ON SKIN — Seoul&#39;s beauty, on your skin. A K-Beauty cosmetic shop selling at honest prices.">
     <meta name="twitter:image" content="https://www.seoulonskin.shop/og-image.jpg">
+
+    <!-- Site name and logo for Google; kept here (not in React) so it is read without running scripts -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://www.seoulonskin.shop/#website",
+          "name": "SEOUL ON SKIN",
+          "alternateName": [
+            "SEOULONSKIN",
+            "Seoul On Skin",
+            "서울온스킨",
+            "seoulonskin.shop"
+          ],
+          "url": "https://www.seoulonskin.shop/",
+          "publisher": {
+            "@id": "https://www.seoulonskin.shop/#organization"
+          }
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://www.seoulonskin.shop/#organization",
+          "name": "SEOUL ON SKIN",
+          "alternateName": [
+            "SEOULONSKIN",
+            "Seoul On Skin",
+            "서울온스킨"
+          ],
+          "url": "https://www.seoulonskin.shop/",
+          "logo": "https://www.seoulonskin.shop/logo.png",
+          "email": "seoulonskin.shop@gmail.com"
+        }
+      ]
+    }
+    </script>
   </head>
 
   <body>
