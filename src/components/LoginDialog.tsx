@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { setKeepSignedIn } from "@/lib/keepSignedIn";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
@@ -26,6 +28,11 @@ const L = {
   ja: { title: "ようこそ！", sub: "SEOUL ON SKIN です", desc: "Googleでログインすると、お気に入りを保存してスムーズにお買い物できます。", google: "Googleで続ける" },
   zh: { title: "欢迎！", sub: "这里是 SEOUL ON SKIN", desc: "使用 Google 登录，即可保存收藏并更顺畅地购物。", google: "使用 Google 继续" },
 } as const;
+
+const EMAIL_LINK: Record<string, string> = {
+  en: "Sign in with email", es: "Entrar con correo", de: "Mit E-Mail anmelden", fr: "Se connecter par e-mail",
+  pt: "Entrar com e-mail", ja: "メールでログイン", zh: "使用邮箱登录",
+};
 
 const GoogleIcon = () => (
   <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none">
@@ -57,6 +64,7 @@ const LoginDialog = () => {
   const signIn = async () => {
     setLoading(true);
     try {
+      setKeepSignedIn(true);
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: window.location.origin + "/auth" },
@@ -98,6 +106,7 @@ const LoginDialog = () => {
             {loading ? <Loader2 className="h-5 w-5 animate-spin text-primary" /> : <GoogleIcon />}
             {c.google}
           </Button>
+          <Link to="/auth" onClick={() => setOpen(false)} className="mt-4 inline-flex min-h-[44px] items-center text-sm text-foreground/75 underline-offset-4 hover:text-foreground hover:underline">{EMAIL_LINK[language] || EMAIL_LINK.en}</Link>
         </div>
       </DialogContent>
     </Dialog>
