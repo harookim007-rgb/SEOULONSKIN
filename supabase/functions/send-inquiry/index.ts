@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
     const user = userData?.user;
     if (!user) return json({ error: "auth_required" }, 401);
 
-    const { name, phone, message, language, category, orderId, attachments } = await req.json();
+    const { name, phone, message, language, category, orderId, attachments, parentId } = await req.json();
 
     const safeAttachments: string[] = Array.isArray(attachments)
       ? attachments.filter((a: unknown) => typeof a === "string" && a.length > 0 && a.length < 2000).slice(0, 5)
@@ -66,7 +66,18 @@ Deno.serve(async (req) => {
       }
     }
 
-    const { data: inserted, error } = await admin.from("inquiries").insert({
+    // A follow-up joins the customer's own conversation (the first message is the root).
+    let rootId: string | null = null;
+    if (parentId && typeof parentId === "string") {
+      const { data: parent } = await admin
+        .from("inquiries")
+        .select("id, user_id, parent_id")
+        .eq("id", parentId)
+        .maybeSingle();
+      if (parent && parent.user_id === user.id) rootId = (parent as any).parent_id || parent.id;
+    }
+
+    const row: Record<string, unknown> = {
       user_id: user.id,
       name: safeName,
       email,
@@ -77,7 +88,15 @@ Deno.serve(async (req) => {
       attachments: safeAttachments,
       language: typeof language === "string" ? language : "en",
       status: "pending",
-    }).select("id, created_at, message, category, order_id, attachments, admin_reply").single();
+    };
+    if (rootId) row.parent_id = rootId;
+    const cols = "id, created_at, message, category, order_id, attachments, admin_reply";
+    let { data: inserted, error } = await admin.from("inquiries").insert(row).select(cols).single();
+    // Before migration 20261221010000 there is no parent_id column: save it as its own inquiry.
+    if (error && rootId && /parent_id/.test(error.message || "")) {
+      delete row.parent_id;
+      ({ data: inserted, error } = await admin.from("inquiries").insert(row).select(cols).single());
+    }
     if (error) {
       console.error("[send-inquiry] db insert failed:", error.message);
       return json({ error: "save_failed" }, 500);
@@ -94,7 +113,10 @@ Deno.serve(async (req) => {
       message: safeMessage + (safeAttachments.length ? `\n\n[첨부 이미지 ${safeAttachments.length}장]\n${safeAttachments.join("\n")}` : ""),
       language: typeof language === "string" ? language : "en",
     });
-    const emailTask = sendEmail({ to: ADMIN_INBOX, subject: rendered.subject, html: rendered.html, tag: "inquiry-admin", replyTo: email });
+    // Record whether the notice went out so 문의 관리 can show it (ignored before the migration).
+    const emailTask = sendEmail({ to: ADMIN_INBOX, subject: rendered.subject, html: rendered.html, tag: "inquiry-admin", replyTo: email })
+      .then((r) => admin.from("inquiries").update({ notify_status: r.ok ? "sent" : "failed", notify_error: r.ok ? null : (r.error || "unknown").slice(0, 500) }).eq("id", (inserted as any).id))
+      .then(() => {}, () => {});
     try {
       // @ts-ignore EdgeRuntime is available in Deno Deploy
       EdgeRuntime.waitUntil(emailTask);
@@ -102,7 +124,7 @@ Deno.serve(async (req) => {
       void emailTask;
     }
 
-    return json({ success: true, inquiry: inserted });
+    return json({ success: true, inquiry: { ...(inserted as any), parent_id: rootId } });
   } catch (e: any) {
     console.error("[send-inquiry] uncaught", e);
     return json({ error: e?.message || "unknown" }, 500);

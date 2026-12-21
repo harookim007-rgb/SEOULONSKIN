@@ -59,19 +59,20 @@ export const BLOCK_TYPES: Record<BlockType, BlockDef> = {
   },
   products: {
     label: "상품 목록", desc: "추천·신상품·카테고리별 상품", group: "쇼핑", chrome: false,
-    defaults: { source: "featured", category: "", count: 10, columns: 5, title: "", subtitle: "" },
+    defaults: { source: "featured", category: "", count: 10, columns: 5, layout: "grid", title: "", subtitle: "" },
     fields: [
       { key: "source", kind: "select", label: "보여줄 상품", options: [{ value: "featured", label: "추천 상품" }, { value: "ranking", label: "랭킹 (TOP 1·2·3 강조)" }, { value: "new", label: "신상품 (최근 등록순)" }, { value: "category", label: "카테고리 선택" }], hint: "추천 상품은 '상품 관리'에서 추천으로 지정한 상품입니다" },
       { key: "category", kind: "category", label: "카테고리", max: 60, showIf: s => s.source === "category" },
       { key: "count", kind: "select", label: "상품 개수", options: [5, 8, 10, 12, 15, 20].map(n => ({ value: n, label: `${n}개` })) },
-      { key: "columns", kind: "select", label: "PC 한 줄 상품 수", options: [4, 5, 6].map(n => ({ value: n, label: `${n}개씩` })) },
+      { key: "layout", kind: "select", label: "보기 방식", options: [{ value: "grid", label: "격자 (여러 줄)" }, { value: "slider", label: "가로 슬라이드 (옆으로 넘기기)" }], hint: "가로 슬라이드는 휴대폰에서 손가락으로, PC에서는 화살표·마우스 휠로 넘깁니다" },
+      { key: "columns", kind: "select", label: "PC 한 줄 상품 수", options: [4, 5, 6].map(n => ({ value: n, label: `${n}개씩` })), showIf: s => s.layout !== "slider" },
       { key: "title", kind: "text", label: "제목 (선택)", max: 60, placeholder: "비워두면 언어별 기본 제목" },
       { key: "subtitle", kind: "text", label: "설명 (선택)", max: 120, placeholder: "비워두면 언어별 기본 설명" },
     ],
   },
   scrollShow: {
     label: "스크롤 프로모션", desc: "스크롤하면 신상품·할인·행사가 차례로 넘어가는 화면", group: "쇼핑", chrome: false,
-    defaults: { source: "new", category: "", count: 4, promos: [], heading: "", theme: "soft", pace: "normal" },
+    defaults: { source: "new", category: "", count: 4, promos: [], heading: "", theme: "soft", pace: "normal", motion: "up" },
     fields: [
       { key: "promos", kind: "promos", label: "직접 만든 프로모션", max: 6, hint: "상품보다 먼저 나옵니다. 행사가 끝나면 삭제하세요" },
       { key: "source", kind: "select", label: "자동으로 보여줄 상품", options: [{ value: "new", label: "신상품 (최근 등록순)" }, { value: "sale", label: "할인 상품 (정가보다 싼 상품)" }, { value: "featured", label: "추천 상품" }, { value: "ranking", label: "랭킹" }, { value: "category", label: "카테고리 선택" }, { value: "none", label: "없음 (직접 만든 프로모션만)" }] },
@@ -80,6 +81,7 @@ export const BLOCK_TYPES: Record<BlockType, BlockDef> = {
       { key: "heading", kind: "text", label: "작은 제목 (선택)", max: 40, placeholder: "예: Holiday Sale" },
       { key: "theme", kind: "select", label: "배경", options: [{ value: "soft", label: "브랜드 연한색" }, { value: "plain", label: "기본 배경" }, { value: "dark", label: "어둡게" }] },
       { key: "pace", kind: "select", label: "넘어가는 속도", options: [{ value: "fast", label: "빠르게 (조금만 스크롤)" }, { value: "normal", label: "기본" }, { value: "slow", label: "천천히 (많이 스크롤)" }] },
+      { key: "motion", kind: "select", label: "넘어가는 방식", options: [{ value: "up", label: "아래에서 위로 덮기" }, { value: "side", label: "옆으로 밀어내기" }] },
     ],
   },
   categories: {

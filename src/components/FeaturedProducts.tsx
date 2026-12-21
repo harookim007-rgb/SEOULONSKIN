@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { localizeCategory } from "@/lib/categoryI18n";
 import { categoryIdsFor } from "@/lib/categoryTree";
+import ProductRail from "@/components/home/ProductRail";
 
 // Products per row on wide screens; smaller screens use fewer.
 const GRID: Record<number, string> = {
@@ -19,12 +20,14 @@ interface FeaturedProductsProps {
   categoryId?: string;
   limit?: number;
   columns?: number;
+  /** grid: rows of cards; slider: one row that slides sideways */
+  layout?: "grid" | "slider";
   title?: string;
   subtitle?: string;
 }
 
 // Product grid for the home page: featured products by default, or the newest / one category.
-const FeaturedProducts = ({ source = "featured", categoryId = "", limit = 10, columns = 5, title = "", subtitle = "" }: FeaturedProductsProps) => {
+const FeaturedProducts = ({ source = "featured", categoryId = "", limit = 10, columns = 5, layout = "grid", title = "", subtitle = "" }: FeaturedProductsProps) => {
   const gridClass = GRID[columns] || GRID[5];
   const { t, language } = useLanguage();
   // Cached per block so returning to the home page shows the products at once.
@@ -48,7 +51,7 @@ const FeaturedProducts = ({ source = "featured", categoryId = "", limit = 10, co
 
   const isFeatured = source === "featured";
   const heading = title.trim()
-    || (isFeatured ? t("featured_title") : source === "new" ? "New Arrivals" : source === "ranking" ? "Best Ranking" : localizeCategory(category, t, language));
+    || (isFeatured ? t("featured_title") : source === "new" ? t("footer_new") : source === "ranking" ? "Best Ranking" : localizeCategory(category, t, language));
   const description = subtitle.trim() || (isFeatured ? t("featured_subtitle") : "");
   const allLink = source === "category" && category?.slug ? `/products?category=${category.slug}` : source === "new" ? "/products?sort=newest" : "/products";
 
@@ -72,7 +75,9 @@ const FeaturedProducts = ({ source = "featured", categoryId = "", limit = 10, co
             {t("featured_view_all")} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        {source === "ranking" && products.length > 3 ? (
+        {layout === "slider" ? (
+          <ProductRail products={products} label={heading} />
+        ) : source === "ranking" && products.length > 3 ? (
           <div className="space-y-10 md:space-y-14">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-6 sm:gap-6 md:gap-8 pt-3 max-w-5xl">
               {products.slice(0, 3).map((product, i) => (

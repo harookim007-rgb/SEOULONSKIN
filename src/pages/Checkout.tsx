@@ -24,6 +24,7 @@ const emptyAddress = {
 };
 
 import type { Language } from "@/i18n/languages";
+import { memberTexts, isValidPhone } from "@/lib/memberI18n";
 type LangKey = Language;
 
 const CO: Record<LangKey, Record<string, string>> = {
@@ -207,6 +208,9 @@ const Checkout = () => {
   const [rates, setRates] = useState<any[]>([]);
   const [settings, setSettings] = useState<any>(null);
   const [profile, setProfile] = useState<any>(null);
+  // Save the phone typed here to the member's profile (checked by default), so the next order and
+  // the support chat fill it in.
+  const [savePhone, setSavePhone] = useState(true);
   const [pointsToUse, setPointsToUse] = useState(0);
   const [couponInput, setCouponInput] = useState("");
   const [coupon, setCoupon] = useState<{ code: string; discount: number } | null>(null);
@@ -251,7 +255,11 @@ const Checkout = () => {
   useEffect(() => {
     if (!user) return;
     supabase.from("profiles").select("*").eq("user_id", user.id).maybeSingle()
-      .then(({ data }) => setProfile(data));
+      .then(({ data }) => {
+        setProfile(data);
+        // No earlier delivery address yet: start from the number saved in the profile.
+        if (data?.phone) setAddress(a => (a.phone ? a : { ...a, phone: data.phone }));
+      });
     supabase.from("addresses").select("*").eq("user_id", user.id)
       .order("created_at", { ascending: false }).limit(1).maybeSingle()
       .then(({ data }: any) => {
@@ -336,6 +344,7 @@ const Checkout = () => {
       [depositor, t.depositor],
     ];
     for (const [v, l] of req) if (!v?.trim()) { toast.error(`${l} ${t.err_required}`); return false; }
+    if (!isValidPhone(address.phone)) { toast.error(memberTexts(language).phoneInvalid); return false; }
     if (!currentRate) { toast.error(t.err_country); return false; }
     return true;
   };
@@ -379,6 +388,10 @@ const Checkout = () => {
         await supabase.from("point_transactions").insert({
           user_id: user.id, amount: -pointsApplied, reason: "order_payment", order_id: order.id,
         } as any);
+      }
+
+      if (savePhone && address.phone.trim() && address.phone.trim() !== (profile?.phone || "")) {
+        await supabase.from("profiles").update({ phone: address.phone.trim() } as any).eq("user_id", user.id).then(() => {}, () => {});
       }
 
       await supabase.from("addresses").insert({
@@ -473,7 +486,16 @@ const Checkout = () => {
               <div className="space-y-5">
                 <h2 className="text-sm font-sans font-medium tracking-[0.15em] uppercase border-b border-border pb-3">{t.shipping_info}</h2>
                 <div className="space-y-1"><Label className="text-xs tracking-wider uppercase">{t.recipient} *</Label><Input required className="rounded-none" value={address.full_name} onChange={e => setAddress({ ...address, full_name: e.target.value })} /></div>
-                <div className="space-y-1"><Label className="text-xs tracking-wider uppercase">{t.phone} *</Label><Input required className="rounded-none" value={address.phone} onChange={e => setAddress({ ...address, phone: e.target.value })} placeholder="+82 10 1234 5678" /></div>
+                <div className="space-y-1"><Label className="text-xs tracking-wider uppercase">{t.phone} *</Label><Input required type="tel" inputMode="tel" autoComplete="tel" className="rounded-none" value={address.phone} onChange={e => setAddress({ ...address, phone: e.target.value })} placeholder="+82 10 1234 5678" />
+                  {address.phone.trim() && address.phone.trim() === (profile?.phone || "") ? (
+                    <p className="text-[11px] text-muted-foreground">{memberTexts(language).phoneFromProfile}</p>
+                  ) : (
+                    <label className="flex items-start gap-2 pt-1 text-[11px] leading-snug text-muted-foreground">
+                      <input type="checkbox" checked={savePhone} onChange={e => setSavePhone(e.target.checked)} className="mt-0.5 h-3.5 w-3.5 accent-primary" />
+                      {memberTexts(language).savePhone}
+                    </label>
+                  )}
+                </div>
                 <div className="space-y-1">
                   <Label className="text-xs tracking-wider uppercase">{t.country} *</Label>
                   <Select value={address.country_code} onValueChange={v => {

@@ -8,6 +8,8 @@ import { requireLogin } from "@/components/LoginDialog";
 import { toast } from "sonner";
 import { supportTexts, SUPPORT_CATEGORIES, SupportCategory } from "./supportTexts";
 import HintBubble from "@/components/HintBubble";
+import { memberTexts, fill, isValidPhone, OPEN_SUPPORT_EVENT } from "@/lib/memberI18n";
+import { localeOf } from "@/i18n/languages";
 
 const HINT: Record<string, string> = {
   en: "Questions? Ask us here", es: "¿Dudas? Pregúntanos aquí", de: "Fragen? Hier fragen", fr: "Une question ? Écrivez-nous ici",
@@ -52,11 +54,14 @@ async function shrink(file: File, max = 1280, quality = 0.82): Promise<Blob> {
   return await new Promise<Blob>((res) => c.toBlob((b) => res(b!), "image/jpeg", quality));
 }
 
-const SupportMessenger = () => {
+// One chat for the whole store (mounted in App). The round button shows only where
+// showLauncher is true; elsewhere the chat opens from buttons that call openSupport().
+const SupportMessenger = ({ showLauncher = true }: { showLauncher?: boolean }) => {
   const { language } = useLanguage();
   const { user } = useAuth();
   const t = supportTexts[language] || supportTexts.en;
   const ta = ATTACH_I18N[language] || ATTACH_I18N.en;
+  const mt = memberTexts(language);
 
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"new" | "history">("new");
@@ -70,6 +75,11 @@ const SupportMessenger = () => {
   const [uploading, setUploading] = useState(false);
   const [attachments, setAttachments] = useState<string[]>([]);
   const [history, setHistory] = useState<any[]>([]);
+  // Conversation the composer answers in the My inquiries tab (id of its first message).
+  const [replyTo, setReplyTo] = useState<string | null>(null);
+  const [profilePhone, setProfilePhone] = useState<string>("");
+  const [savePhone, setSavePhone] = useState(true);
+  const [receipt, setReceipt] = useState<{ id: string; at: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -79,7 +89,7 @@ const SupportMessenger = () => {
       .from("inquiries")
       .select("*")
       .order("created_at", { ascending: true })
-      .limit(30);
+      .limit(100);
     setHistory(data || []);
   }, [user]);
 
@@ -88,7 +98,7 @@ const SupportMessenger = () => {
     loadHistory();
     (async () => {
       const { data: prof } = await supabase.from("profiles").select("phone").eq("user_id", user.id).maybeSingle();
-      if (prof?.phone) setPhone((p) => p || prof.phone!);
+      if (prof?.phone) { setProfilePhone(prof.phone); setPhone((p) => p || prof.phone!); }
       const { data: ords } = await supabase
         .from("orders")
         .select("id, created_at, status, order_items(product_name, quantity)")
@@ -109,7 +119,41 @@ const SupportMessenger = () => {
     if (tab === "history") scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
   }, [history, tab]);
 
+  // Buttons elsewhere (cart, My Page, contact page) open the chat through this event.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const d = (e as CustomEvent<{ tab?: "new" | "history"; orderId?: string }>).detail || {};
+      setOpen(true);
+      setReplyTo(null);
+      if (d.tab === "history") { setTab("history"); loadHistory(); return; }
+      setTab("new");
+      if (d.orderId) { setCategory("order"); setOrderId(d.orderId); setStep(3); }
+    };
+    window.addEventListener(OPEN_SUPPORT_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_SUPPORT_EVENT, onOpen);
+  }, [loadHistory]);
+
+  // Messages grouped into conversations: the first message and the follow-ups that point to it.
+  const threads = (() => {
+    const map = new Map<string, any[]>();
+    for (const h of history) {
+      const root = h.parent_id || h.id;
+      if (!map.has(root)) map.set(root, []);
+      map.get(root)!.push(h);
+    }
+    return [...map.entries()].map(([id, msgs]) => ({ id, msgs, first: msgs[0], last: msgs[msgs.length - 1] }));
+  })();
+  const lastCategory = (threads[threads.length - 1]?.first?.category as SupportCategory | undefined) || null;
+  const fmtTime = (iso: string) => new Date(iso).toLocaleString(localeOf(language), { dateStyle: "medium", timeStyle: "short" });
+
   const reset = () => { setStep(1); setCategory(null); setOrderId(null); setMessage(""); setAttachments([]); };
+  const startNew = () => {
+    reset();
+    setReplyTo(null);
+    setReceipt(null);
+    if (lastCategory) { setCategory(lastCategory); setStep(orders.length > 0 ? 2 : 3); }
+    setTab("new");
+  };
 
   const pickCategory = (c: SupportCategory) => {
     setCategory(c);
@@ -142,29 +186,46 @@ const SupportMessenger = () => {
 
   const handleSend = async () => {
     if (!user) { requireLogin(false); return; }
-    if (phone.replace(/\D/g, "").length < 7) { toast.error(t.phoneRequired); return; }
+    if (!phone.trim()) { toast.error(t.phoneRequired); return; }
+    if (!isValidPhone(phone)) { toast.error(mt.phoneInvalid); return; }
     if (message.trim().length < 2 && attachments.length === 0) return;
 
+    const thread = replyTo ? threads.find(th => th.id === replyTo) : null;
     const body = {
       name: user.user_metadata?.display_name || user.email,
-      phone, message, language, category, orderId, attachments,
+      phone: phone.trim(), message, language,
+      category: thread ? thread.first.category || "other" : category,
+      orderId: thread ? thread.first.order_id || null : orderId,
+      attachments,
+      parentId: thread ? thread.id : undefined,
     };
     const optimistic = {
       id: `tmp-${Date.now()}`,
       created_at: new Date().toISOString(),
       message: message.trim() || "(image)",
-      category, order_id: orderId, attachments, admin_reply: null, pendingSend: true,
+      category: body.category, order_id: body.orderId, attachments, admin_reply: null, pendingSend: true,
+      parent_id: thread ? thread.id : null,
     };
+    const phoneToSave = savePhone && phone.trim() !== profilePhone ? phone.trim() : null;
 
     // Show the message instantly, then confirm in the background
     setHistory((h) => [...h, optimistic]);
     setTab("history");
     reset();
+    setReplyTo(null);
+    setReceipt(null);
     setSending(true);
     try {
       const { data, error } = await supabase.functions.invoke("send-inquiry", { body });
       if (error || (data as any)?.error) throw new Error((data as any)?.error || error?.message);
-      setHistory((h) => h.map((x) => (x.id === optimistic.id ? { ...(data as any).inquiry ?? optimistic, pendingSend: false } : x)));
+      const saved = (data as any).inquiry ?? optimistic;
+      // An older send-inquiry does not return parent_id: keep the conversation it was sent in.
+      setHistory((h) => h.map((x) => (x.id === optimistic.id ? { ...saved, parent_id: saved.parent_id ?? optimistic.parent_id, pendingSend: false } : x)));
+      setReceipt({ id: shortId((thread ? thread.id : saved.id) || ""), at: saved.created_at || optimistic.created_at });
+      if (phoneToSave) {
+        const { error: pErr } = await supabase.from("profiles").update({ phone: phoneToSave } as any).eq("user_id", user.id);
+        if (!pErr) setProfilePhone(phoneToSave);
+      }
     } catch {
       setHistory((h) => h.filter((x) => x.id !== optimistic.id));
       toast.error(t.error);
@@ -175,10 +236,12 @@ const SupportMessenger = () => {
 
   const shortId = (id: string) => `#${id.slice(0, 8).toUpperCase()}`;
 
+  if (!showLauncher && !open) return null;
+
   return (
     <div className="fixed right-4 md:right-6 bottom-6 z-50">
       {open && (
-        <div className="absolute bottom-16 right-0 w-[calc(100vw-2rem)] max-w-[380px] bg-background border border-border/40 shadow-luxury flex flex-col max-h-[72dvh] animate-fade-in">
+        <div className={`absolute ${showLauncher ? "bottom-16" : "bottom-0"} right-0 w-[calc(100vw-2rem)] max-w-[380px] bg-background border border-border/40 shadow-luxury flex flex-col max-h-[72dvh] animate-fade-in`}>
           <div className="px-5 py-4 border-b border-border/30 bg-muted/30">
             <div className="flex items-center justify-between">
               <div>
@@ -194,7 +257,7 @@ const SupportMessenger = () => {
           {user && (
             <div className="flex border-b border-border/30">
               {(["new", "history"] as const).map((k) => (
-                <button key={k} onClick={() => { setTab(k); if (k === "history") loadHistory(); }}
+                <button key={k} onClick={() => { if (k === "new") { if (!category) startNew(); else { setReplyTo(null); setTab("new"); } } else { setTab(k); loadHistory(); } }}
                   className={`flex-1 text-[11px] py-2.5 tracking-wide transition-colors ${tab === k ? "text-foreground border-b-2 border-primary font-medium" : "text-muted-foreground hover:text-foreground"}`}>
                   {k === "new" ? t.tabNew : t.tabHistory}
                 </button>
@@ -215,7 +278,13 @@ const SupportMessenger = () => {
               history.length === 0 ? (
                 <p className="text-xs text-muted-foreground text-center py-8">{t.emptyHistory}</p>
               ) : (
-                history.map((h) => (
+                threads.map((th) => (
+                  <div key={th.id} className={`space-y-3 border p-3 ${replyTo === th.id ? "border-primary/50 bg-primary/[0.03]" : "border-border/40"}`}>
+                    <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
+                      <span className="font-medium text-foreground/80">{mt.inquiry} {shortId(th.id)} · {t.cats[(th.first.category || "other") as SupportCategory]}</span>
+                      <span className={th.last.admin_reply ? "text-emerald-700" : ""}>{th.last.admin_reply ? t.answered : t.pending}</span>
+                    </div>
+                    {th.msgs.map((h: any) => (
                   <div key={h.id} className="space-y-2">
                     <div className="flex justify-end">
                       <div className={`bg-primary text-primary-foreground px-3.5 py-2.5 max-w-[85%] ${h.pendingSend ? "opacity-60" : ""}`}>
@@ -237,14 +306,14 @@ const SupportMessenger = () => {
                         )}
                         <p className="text-[9px] opacity-60 mt-1 flex items-center gap-1">
                           {h.pendingSend && <Loader2 className="h-2.5 w-2.5 animate-spin" />}
-                          {new Date(h.created_at).toLocaleDateString()}
+                          {fmtTime(h.created_at)}
                         </p>
                       </div>
                     </div>
                     {h.admin_reply ? (
                       <div className="flex gap-2">
                         <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                          <span className="text-[9px] font-sans font-bold text-foreground">Y</span>
+                          <span className="text-[9px] font-sans font-bold text-foreground">S</span>
                         </div>
                         <div className="bg-muted/50 px-3.5 py-2.5 max-w-[85%]">
                           <p className="text-[9px] text-muted-foreground mb-1 flex items-center gap-1">
@@ -254,7 +323,15 @@ const SupportMessenger = () => {
                         </div>
                       </div>
                     ) : !h.pendingSend && (
-                      <p className="text-[10px] text-muted-foreground flex items-center gap-1"><Clock className="h-3 w-3" />{t.pending}</p>
+                      <p className="text-[10px] text-muted-foreground flex items-center gap-1"><Clock className="h-3 w-3" />{mt.waiting}</p>
+                    )}
+                  </div>
+                    ))}
+                    {replyTo !== th.id && (
+                      <button onClick={() => { setReplyTo(th.id); setReceipt(null); }}
+                        className="min-h-[36px] text-[11px] text-primary underline underline-offset-2 hover:text-primary/80">
+                        {mt.followUp}
+                      </button>
                     )}
                   </div>
                 ))
@@ -263,7 +340,7 @@ const SupportMessenger = () => {
               <>
                 <div className="flex gap-2">
                   <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                    <span className="text-[9px] font-sans font-bold text-foreground">Y</span>
+                    <span className="text-[9px] font-sans font-bold text-foreground">S</span>
                   </div>
                   <div className="bg-muted/50 px-3.5 py-2.5 max-w-[85%]">
                     <p className="text-xs leading-relaxed">{t.greeting}</p>
@@ -303,10 +380,15 @@ const SupportMessenger = () => {
 
                 {step === 3 && (
                   <div className="space-y-2 pt-1">
-                    <button onClick={() => setStep(orders.length > 0 ? 2 : 1)}
-                      className="text-[10px] text-muted-foreground hover:text-foreground flex items-center gap-1">
-                      <ChevronLeft className="h-3 w-3" />{t.back}
-                    </button>
+                    <div className="flex items-center gap-4">
+                      <button onClick={() => setStep(orders.length > 0 ? 2 : 1)}
+                        className="min-h-[32px] text-[10px] text-muted-foreground hover:text-foreground flex items-center gap-1">
+                        <ChevronLeft className="h-3 w-3" />{t.back}
+                      </button>
+                      <button onClick={() => setStep(1)} className="min-h-[32px] text-[10px] text-muted-foreground underline underline-offset-2 hover:text-foreground">
+                        {mt.changeTopic}
+                      </button>
+                    </div>
                     <div className="flex flex-wrap gap-1.5">
                       <span className="text-[10px] px-2 py-1 bg-primary-soft text-primary">{category && t.cats[category]}</span>
                       {orderId && <span className="text-[10px] px-2 py-1 bg-muted">{shortId(orderId)}</span>}
@@ -318,10 +400,33 @@ const SupportMessenger = () => {
             )}
           </div>
 
-          {user && tab === "new" && step === 3 && (
+          {user && receipt && (
+            <p className="border-t border-border/30 bg-emerald-50/60 px-4 py-2 text-[11px] text-emerald-800" role="status">
+              {fill(mt.received, { id: receipt.id, time: fmtTime(receipt.at) })}
+            </p>
+          )}
+
+          {user && ((tab === "new" && step === 3) || (tab === "history" && replyTo)) && (
             <div className="border-t border-border/30 px-4 py-3 space-y-2">
-              <input type="tel" placeholder={t.phone} value={phone} onChange={(e) => setPhone(e.target.value)}
-                className="w-full text-xs px-3 py-2 border border-border/40 bg-transparent focus:outline-none focus:border-primary/40 placeholder:text-muted-foreground/50" />
+              {tab === "history" && replyTo && (
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-medium">{fill(mt.followUpTo, { id: shortId(replyTo) })}</span>
+                  <button onClick={() => setReplyTo(null)} className="min-h-[28px] text-muted-foreground hover:text-foreground">{mt.cancel}</button>
+                </div>
+              )}
+              <p className="text-[10px] leading-relaxed text-muted-foreground">
+                {fill(mt.replyTo, { email: user.email || "" })} {mt.noSms}
+              </p>
+              <input type="tel" inputMode="tel" autoComplete="tel" placeholder={t.phone} value={phone} onChange={(e) => setPhone(e.target.value)}
+                className="w-full text-base md:text-xs px-3 py-2 border border-border/40 bg-transparent focus:outline-none focus:border-primary/40 placeholder:text-muted-foreground/50" />
+              {phone.trim() && phone.trim() === profilePhone ? (
+                <p className="text-[10px] text-muted-foreground">{mt.phoneFromProfile}</p>
+              ) : phone.trim() ? (
+                <label className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                  <input type="checkbox" checked={savePhone} onChange={(e) => setSavePhone(e.target.checked)} className="h-3.5 w-3.5 accent-primary" />
+                  {mt.savePhone}
+                </label>
+              ) : null}
 
               {attachments.length > 0 && (
                 <div className="flex gap-1.5 flex-wrap">
@@ -346,7 +451,7 @@ const SupportMessenger = () => {
                   className="px-2.5 py-2.5 border border-border/40 text-muted-foreground hover:text-foreground hover:border-primary/40 disabled:opacity-40 transition-colors">
                   {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImagePlus className="h-3.5 w-3.5" />}
                 </button>
-                <input type="text" placeholder={t.placeholder} value={message} onChange={(e) => setMessage(e.target.value)}
+                <input type="text" placeholder={tab === "history" ? mt.followUpPh : t.placeholder} value={message} onChange={(e) => setMessage(e.target.value)}
                   onPaste={(e) => {
                     const imgs = Array.from(e.clipboardData.files).filter((f) => f.type.startsWith("image/"));
                     if (imgs.length) {
@@ -357,7 +462,7 @@ const SupportMessenger = () => {
                     }
                   }}
                   onKeyDown={(e) => e.key === "Enter" && !sending && handleSend()}
-                  className="flex-1 text-xs px-3 py-2.5 border border-border/40 bg-transparent focus:outline-none focus:border-primary/40 placeholder:text-muted-foreground/50" />
+                  className="flex-1 min-w-0 text-base md:text-xs px-3 py-2.5 border border-border/40 bg-transparent focus:outline-none focus:border-primary/40 placeholder:text-muted-foreground/50" />
                 <button onClick={handleSend} disabled={sending || uploading || (!message.trim() && attachments.length === 0)} aria-label={t.send}
                   className="px-3 py-2.5 bg-primary text-primary-foreground disabled:opacity-40 hover:bg-primary/90 transition-colors">
                   <Send className="h-3.5 w-3.5" />
@@ -366,9 +471,9 @@ const SupportMessenger = () => {
             </div>
           )}
 
-          {user && tab === "history" && history.length > 0 && (
+          {user && tab === "history" && history.length > 0 && !replyTo && (
             <div className="border-t border-border/30 px-4 py-2.5">
-              <button onClick={() => { reset(); setTab("new"); }}
+              <button onClick={startNew}
                 className="w-full text-[11px] py-2 border border-border/50 hover:border-primary transition-colors">
                 {t.newInquiry}
               </button>
@@ -377,6 +482,7 @@ const SupportMessenger = () => {
         </div>
       )}
 
+      {showLauncher && (
       <span className="relative inline-flex">
         <HintBubble text={(HINT[language] || HINT.en)} side="above-right" delay={1500} hidden={open} />
       <button
@@ -387,6 +493,7 @@ const SupportMessenger = () => {
         {open ? <X className="h-5 w-5 md:h-6 md:w-6" /> : <MessageCircle className="h-5 w-5 md:h-6 md:w-6" />}
       </button>
       </span>
+      )}
     </div>
   );
 };

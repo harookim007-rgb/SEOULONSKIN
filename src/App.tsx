@@ -29,6 +29,7 @@ import ScatteredFlorals from "./components/FloralDecor";
 import LoginDialog from "./components/LoginDialog";
 import Cafe24Handoff from "./components/Cafe24Handoff";
 import SiteGate from "./components/SiteGate";
+import { GlobalSupport } from "./components/FloatingButtons";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false } } });
 
@@ -69,6 +70,7 @@ const App = () => (
             <LoginDialog />
             <Cafe24Handoff />
             <GlobalPetals />
+            <GlobalSupport />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/products" element={<Products />} />

@@ -51,6 +51,13 @@ Deno.serve(async (req) => {
       })
       .eq("id", inquiryId);
 
+    // Keep the email result for 문의 관리 (ignored before migration 20261221010000).
+    await admin
+      .from("inquiries")
+      .update({ reply_email_status: sendError ? "failed" : "sent", reply_email_error: sendError ? String(sendError).slice(0, 500) : null })
+      .eq("id", inquiryId)
+      .then(() => {}, () => {});
+
     return json({ success: true, emailed: !sendError, error: sendError });
   } catch (e: any) {
     console.error("[reply-inquiry] uncaught", e);

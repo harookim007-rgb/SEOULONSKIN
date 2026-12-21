@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { requireLogin } from "@/components/LoginDialog";
 import { supportTexts, SUPPORT_CATEGORIES, type SupportCategory } from "@/components/support/supportTexts";
 import { SUPPORT_EMAIL } from "@/lib/shop";
+import { memberTexts, fill, isValidPhone, openSupport } from "@/lib/memberI18n";
 import { toast } from "sonner";
 
 const EXTRA: Record<Language, {
@@ -71,6 +72,7 @@ const Contact = () => {
     if (!user) { requireLogin(false); return; }
     if (!category) { toast.error(x.pickType); return; }
     if (phone.replace(/\D/g, "").length < 7) { toast.error(s.phoneRequired); return; }
+    if (!isValidPhone(phone)) { toast.error(memberTexts(language).phoneInvalid); return; }
     if (message.trim().length < 2) { toast.error(s.placeholder); return; }
     setSending(true);
     try {
@@ -170,9 +172,14 @@ const Contact = () => {
                   </div>
                   <div className="space-y-2">
                     <p className={label}>{s.phone}</p>
-                    <Input type="tel" className="rounded-none" value={phone} maxLength={30} onChange={e => setPhone(e.target.value)} />
+                    <Input type="tel" inputMode="tel" autoComplete="tel" className="rounded-none" value={phone} maxLength={30} onChange={e => setPhone(e.target.value)} />
                   </div>
                 </div>
+                {user?.email && (
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    {fill(memberTexts(language).replyTo, { email: user.email })} {memberTexts(language).noSms}
+                  </p>
+                )}
 
                 <div className="space-y-2">
                   <p className={label}>{t("contact_message")} *</p>
@@ -200,11 +207,20 @@ const Contact = () => {
                   <p className="text-sm text-muted-foreground font-light">{x.chatNote}</p>
                   <button
                     type="button"
-                    onClick={() => (document.querySelector('[aria-label="Customer Support"]') as HTMLButtonElement | null)?.click()}
-                    className="mt-2 text-sm underline underline-offset-4 hover:text-primary"
+                    onClick={() => openSupport("new")}
+                    className="mt-2 min-h-[40px] text-sm underline underline-offset-4 hover:text-primary"
                   >
                     {x.chatBtn}
                   </button>
+                  {user && (
+                    <button
+                      type="button"
+                      onClick={() => openSupport("history")}
+                      className="ml-4 mt-2 min-h-[40px] text-sm underline underline-offset-4 hover:text-primary"
+                    >
+                      {memberTexts(language).myInquiries}
+                    </button>
+                  )}
                 </div>
               </div>
             </aside>

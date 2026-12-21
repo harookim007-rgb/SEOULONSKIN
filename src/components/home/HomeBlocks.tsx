@@ -136,9 +136,9 @@ const BlockContent = ({ block }: { block: HomeBlock }) => {
     case "hero":
       return <Hero height={s.height} interval={s.interval} />;
     case "products":
-      return <FeaturedProducts source={s.source} categoryId={s.category} limit={s.count} columns={s.columns} title={s.title} subtitle={s.subtitle} />;
+      return <FeaturedProducts source={s.source} categoryId={s.category} limit={s.count} columns={s.columns} layout={s.layout} title={s.title} subtitle={s.subtitle} />;
     case "scrollShow":
-      return <ScrollShow source={s.source} categoryId={s.category} count={s.count} heading={s.heading} promos={s.promos} theme={s.theme} pace={s.pace} preview={designDraft.get() !== null} />;
+      return <ScrollShow source={s.source} categoryId={s.category} count={s.count} heading={s.heading} promos={s.promos} theme={s.theme} pace={s.pace} motion={s.motion} preview={designDraft.get() !== null} />;
     case "consultation":
       return <BeautyConsultation mode="section" />;
     case "categories":

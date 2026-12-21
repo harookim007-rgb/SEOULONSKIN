@@ -64,6 +64,31 @@ const AdminInquiries = () => {
   });
 
   const pendingCount = rows.filter(r => (r.status || "pending") === "pending").length;
+  const short = (id: string) => `#${String(id).slice(0, 8).toUpperCase()}`;
+  // The whole conversation of a message: its first message and every follow-up, oldest first.
+  const threadOf = (row: any) => {
+    const root = row.parent_id || row.id;
+    return rows.filter(r => (r.parent_id || r.id) === root).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  };
+  const statusBadge = (r: any) => (r.status || "pending") === "answered"
+    ? <Badge className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px]">답변완료</Badge>
+    : <Badge className="bg-amber-50 text-amber-700 border border-amber-200 text-[10px]">미답변</Badge>;
+  // Email results recorded by send-inquiry / reply-inquiry (empty before migration 20261221010000).
+  const mailBadges = (r: any) => (
+    <div className="flex flex-wrap gap-1">
+      {r.notify_status && (
+        <Badge variant="outline" className={`text-[10px] ${r.notify_status === "sent" ? "text-emerald-700" : "text-red-600 border-red-200"}`} title={r.notify_error || ""}>
+          접수 알림 {r.notify_status === "sent" ? "발송" : "실패"}
+        </Badge>
+      )}
+      {r.reply_email_status && (
+        <Badge variant="outline" className={`text-[10px] ${r.reply_email_status === "sent" ? "text-emerald-700" : "text-red-600 border-red-200"}`} title={r.reply_email_error || ""}>
+          답변 메일 {r.reply_email_status === "sent" ? "발송" : "실패"}
+        </Badge>
+      )}
+      {!r.notify_status && !r.reply_email_status && <span className="text-[10px] text-muted-foreground">—</span>}
+    </div>
+  );
 
   return (
     <div>
@@ -87,7 +112,28 @@ const AdminInquiries = () => {
         </div>
       </div>
 
-      <Card>
+      {/* Phones: one card per message instead of a wide table */}
+      <div className="space-y-3 md:hidden">
+        {filtered.map(r => (
+          <button key={r.id} type="button" onClick={() => openReply(r)} className="w-full rounded-lg border bg-card p-4 text-left">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{r.name}</p>
+                <p className="truncate text-xs text-muted-foreground">{r.email}</p>
+              </div>
+              {statusBadge(r)}
+            </div>
+            <p className="mt-2 line-clamp-2 text-sm">{r.parent_id && <span className="mr-1 text-xs text-primary">↳ {short(r.parent_id)}</span>}{r.message}</p>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+              <span>{new Date(r.created_at).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" })} · {(r.language || "en").toUpperCase()}</span>
+              {mailBadges(r)}
+            </div>
+          </button>
+        ))}
+        {filtered.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">문의가 없습니다.</p>}
+      </div>
+
+      <Card className="hidden md:block">
         <CardContent className="p-0 overflow-x-auto">
           <Table>
             <TableHeader>
@@ -98,6 +144,7 @@ const AdminInquiries = () => {
                 <TableHead>문의 내용</TableHead>
                 <TableHead>언어</TableHead>
                 <TableHead>상태</TableHead>
+                <TableHead>메일</TableHead>
                 <TableHead className="text-right">답변</TableHead>
               </TableRow>
             </TableHeader>
@@ -107,13 +154,10 @@ const AdminInquiries = () => {
                   <TableCell className="text-sm whitespace-nowrap">{new Date(r.created_at).toLocaleDateString("ko-KR")}</TableCell>
                   <TableCell className="font-medium text-sm">{r.name}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">{r.email}</TableCell>
-                  <TableCell className="text-sm max-w-[320px] truncate" title={r.message}>{r.message}</TableCell>
+                  <TableCell className="text-sm max-w-[320px] truncate" title={r.message}>{r.parent_id && <span className="mr-1 text-xs text-primary" title="이어진 문의">↳ {short(r.parent_id)}</span>}{r.message}</TableCell>
                   <TableCell><Badge variant="outline" className="text-[10px] uppercase">{r.language || "en"}</Badge></TableCell>
-                  <TableCell>
-                    {(r.status || "pending") === "answered"
-                      ? <Badge className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px]">답변완료</Badge>
-                      : <Badge className="bg-amber-50 text-amber-700 border border-amber-200 text-[10px]">미답변</Badge>}
-                  </TableCell>
+                  <TableCell>{statusBadge(r)}</TableCell>
+                  <TableCell>{mailBadges(r)}</TableCell>
                   <TableCell className="text-right">
                     <Button size="sm" variant="outline" onClick={() => openReply(r)}>
                       <MessageSquare className="h-3.5 w-3.5 mr-1" />
@@ -123,7 +167,7 @@ const AdminInquiries = () => {
                 </TableRow>
               ))}
               {filtered.length === 0 && (
-                <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">문의가 없습니다.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">문의가 없습니다.</TableCell></TableRow>
               )}
             </TableBody>
           </Table>
@@ -146,7 +190,23 @@ const AdminInquiries = () => {
                 {active.order_id && <p><span className="text-muted-foreground">주문번호:</span> #{String(active.order_id).slice(0, 8).toUpperCase()}</p>}
                 <p className="text-xs text-muted-foreground">{new Date(active.created_at).toLocaleString("ko-KR")}</p>
               </div>
+              {threadOf(active).length > 1 && (
+                <div className="space-y-2 rounded-lg border p-3">
+                  <p className="text-xs font-medium text-muted-foreground">대화 기록 · 문의 {short(active.parent_id || active.id)}</p>
+                  {threadOf(active).map(m => (
+                    <div key={m.id} className={`space-y-1 rounded-md p-2 text-sm ${m.id === active.id ? "bg-primary/5 ring-1 ring-primary/30" : "bg-muted/40"}`}>
+                      <p className="text-[11px] text-muted-foreground">고객 · {new Date(m.created_at).toLocaleString("ko-KR")}</p>
+                      <p className="whitespace-pre-line">{m.message}</p>
+                      {m.admin_reply && (
+                        <p className="whitespace-pre-line border-l-2 border-emerald-300 pl-2 text-[13px] text-emerald-900">답변: {m.admin_reply}</p>
+                      )}
+                    </div>
+                  ))}
+                  <p className="text-[11px] text-muted-foreground">아래 답변은 강조된 메시지에 달립니다.</p>
+                </div>
+              )}
               <div className="p-3 bg-muted/50 rounded-lg text-sm whitespace-pre-line">{active.message}</div>
+              {mailBadges(active)}
               {(active.attachments || []).length > 0 && (
                 <div className="flex gap-2 flex-wrap">
                   {(active.attachments as string[]).map((u, i) => (

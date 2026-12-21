@@ -16,7 +16,7 @@ type Slide = {
   price?: string; oldPrice?: string; badge?: string; cta: string; link: string;
 };
 
-type Props = { source: string; categoryId: string; count: number; heading: string; promos: PromoItem[]; theme: string; pace: string; preview: boolean };
+type Props = { source: string; categoryId: string; count: number; heading: string; promos: PromoItem[]; theme: string; pace: string; motion?: string; preview: boolean };
 
 const THEME: Record<string, string> = {
   soft: "bg-[hsl(var(--primary-soft))] text-foreground",
@@ -89,7 +89,9 @@ const SlideText = ({ slide, dark, heading }: { slide: Slide; dark: boolean; head
   </div>
 );
 
-const ScrollShow = ({ source, categoryId, count, heading, promos, theme, pace, preview }: Props) => {
+const ScrollShow = ({ source, categoryId, count, heading, promos, theme, pace, motion = "up", preview }: Props) => {
+  // "up": the next slide wipes up over the last one; "side": it slides in from the right.
+  const sideways = motion === "side";
   const { language, formatPrice } = useLanguage();
   const { data: categories } = useCategories();
   const category = source === "category" ? (categories || []).find((c: any) => c.id === categoryId) : null;
@@ -170,10 +172,17 @@ const ScrollShow = ({ source, categoryId, count, heading, promos, theme, pace, p
         const next = ease(entered(i + 1));
         const panel = panels.current[i];
         if (panel) {
-          panel.style.clipPath = `inset(${(1 - t) * 100}% 0 0 0)`;
           panel.style.visibility = t === 0 || next === 1 ? "hidden" : "visible";
           const picture = panel.firstElementChild as HTMLElement | null;
-          if (picture) picture.style.transform = `translateY(${(1 - t) * 14 - next * 10}%) scale(${1.14 - 0.14 * (i === 0 ? ease(intro) : t)})`;
+          if (sideways) {
+            panel.style.clipPath = "";
+            panel.style.transform = `translateX(${(1 - t) * 100 - next * 35}%)`;
+            if (picture) picture.style.transform = `scale(${1.14 - 0.14 * (i === 0 ? ease(intro) : t)})`;
+          } else {
+            panel.style.clipPath = `inset(${(1 - t) * 100}% 0 0 0)`;
+            panel.style.transform = "";
+            if (picture) picture.style.transform = `translateY(${(1 - t) * 14 - next * 10}%) scale(${1.14 - 0.14 * (i === 0 ? ease(intro) : t)})`;
+          }
         }
         const text = texts.current[i];
         if (text) {
@@ -181,7 +190,7 @@ const ScrollShow = ({ source, categoryId, count, heading, promos, theme, pace, p
           const go = ease(clamp(entered(i + 1) / 0.46));
           const opacity = come * (1 - go);
           text.style.opacity = String(opacity);
-          text.style.transform = `translateY(${(1 - come) * 48 - go * 48}px)`;
+          text.style.transform = sideways ? `translateX(${(1 - come) * 64 - go * 64}px)` : `translateY(${(1 - come) * 48 - go * 48}px)`;
           text.style.visibility = opacity < 0.01 ? "hidden" : "visible";
         }
         const bar = bars.current[i];
@@ -209,7 +218,7 @@ const ScrollShow = ({ source, categoryId, count, heading, promos, theme, pace, p
       window.removeEventListener("resize", wake);
       cancelAnimationFrame(frame);
     };
-  }, [reduced, total, headerHeight, step]);
+  }, [reduced, total, headerHeight, step, sideways]);
 
   const goTo = (i: number) => {
     const section = sectionRef.current;

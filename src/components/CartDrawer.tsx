@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { ShoppingBag, Plus, Minus, X } from "lucide-react";
+import { ShoppingBag, Plus, Minus, X, MessageCircle } from "lucide-react";
+import { memberTexts, openSupport } from "@/lib/memberI18n";
 import { useCart } from "@/hooks/useCart";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -79,6 +80,17 @@ const CartDrawer = () => {
             <Link to="/checkout">
               <Button className="w-full rounded-sm py-6 text-sm font-bold tracking-[0.12em] uppercase">{t("cart_checkout")}</Button>
             </Link>
+          </div>
+        )}
+        {user && (
+          <div className={`px-6 pb-5 ${items.length > 0 ? "" : "border-t border-border pt-4"}`}>
+            <button
+              type="button"
+              onClick={() => { setOpen(false); setTimeout(() => openSupport("new"), 250); }}
+              className="mx-auto flex min-h-[44px] items-center justify-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" /> {memberTexts(language).contactUs}
+            </button>
           </div>
         )}
       </SheetContent>

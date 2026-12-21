@@ -17,7 +17,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import ReviewPhotoUploader from "@/components/ReviewPhotoUploader";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import { LogOut, Clock, RotateCcw, Star, PenLine } from "lucide-react";
+import { LogOut, Clock, RotateCcw, Star, PenLine, MessageCircle, Pencil } from "lucide-react";
+import { memberTexts, isValidPhone, openSupport } from "@/lib/memberI18n";
 import { toast } from "sonner";
 import { getLocalizedProductName } from "@/lib/productI18n";
 
@@ -85,6 +86,8 @@ const MyPage = () => {
   const [orders, setOrders] = useState<any[]>([]);
   const [wishlistProducts, setWishlistProducts] = useState<any[]>([]);
   const [profile, setProfile] = useState<any>(null);
+  const [phoneEdit, setPhoneEdit] = useState<string | null>(null);
+  const [phoneSaving, setPhoneSaving] = useState(false);
   const [reviewedIds, setReviewedIds] = useState<Set<string>>(new Set());
   const [reviewTarget, setReviewTarget] = useState<{ product_id: string; product_name: string } | null>(null);
   const [reviewForm, setReviewForm] = useState<{ rating: number; title: string; content: string; image_urls: string[] }>({ rating: 5, title: "", content: "", image_urls: [] });
@@ -133,6 +136,7 @@ const MyPage = () => {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const D = DATE_I18N[language] || DATE_I18N.en;
+  const M = memberTexts(language);
   const BK = BANK_I18N[language] || BANK_I18N.en;
   const shownOrders = orders.filter(o => {
     const at = new Date(o.created_at).getTime();
@@ -316,11 +320,16 @@ const MyPage = () => {
                         <div className="text-xs text-muted-foreground text-right">{L.subtotal} {formatPrice(Number(order.subtotal || 0))} + {L.shipping} {formatPrice(Number(order.shipping_fee))}</div>
                       )}
                     </div>
-                    {isCancelled && (
-                      <Button size="sm" variant="outline" className="mt-3 rounded-none gap-1.5" onClick={() => reorderAll(order)}>
-                        <RotateCcw className="h-3.5 w-3.5" /> {L.reorder}
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {isCancelled && (
+                        <Button size="sm" variant="outline" className="rounded-none gap-1.5" onClick={() => reorderAll(order)}>
+                          <RotateCcw className="h-3.5 w-3.5" /> {L.reorder}
+                        </Button>
+                      )}
+                      <Button size="sm" variant="ghost" className="min-h-[40px] rounded-none gap-1.5 text-muted-foreground" onClick={() => openSupport("new", order.id)}>
+                        <MessageCircle className="h-3.5 w-3.5" /> {M.needHelp}
                       </Button>
-                    )}
+                    </div>
                   </div>
                 );
               })}
@@ -341,14 +350,55 @@ const MyPage = () => {
                 {[
                   { label: t("mp_email"), value: user.email },
                   { label: t("mp_name"), value: profile?.display_name || "—" },
-                  { label: t("mp_phone"), value: profile?.phone || "—" },
-                  { label: L.points, value: `${(profile?.points || 0).toLocaleString()} P` },
                 ].map((item, i) => (
                   <div key={i} className="pb-4 border-b border-border">
                     <p className="text-xs font-sans tracking-wider uppercase text-muted-foreground mb-1">{item.label}</p>
-                    <p className="text-sm">{item.value}</p>
+                    <p className="text-sm break-all">{item.value}</p>
                   </div>
                 ))}
+                {/* Phone: editable here; checkout and the support chat fill it in from the profile. */}
+                <div className="pb-4 border-b border-border">
+                  <p className="text-xs font-sans tracking-wider uppercase text-muted-foreground mb-1">{t("mp_phone")}</p>
+                  {phoneEdit === null ? (
+                    <div className="flex items-center justify-between gap-3">
+                      <p className={`text-sm ${profile?.phone ? "" : "text-muted-foreground"}`}>{profile?.phone || M.phoneEmpty}</p>
+                      <Button size="sm" variant="outline" className="min-h-[40px] rounded-none gap-1.5" onClick={() => setPhoneEdit(profile?.phone || "")}>
+                        <Pencil className="h-3.5 w-3.5" /> {M.edit}
+                      </Button>
+                    </div>
+                  ) : (
+                    <form className="space-y-2" onSubmit={async (e) => {
+                      e.preventDefault();
+                      if (!isValidPhone(phoneEdit)) { toast.error(M.phoneInvalid); return; }
+                      setPhoneSaving(true);
+                      const { error } = await supabase.from("profiles").update({ phone: phoneEdit.trim() } as any).eq("user_id", user.id);
+                      setPhoneSaving(false);
+                      if (error) { toast.error(error.message); return; }
+                      setProfile((p: any) => ({ ...p, phone: phoneEdit.trim() }));
+                      setPhoneEdit(null);
+                      toast.success(M.phoneSaved);
+                    }}>
+                      <Input type="tel" inputMode="tel" autoComplete="tel" autoFocus className="rounded-none text-base md:text-sm" value={phoneEdit} onChange={e => setPhoneEdit(e.target.value)} placeholder="+82 10 1234 5678" aria-describedby="phone-hint" />
+                      <p id="phone-hint" className="text-[11px] text-muted-foreground">{M.phoneHint}</p>
+                      <div className="flex gap-2">
+                        <Button type="submit" size="sm" className="min-h-[40px] rounded-none" disabled={phoneSaving}>{M.save}</Button>
+                        <Button type="button" size="sm" variant="ghost" className="min-h-[40px] rounded-none" onClick={() => setPhoneEdit(null)}>{M.cancel}</Button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+                <div className="pb-4 border-b border-border">
+                  <p className="text-xs font-sans tracking-wider uppercase text-muted-foreground mb-1">{L.points}</p>
+                  <p className="text-sm">{`${(profile?.points || 0).toLocaleString()} P`}</p>
+                </div>
+                <div className="flex flex-wrap gap-2 pt-2">
+                  <Button variant="outline" className="min-h-[44px] rounded-none gap-1.5" onClick={() => openSupport("history")}>
+                    <MessageCircle className="h-4 w-4" /> {M.myInquiries}
+                  </Button>
+                  <Button variant="ghost" className="min-h-[44px] rounded-none gap-1.5" onClick={() => openSupport("new")}>
+                    {M.contactUs}
+                  </Button>
+                </div>
               </div>
             </TabsContent>
           </Tabs>
