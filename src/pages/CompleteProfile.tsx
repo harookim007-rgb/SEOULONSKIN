@@ -11,12 +11,20 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { countriesFor, countryEnglishName } from "@/lib/countries";
+import { SkinProfilePicker } from "@/components/SkinProfilePicker";
+import { useSkinProfile } from "@/hooks/useSkinProfile";
+import { skinMatchTexts } from "@/lib/skinMatchI18n";
 
 const CompleteProfile = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t, language } = useLanguage();
   const [isSaving, setIsSaving] = useState(false);
+  // Second step after the address: the skin profile used by Skin Match (can be skipped).
+  const [step, setStep] = useState<"address" | "skin">("address");
+  const skin = useSkinProfile();
+  const [skinDraft, setSkinDraft] = useState(skin.profile);
+  const sx = skinMatchTexts(language);
   const [selectedCountry, setSelectedCountry] = useState("US");
   const [form, setForm] = useState({
     phone: "",
@@ -64,7 +72,8 @@ const CompleteProfile = () => {
       }).catch((err) => console.error("welcome email failed:", err));
 
       toast.success(t("cp_success"));
-      navigate("/");
+      setStep("skin");
+      window.scrollTo(0, 0);
     } catch {
       toast.error(t("cp_fail"));
     } finally {
@@ -75,6 +84,39 @@ const CompleteProfile = () => {
   if (!user) {
     navigate("/auth");
     return null;
+  }
+
+  if (step === "skin") {
+    return (
+      <div className="min-h-dvh">
+        <Navigation />
+        <section className="px-4 pt-10 md:pt-16">
+          <div className="mx-auto w-full max-w-3xl">
+            <div className="mb-6 space-y-2 text-center">
+              <h1 className="text-2xl md:text-3xl font-serif font-semibold tracking-tight">{sx.sheetTitle}</h1>
+              <p className="text-sm text-muted-foreground">{sx.sheetSub}</p>
+            </div>
+            <SkinProfilePicker value={skinDraft} onChange={setSkinDraft} />
+          </div>
+          {/* Buttons stay at the bottom of the screen, within thumb reach */}
+          <div className="sticky bottom-0 z-10 -mx-4 mt-8 border-t border-border bg-background/95 px-4 pt-3 backdrop-blur" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 12px)" }}>
+            <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 sm:flex-row-reverse">
+              <Button
+                type="button"
+                className="h-12 flex-1 rounded-none text-xs tracking-[0.15em] uppercase"
+                disabled={!(skinDraft.type || skinDraft.sensitive)}
+                onClick={async () => { await skin.save(skinDraft); toast.success(sx.saved); navigate("/"); }}
+              >
+                {sx.cont}
+              </Button>
+              <Button type="button" variant="ghost" className="h-12 flex-1 rounded-none text-xs tracking-wider uppercase text-muted-foreground" onClick={() => navigate("/")}>
+                {sx.skip}
+              </Button>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
   }
 
   return (
@@ -189,7 +231,7 @@ const CompleteProfile = () => {
                 type="button"
                 variant="ghost"
                 className="w-full text-xs tracking-wider uppercase text-muted-foreground"
-                onClick={() => navigate("/")}
+                onClick={() => { setStep("skin"); window.scrollTo(0, 0); }}
               >
                 {t("cp_skip")}
               </Button>

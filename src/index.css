@@ -306,3 +306,27 @@ html.admin-theme :is(input, textarea, select, [role="combobox"]) { background-co
 @keyframes helloWrite { from { clip-path: inset(-15% 103% -15% -3%); opacity: 0; } 20% { opacity: 1; } to { clip-path: inset(-15% -3% -15% -3%); opacity: 1; } }
 @keyframes helloFloat { 0%, 100% { transform: none; } 50% { transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .hello-brush, .hello-write, .hello-float { animation: none; } }
+
+/* Skin Match rows (src/components/SkinMatch.tsx): sized by the widget's own width, not the screen.
+   Narrow: the name on one line, gauge + level below. From 440px of content (about 480px with padding): name | gauge | level | For you. */
+.skin-match { container: skin-match / inline-size; }
+.skin-match-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.5rem;
+  grid-template-areas: "label label" "gauge level";
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.35rem;
+}
+.skin-match-label { grid-area: label; }
+.skin-match-gauge { grid-area: gauge; }
+.skin-match-level { grid-area: level; }
+.skin-match-foryou { display: none; }
+@container skin-match (min-width: 440px) {
+  .skin-match-row {
+    grid-template-columns: minmax(8rem, 11rem) minmax(0, 1fr) 5.5rem 5rem;
+    grid-template-areas: "label gauge level foryou";
+  }
+  .skin-match-star { display: none; }
+  .skin-match-foryou { display: block; grid-area: foryou; }
+}

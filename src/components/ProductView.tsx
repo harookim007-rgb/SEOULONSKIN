@@ -11,7 +11,7 @@ import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { getLocalizedBenefit, getLocalizedBrand, getLocalizedDescription, getLocalizedProductName, productUi } from "@/lib/productI18n";
 import ImageLightbox from "@/components/ImageLightbox";
 import { CurrencyToggle } from "@/components/CurrencyToggle";
-import IngredientAnalysis from "@/components/IngredientAnalysis";
+import SkinMatch from "@/components/SkinMatch";
 import { readProductIngredients } from "@/lib/ingredients/analyze";
 
 export interface ProductViewData {
@@ -198,8 +198,9 @@ const ProductView = ({ product, preview = false, onAddToCart, onBuyNow, onToggle
             </p>
           )}
 
-          {/* Ingredient summary (full analysis further down, under the Ingredients tab) */}
-          {hasIngredients && <IngredientAnalysis value={product.ingredients} compact moreHref={preview ? undefined : "#pd-ingredients"} />}
+          {/* Skin Match: the main block between the description and shipping. Its "View ingredients"
+              opens the ingredient summary (full analysis further down, under the Ingredients tab). */}
+          {hasIngredients && <SkinMatch ingredients={product.ingredients} moreHref={preview ? undefined : "#pd-ingredients"} />}
 
           {/* Shipping estimate by country */}
           <ShippingEstimate />
@@ -331,35 +332,28 @@ const ShippingEstimate = () => {
 
   const current = rates.find(r => r.country_code === country);
 
+  // One compact line: country menu, fee and delivery time.
   return (
-    <div className="border border-border bg-muted/20 p-4 space-y-3">
-      <div className="flex items-center gap-2 text-xs tracking-[0.18em] uppercase font-sans font-semibold text-foreground/80">
-        <Truck className="h-4 w-4" /> {t("ship_info" as any)}
-      </div>
-      <div className="grid grid-cols-1 gap-2">
-        <Select value={country} onValueChange={v => { setCountry(v); try { localStorage.setItem("ship_country", v); } catch {} }}>
-          <SelectTrigger className="rounded-none h-10 text-sm"><SelectValue placeholder={t("ship_country_placeholder" as any)} /></SelectTrigger>
-          <SelectContent>
-            {rates.map(r => (
-              <SelectItem key={r.country_code} value={r.country_code}>{r.country_name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {current ? (
-          <div className="flex justify-between text-sm font-light">
-            <span className="text-muted-foreground">{t("ship_fee" as any)}</span>
-            <span className="font-medium">{formatPrice(Number(current.fee))}</span>
-          </div>
-        ) : null}
-        {current ? (
-          <div className="flex justify-between text-sm font-light">
-            <span className="text-muted-foreground">{t("ship_eta" as any)}</span>
-            <span className="font-medium">{current.min_days}–{current.max_days} {t("ship_days" as any)}</span>
-          </div>
-        ) : (
-          <p className="text-xs text-muted-foreground">{t("ship_not_set" as any)}</p>
-        )}
-      </div>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-border py-3 text-sm">
+      <Truck className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <Select value={country} onValueChange={v => { setCountry(v); try { localStorage.setItem("ship_country", v); } catch {} }}>
+        <SelectTrigger aria-label={t("ship_info" as any)} className="h-9 w-auto min-w-[8.5rem] max-w-full gap-2 rounded-none border-border bg-transparent px-2.5 text-sm">
+          <SelectValue placeholder={t("ship_country_placeholder" as any)} />
+        </SelectTrigger>
+        <SelectContent>
+          {rates.map(r => (
+            <SelectItem key={r.country_code} value={r.country_code}>{r.country_name}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {current ? (
+        <span className="text-muted-foreground">
+          <span className="sr-only">{t("ship_fee" as any)} </span><span className="font-medium text-foreground">{formatPrice(Number(current.fee))}</span>
+          {" · "}<span className="sr-only">{t("ship_eta" as any)} </span>{current.min_days}–{current.max_days} {t("ship_days" as any)}
+        </span>
+      ) : (
+        <span className="text-xs text-muted-foreground">{t("ship_not_set" as any)}</span>
+      )}
     </div>
   );
 };
