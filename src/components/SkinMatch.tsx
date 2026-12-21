@@ -3,14 +3,14 @@ import { AlertTriangle, ChevronDown, Info, Pencil, Star } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { consultTexts } from "@/lib/consultationData";
 import { fill } from "@/lib/memberI18n";
-import { focusOf, orderedCategories, scoreProduct, verdictFor, type Verdict } from "@/lib/skinMatch";
+import { cautionsFor, focusOf, orderedCategories, scoreProduct, verdictFor, type Verdict } from "@/lib/skinMatch";
 import { skinMatchTexts } from "@/lib/skinMatchI18n";
 import { useSkinProfile } from "@/hooks/useSkinProfile";
 import { SkinProfileEditor } from "@/components/SkinProfilePicker";
 import IngredientAnalysis from "@/components/IngredientAnalysis";
 
 const DOT: Record<Verdict, string> = {
-  great: "bg-emerald-600", good: "bg-emerald-500/80", partial: "bg-amber-500", low: "bg-muted-foreground/60",
+  great: "bg-emerald-600", good: "bg-emerald-500/80", care: "bg-amber-500", notIdeal: "bg-muted-foreground/60",
 };
 
 // Rows shown before "Show all": three on phones, five on larger screens.
@@ -63,6 +63,7 @@ const SkinMatch = ({ ingredients, moreHref }: { ingredients: unknown; moreHref?:
   // German nouns keep their capital; ja/zh/ru have no case to change.
   const lc = (id: string) => (["de", "ja", "zh", "ru"].includes(language) ? catName(id) : catName(id).toLowerCase());
   const summaryText = !hasProfile ? tx.setHint
+    : cautionsFor(result, profile).length ? tx.cautionSum
     : strong.length >= 2 ? fill(tx.rich2, { a: lc(strong[0].id), b: lc(strong[1].id) })
     : strong.length === 1 ? fill(tx.rich1, { a: lc(strong[0].id) })
     : some.length ? fill(tx.some, { a: lc(some[0].id) })
@@ -71,6 +72,7 @@ const SkinMatch = ({ ingredients, moreHref }: { ingredients: unknown; moreHref?:
   const warnings = [
     result.fragrance.length ? tx.fragrance : null,
     result.dryingAlcohol.length ? tx.alcohol : null,
+    (result.categories.find(c => c.id === "exfol")?.level || 0) >= 3 ? tx.exfolNote : null,
   ].filter(Boolean) as string[];
 
   return (
@@ -182,7 +184,7 @@ const SkinMatch = ({ ingredients, moreHref }: { ingredients: unknown; moreHref?:
         {showIngredients && <div className="pb-2"><IngredientAnalysis value={ingredients} compact moreHref={moreHref} /></div>}
         <p className="flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          {tx.disclaimer}
+          <span>{tx.disclaimer} {tx.disclaimer2}</span>
         </p>
       </div>
 

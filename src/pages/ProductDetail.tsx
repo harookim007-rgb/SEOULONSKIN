@@ -18,6 +18,7 @@ import ProductTabs from "@/components/ProductTabs";
 import IngredientAnalysis from "@/components/IngredientAnalysis";
 import { ingredientUi } from "@/lib/ingredients/i18n";
 import { readProductIngredients } from "@/lib/ingredients/analyze";
+import { previewSample } from "@/lib/skinMatchSamples";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
@@ -137,9 +138,12 @@ const ProductDetail = () => {
   );
   if (!product) return <div className="min-h-dvh"><Navigation /><div className="flex items-center justify-center py-32 text-sm text-muted-foreground">{t("pd_not_found")}</div></div>;
 
+  // Preview deployments only: ?sample=1|2 shows a sample ingredient list to check Skin Match.
+  const sample = previewSample();
+  const shown: typeof product = sample ? { ...product, ingredients: { list: sample } } as any : product;
   const pdName = getLocalizedProductName(product, language) || product.name;
   const ix = ingredientUi(language);
-  const hasIngredients = readProductIngredients(product.ingredients).list.length > 0;
+  const hasIngredients = readProductIngredients((shown as any).ingredients).list.length > 0;
   const pdDesc = (product.translations?.[language]?.description || product.description || `${pdName} — SEOUL ON SKIN K-Beauty`).toString().replace(/<[^>]*>/g, "").slice(0, 158);
   const pdImage = product.image_url || product.thumbnail_url || undefined;
   const pdJsonLd = {
@@ -170,8 +174,13 @@ const ProductDetail = () => {
       <Navigation />
       <section className="py-8 md:py-16 px-4 md:px-6 lg:px-8">
         <div className="container max-w-6xl">
+          {sample && (
+            <p className="mb-4 border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              미리보기 전용 샘플 성분입니다 (실제 상품 성분 아님 · 실제 사이트에는 보이지 않음).
+            </p>
+          )}
           <ProductView
-            product={product}
+            product={shown}
             isAddingToCart={adding}
             onAddToCart={async (qty) => {
               const ok = await addToCart(product.id, qty, { silent: true });
@@ -215,12 +224,12 @@ const ProductDetail = () => {
           </div>
 
           <div id="pd-details" className="pt-10 md:pt-14">
-            <ProductView product={product} part="details" />
+            <ProductView product={shown} part="details" />
           </div>
 
           {hasIngredients && (
             <div id="pd-ingredients" className="mx-auto mt-16 md:mt-24 max-w-3xl">
-              <IngredientAnalysis value={product.ingredients} />
+              <IngredientAnalysis value={(shown as any).ingredients} />
             </div>
           )}
 

@@ -3,7 +3,7 @@ import type { SkinCategory, Verdict } from "@/lib/skinMatch";
 
 export type SkinMatchText = {
   title: string; edit: string; setSkin: string; setHint: string;
-  verdict: Record<Verdict, string>;
+  verdict: Record<Verdict, string>; exfolNote: string; disclaimer2: string; cautionSum: string;
   rich2: string; rich1: string; some: string; few: string;
   cats: Record<SkinCategory, string>;
   levels: [string, string, string, string, string];
@@ -18,9 +18,9 @@ const T: Record<Language, SkinMatchText> = {
   en: {
     title: "Skin Match", edit: "Edit skin profile", setSkin: "Set your skin type",
     setHint: "Choose your skin type to see how well this product suits you.",
-    verdict: { great: "Great match", good: "Good match", partial: "Partial match", low: "Low match" },
-    rich2: "Rich in {a} & {b} ingredients.", rich1: "Rich in {a} ingredients.", some: "Has some {a} ingredients.", few: "Few ingredients for your main skin needs.",
-    cats: { hydration: "Hydration", soothing: "Soothing", barrier: "Barrier care", antiox: "Antioxidant", bright: "Brightening", antiaging: "Anti-aging", oil: "Oil & pore control", exfol: "Exfoliation", uv: "UV protection" },
+    verdict: { great: "Great match", good: "Good match", care: "Use with care", notIdeal: "Not ideal" }, exfolNote: "Contains exfoliating acids", disclaimer2: "Ingredient purposes are based on each ingredient's formulation role and do not guarantee the product's effects.", cautionSum: "Some ingredients may not suit your skin.",
+    rich2: "Rich in {a} and {b} ingredients.", rich1: "Rich in {a} ingredients.", some: "Has some {a} ingredients.", few: "Few ingredients for your main skin needs.",
+    cats: { hydration: "Hydration", soothing: "Soothing", barrier: "Barrier care", acne: "Acne care", antiox: "Antioxidant", bright: "Brightening", antiaging: "Anti-aging", oil: "Oil & pore control", exfol: "Exfoliation", uv: "UV protection" },
     levels: ["None", "Low", "Medium", "High", "Very high"],
     forYou: "For you", showAll: "Show all ({n})", showLess: "Show less",
     fragrance: "Contains fragrance", alcohol: "Contains drying alcohol", patch: "Patch test recommended",
@@ -33,9 +33,9 @@ const T: Record<Language, SkinMatchText> = {
   es: {
     title: "Skin Match", edit: "Editar perfil de piel", setSkin: "Indica tu tipo de piel",
     setHint: "Elige tu tipo de piel para ver si este producto te conviene.",
-    verdict: { great: "Muy adecuado", good: "Adecuado", partial: "Parcialmente adecuado", low: "Poco adecuado" },
+    verdict: { great: "Muy adecuado", good: "Adecuado", care: "Usar con precaución", notIdeal: "No es lo ideal" }, exfolNote: "Contiene ácidos exfoliantes", disclaimer2: "Los usos de los ingredientes se basan en su función en la fórmula y no garantizan los efectos del producto.", cautionSum: "Algunos ingredientes podrían no ir bien con tu piel.",
     rich2: "Rico en ingredientes de {a} y {b}.", rich1: "Rico en ingredientes de {a}.", some: "Tiene algunos ingredientes de {a}.", few: "Pocos ingredientes para tus necesidades principales.",
-    cats: { hydration: "Hidratación", soothing: "Calmante", barrier: "Cuidado de la barrera", antiox: "Antioxidante", bright: "Luminosidad", antiaging: "Antiedad", oil: "Control de grasa y poros", exfol: "Exfoliación", uv: "Protección UV" },
+    cats: { hydration: "Hidratación", soothing: "Calmante", barrier: "Cuidado de la barrera", acne: "Cuidado del acné", antiox: "Antioxidante", bright: "Luminosidad", antiaging: "Antiedad", oil: "Control de grasa y poros", exfol: "Exfoliación", uv: "Protección UV" },
     levels: ["Nada", "Bajo", "Medio", "Alto", "Muy alto"],
     forYou: "Para ti", showAll: "Ver todo ({n})", showLess: "Ver menos",
     fragrance: "Contiene fragancia", alcohol: "Contiene alcohol secante", patch: "Se recomienda prueba en una zona pequeña",
@@ -48,9 +48,9 @@ const T: Record<Language, SkinMatchText> = {
   de: {
     title: "Skin Match", edit: "Hautprofil bearbeiten", setSkin: "Hauttyp angeben",
     setHint: "Wählen Sie Ihren Hauttyp, um zu sehen, wie gut dieses Produkt zu Ihnen passt.",
-    verdict: { great: "Passt sehr gut", good: "Passt gut", partial: "Passt teilweise", low: "Passt wenig" },
+    verdict: { great: "Passt sehr gut", good: "Passt gut", care: "Mit Vorsicht verwenden", notIdeal: "Nicht ideal" }, exfolNote: "Enthält Peeling-Säuren", disclaimer2: "Die Zwecke der Inhaltsstoffe beruhen auf ihrer Rolle in der Rezeptur und garantieren keine Wirkung des Produkts.", cautionSum: "Einige Inhaltsstoffe passen möglicherweise nicht zu Ihrer Haut.",
     rich2: "Reich an Inhaltsstoffen für {a} und {b}.", rich1: "Reich an Inhaltsstoffen für {a}.", some: "Enthält einige Inhaltsstoffe für {a}.", few: "Wenige Inhaltsstoffe für Ihre wichtigsten Hautbedürfnisse.",
-    cats: { hydration: "Feuchtigkeit", soothing: "Beruhigung", barrier: "Hautbarriere", antiox: "Antioxidativ", bright: "Ausstrahlung", antiaging: "Anti-Aging", oil: "Talg- & Porenkontrolle", exfol: "Peeling", uv: "UV-Schutz" },
+    cats: { hydration: "Feuchtigkeit", soothing: "Beruhigung", barrier: "Hautbarriere", acne: "Unreinheiten-Pflege", antiox: "Antioxidativ", bright: "Ausstrahlung", antiaging: "Anti-Aging", oil: "Talg- & Porenkontrolle", exfol: "Peeling", uv: "UV-Schutz" },
     levels: ["Keine", "Niedrig", "Mittel", "Hoch", "Sehr hoch"],
     forYou: "Für Sie", showAll: "Alle anzeigen ({n})", showLess: "Weniger anzeigen",
     fragrance: "Enthält Duftstoffe", alcohol: "Enthält austrocknenden Alkohol", patch: "Verträglichkeitstest empfohlen",
@@ -63,9 +63,9 @@ const T: Record<Language, SkinMatchText> = {
   fr: {
     title: "Skin Match", edit: "Modifier le profil de peau", setSkin: "Indiquez votre type de peau",
     setHint: "Choisissez votre type de peau pour voir si ce produit vous convient.",
-    verdict: { great: "Très adapté", good: "Adapté", partial: "Partiellement adapté", low: "Peu adapté" },
+    verdict: { great: "Très adapté", good: "Adapté", care: "À utiliser avec précaution", notIdeal: "Pas idéal" }, exfolNote: "Contient des acides exfoliants", disclaimer2: "Les fonctions des ingrédients reposent sur leur rôle dans la formule et ne garantissent pas les effets du produit.", cautionSum: "Certains ingrédients pourraient ne pas convenir à votre peau.",
     rich2: "Riche en ingrédients {a} et {b}.", rich1: "Riche en ingrédients {a}.", some: "Contient quelques ingrédients {a}.", few: "Peu d'ingrédients pour vos besoins principaux.",
-    cats: { hydration: "Hydratation", soothing: "Apaisement", barrier: "Barrière cutanée", antiox: "Antioxydant", bright: "Éclat", antiaging: "Anti-âge", oil: "Sébum et pores", exfol: "Exfoliation", uv: "Protection UV" },
+    cats: { hydration: "Hydratation", soothing: "Apaisement", barrier: "Barrière cutanée", acne: "Soin anti-imperfections", antiox: "Antioxydant", bright: "Éclat", antiaging: "Anti-âge", oil: "Sébum et pores", exfol: "Exfoliation", uv: "Protection UV" },
     levels: ["Aucun", "Faible", "Moyen", "Élevé", "Très élevé"],
     forYou: "Pour vous", showAll: "Tout afficher ({n})", showLess: "Afficher moins",
     fragrance: "Contient du parfum", alcohol: "Contient de l'alcool desséchant", patch: "Test de tolérance recommandé",
@@ -78,9 +78,9 @@ const T: Record<Language, SkinMatchText> = {
   pt: {
     title: "Skin Match", edit: "Editar perfil de pele", setSkin: "Informe seu tipo de pele",
     setHint: "Escolha seu tipo de pele para ver se este produto combina com você.",
-    verdict: { great: "Combina muito", good: "Combina bem", partial: "Combina em parte", low: "Combina pouco" },
+    verdict: { great: "Combina muito", good: "Combina bem", care: "Use com cuidado", notIdeal: "Não é o ideal" }, exfolNote: "Contém ácidos esfoliantes", disclaimer2: "As funções dos ingredientes baseiam-se no seu papel na fórmula e não garantem os efeitos do produto.", cautionSum: "Alguns ingredientes podem não combinar com sua pele.",
     rich2: "Rico em ingredientes de {a} e {b}.", rich1: "Rico em ingredientes de {a}.", some: "Tem alguns ingredientes de {a}.", few: "Poucos ingredientes para suas principais necessidades.",
-    cats: { hydration: "Hidratação", soothing: "Calmante", barrier: "Cuidado da barreira", antiox: "Antioxidante", bright: "Luminosidade", antiaging: "Antienvelhecimento", oil: "Controle de oleosidade e poros", exfol: "Esfoliação", uv: "Proteção UV" },
+    cats: { hydration: "Hidratação", soothing: "Calmante", barrier: "Cuidado da barreira", acne: "Cuidado com acne", antiox: "Antioxidante", bright: "Luminosidade", antiaging: "Antienvelhecimento", oil: "Controle de oleosidade e poros", exfol: "Esfoliação", uv: "Proteção UV" },
     levels: ["Nenhum", "Baixo", "Médio", "Alto", "Muito alto"],
     forYou: "Para você", showAll: "Ver tudo ({n})", showLess: "Ver menos",
     fragrance: "Contém fragrância", alcohol: "Contém álcool secante", patch: "Recomenda-se teste de contato",
@@ -93,9 +93,9 @@ const T: Record<Language, SkinMatchText> = {
   it: {
     title: "Skin Match", edit: "Modifica profilo pelle", setSkin: "Indica il tuo tipo di pelle",
     setHint: "Scegli il tuo tipo di pelle per vedere quanto questo prodotto è adatto a te.",
-    verdict: { great: "Molto adatto", good: "Adatto", partial: "In parte adatto", low: "Poco adatto" },
+    verdict: { great: "Molto adatto", good: "Adatto", care: "Usare con cautela", notIdeal: "Non ideale" }, exfolNote: "Contiene acidi esfolianti", disclaimer2: "Gli scopi degli ingredienti si basano sul loro ruolo nella formula e non garantiscono gli effetti del prodotto.", cautionSum: "Alcuni ingredienti potrebbero non essere adatti alla tua pelle.",
     rich2: "Ricco di ingredienti per {a} e {b}.", rich1: "Ricco di ingredienti per {a}.", some: "Contiene alcuni ingredienti per {a}.", few: "Pochi ingredienti per le tue esigenze principali.",
-    cats: { hydration: "Idratazione", soothing: "Lenitivo", barrier: "Cura della barriera", antiox: "Antiossidante", bright: "Luminosità", antiaging: "Anti-età", oil: "Controllo sebo e pori", exfol: "Esfoliazione", uv: "Protezione UV" },
+    cats: { hydration: "Idratazione", soothing: "Lenitivo", barrier: "Cura della barriera", acne: "Cura dell'acne", antiox: "Antiossidante", bright: "Luminosità", antiaging: "Anti-età", oil: "Controllo sebo e pori", exfol: "Esfoliazione", uv: "Protezione UV" },
     levels: ["Nessuno", "Basso", "Medio", "Alto", "Molto alto"],
     forYou: "Per te", showAll: "Mostra tutto ({n})", showLess: "Mostra meno",
     fragrance: "Contiene profumo", alcohol: "Contiene alcol seccante", patch: "Consigliato un test su piccola zona",
@@ -108,9 +108,9 @@ const T: Record<Language, SkinMatchText> = {
   ja: {
     title: "Skin Match", edit: "肌プロフィールを編集", setSkin: "肌タイプを設定",
     setHint: "肌タイプを選ぶと、この商品があなたに合うかを確認できます。",
-    verdict: { great: "とても合う", good: "合う", partial: "一部合う", low: "あまり合わない" },
+    verdict: { great: "とても合う", good: "合う", care: "注意して使用", notIdeal: "あまりおすすめしません" }, exfolNote: "角質ケア成分（酸）を含みます", disclaimer2: "成分の目的は処方上の役割にもとづくもので、商品の効果を保証するものではありません。", cautionSum: "あなたの肌に合わない可能性のある成分が含まれています。",
     rich2: "{a}・{b}の成分が豊富です。", rich1: "{a}の成分が豊富です。", some: "{a}の成分を含みます。", few: "あなたの主な肌悩みに向けた成分は少なめです。",
-    cats: { hydration: "保湿", soothing: "鎮静", barrier: "バリアケア", antiox: "抗酸化", bright: "透明感", antiaging: "エイジングケア", oil: "皮脂・毛穴ケア", exfol: "角質ケア", uv: "紫外線対策" },
+    cats: { hydration: "保湿", soothing: "鎮静", barrier: "バリアケア", acne: "ニキビケア", antiox: "抗酸化", bright: "透明感", antiaging: "エイジングケア", oil: "皮脂・毛穴ケア", exfol: "角質ケア", uv: "紫外線対策" },
     levels: ["なし", "低", "中", "高", "とても高"],
     forYou: "あなた向け", showAll: "すべて表示（{n}）", showLess: "閉じる",
     fragrance: "香料を含みます", alcohol: "乾燥しやすいアルコールを含みます", patch: "パッチテストをおすすめします",
@@ -123,9 +123,9 @@ const T: Record<Language, SkinMatchText> = {
   zh: {
     title: "Skin Match", edit: "编辑肤质档案", setSkin: "设置肤质",
     setHint: "选择你的肤质，看看这款产品是否适合你。",
-    verdict: { great: "非常适合", good: "适合", partial: "部分适合", low: "不太适合" },
+    verdict: { great: "非常适合", good: "适合", care: "谨慎使用", notIdeal: "不太理想" }, exfolNote: "含去角质酸类成分", disclaimer2: "成分用途基于其在配方中的作用，并不保证产品功效。", cautionSum: "部分成分可能不适合你的肌肤。",
     rich2: "富含{a}和{b}成分。", rich1: "富含{a}成分。", some: "含有一些{a}成分。", few: "针对你主要肌肤需求的成分较少。",
-    cats: { hydration: "保湿", soothing: "舒缓", barrier: "屏障修护", antiox: "抗氧化", bright: "提亮", antiaging: "抗老", oil: "控油与毛孔", exfol: "去角质", uv: "防晒" },
+    cats: { hydration: "保湿", soothing: "舒缓", barrier: "屏障修护", acne: "祛痘护理", antiox: "抗氧化", bright: "提亮", antiaging: "抗老", oil: "控油与毛孔", exfol: "去角质", uv: "防晒" },
     levels: ["无", "低", "中", "高", "很高"],
     forYou: "适合你", showAll: "显示全部（{n}）", showLess: "收起",
     fragrance: "含香料", alcohol: "含易致干燥的酒精", patch: "建议先做局部测试",
@@ -138,9 +138,9 @@ const T: Record<Language, SkinMatchText> = {
   sv: {
     title: "Skin Match", edit: "Redigera hudprofil", setSkin: "Ange din hudtyp",
     setHint: "Välj din hudtyp för att se hur väl produkten passar dig.",
-    verdict: { great: "Passar mycket bra", good: "Passar bra", partial: "Passar delvis", low: "Passar dåligt" },
+    verdict: { great: "Passar mycket bra", good: "Passar bra", care: "Använd med försiktighet", notIdeal: "Inte idealisk" }, exfolNote: "Innehåller exfolierande syror", disclaimer2: "Ingrediensernas syften bygger på deras roll i formulan och garanterar inte produktens effekt.", cautionSum: "Vissa ingredienser kanske inte passar din hud.",
     rich2: "Rik på ingredienser för {a} och {b}.", rich1: "Rik på ingredienser för {a}.", some: "Har några ingredienser för {a}.", few: "Få ingredienser för dina viktigaste hudbehov.",
-    cats: { hydration: "Fukt", soothing: "Lugnande", barrier: "Hudbarriär", antiox: "Antioxidant", bright: "Lyster", antiaging: "Anti-age", oil: "Talg- och porkontroll", exfol: "Exfoliering", uv: "UV-skydd" },
+    cats: { hydration: "Fukt", soothing: "Lugnande", barrier: "Hudbarriär", acne: "Aknevård", antiox: "Antioxidant", bright: "Lyster", antiaging: "Anti-age", oil: "Talg- och porkontroll", exfol: "Exfoliering", uv: "UV-skydd" },
     levels: ["Ingen", "Låg", "Medel", "Hög", "Mycket hög"],
     forYou: "För dig", showAll: "Visa alla ({n})", showLess: "Visa färre",
     fragrance: "Innehåller parfym", alcohol: "Innehåller uttorkande alkohol", patch: "Lapptest rekommenderas",
@@ -153,9 +153,9 @@ const T: Record<Language, SkinMatchText> = {
   no: {
     title: "Skin Match", edit: "Rediger hudprofil", setSkin: "Angi hudtypen din",
     setHint: "Velg hudtypen din for å se hvor godt produktet passer deg.",
-    verdict: { great: "Passer svært godt", good: "Passer godt", partial: "Passer delvis", low: "Passer dårlig" },
+    verdict: { great: "Passer svært godt", good: "Passer godt", care: "Bruk med forsiktighet", notIdeal: "Ikke ideell" }, exfolNote: "Inneholder eksfolierende syrer", disclaimer2: "Ingrediensenes formål bygger på deres rolle i formelen og garanterer ikke produktets effekt.", cautionSum: "Noen ingredienser passer kanskje ikke huden din.",
     rich2: "Rik på ingredienser for {a} og {b}.", rich1: "Rik på ingredienser for {a}.", some: "Har noen ingredienser for {a}.", few: "Få ingredienser for de viktigste hudbehovene dine.",
-    cats: { hydration: "Fuktighet", soothing: "Beroligende", barrier: "Hudbarriere", antiox: "Antioksidant", bright: "Glød", antiaging: "Anti-age", oil: "Talg- og porekontroll", exfol: "Eksfoliering", uv: "UV-beskyttelse" },
+    cats: { hydration: "Fuktighet", soothing: "Beroligende", barrier: "Hudbarriere", acne: "Aknepleie", antiox: "Antioksidant", bright: "Glød", antiaging: "Anti-age", oil: "Talg- og porekontroll", exfol: "Eksfoliering", uv: "UV-beskyttelse" },
     levels: ["Ingen", "Lav", "Middels", "Høy", "Svært høy"],
     forYou: "For deg", showAll: "Vis alle ({n})", showLess: "Vis færre",
     fragrance: "Inneholder parfyme", alcohol: "Inneholder uttørkende alkohol", patch: "Lappetest anbefales",
@@ -168,9 +168,9 @@ const T: Record<Language, SkinMatchText> = {
   da: {
     title: "Skin Match", edit: "Rediger hudprofil", setSkin: "Angiv din hudtype",
     setHint: "Vælg din hudtype for at se, hvor godt produktet passer til dig.",
-    verdict: { great: "Passer rigtig godt", good: "Passer godt", partial: "Passer delvist", low: "Passer dårligt" },
+    verdict: { great: "Passer rigtig godt", good: "Passer godt", care: "Brug med forsigtighed", notIdeal: "Ikke ideel" }, exfolNote: "Indeholder eksfolierende syrer", disclaimer2: "Ingrediensernes formål bygger på deres rolle i formlen og garanterer ikke produktets virkning.", cautionSum: "Nogle ingredienser passer måske ikke til din hud.",
     rich2: "Rig på ingredienser til {a} og {b}.", rich1: "Rig på ingredienser til {a}.", some: "Har nogle ingredienser til {a}.", few: "Få ingredienser til dine vigtigste hudbehov.",
-    cats: { hydration: "Fugt", soothing: "Beroligende", barrier: "Hudbarriere", antiox: "Antioxidant", bright: "Glød", antiaging: "Anti-age", oil: "Talg- og porekontrol", exfol: "Eksfoliering", uv: "UV-beskyttelse" },
+    cats: { hydration: "Fugt", soothing: "Beroligende", barrier: "Hudbarriere", acne: "Aknepleje", antiox: "Antioxidant", bright: "Glød", antiaging: "Anti-age", oil: "Talg- og porekontrol", exfol: "Eksfoliering", uv: "UV-beskyttelse" },
     levels: ["Ingen", "Lav", "Middel", "Høj", "Meget høj"],
     forYou: "Til dig", showAll: "Vis alle ({n})", showLess: "Vis færre",
     fragrance: "Indeholder parfume", alcohol: "Indeholder udtørrende alkohol", patch: "Lappetest anbefales",
@@ -183,9 +183,9 @@ const T: Record<Language, SkinMatchText> = {
   ru: {
     title: "Skin Match", edit: "Изменить профиль кожи", setSkin: "Укажите тип кожи",
     setHint: "Выберите тип кожи, чтобы увидеть, насколько вам подходит этот продукт.",
-    verdict: { great: "Отлично подходит", good: "Хорошо подходит", partial: "Подходит частично", low: "Мало подходит" },
+    verdict: { great: "Отлично подходит", good: "Хорошо подходит", care: "Используйте с осторожностью", notIdeal: "Не лучший выбор" }, exfolNote: "Содержит отшелушивающие кислоты", disclaimer2: "Назначение компонентов указано по их роли в рецептуре и не гарантирует эффект продукта.", cautionSum: "Некоторые компоненты могут не подойти вашей коже.",
     rich2: "Много компонентов для направлений «{a}» и «{b}».", rich1: "Много компонентов для направления «{a}».", some: "Есть компоненты для направления «{a}».", few: "Мало компонентов для ваших основных задач.",
-    cats: { hydration: "Увлажнение", soothing: "Успокоение", barrier: "Защитный барьер", antiox: "Антиоксиданты", bright: "Сияние", antiaging: "Антивозрастной уход", oil: "Контроль жирности и пор", exfol: "Отшелушивание", uv: "Защита от УФ" },
+    cats: { hydration: "Увлажнение", soothing: "Успокоение", barrier: "Защитный барьер", acne: "Уход против акне", antiox: "Антиоксиданты", bright: "Сияние", antiaging: "Антивозрастной уход", oil: "Контроль жирности и пор", exfol: "Отшелушивание", uv: "Защита от УФ" },
     levels: ["Нет", "Низкий", "Средний", "Высокий", "Очень высокий"],
     forYou: "Для вас", showAll: "Показать все ({n})", showLess: "Свернуть",
     fragrance: "Содержит отдушку", alcohol: "Содержит сушащий спирт", patch: "Рекомендуется тест на небольшом участке",

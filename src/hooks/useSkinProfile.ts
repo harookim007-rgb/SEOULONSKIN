@@ -8,6 +8,8 @@ import { EMPTY_PROFILE, PROFILE_TYPES, type SkinProfile } from "@/lib/skinMatch"
 // before signing in is carried into the account when the account has none.
 const KEY = "skin-profile";
 const EVENT = "skin-profile-changed";
+// The account a browser-only profile was already sent to (several widgets use this hook at once).
+let pushedFor: string | null = null;
 
 const clean = (v: unknown): SkinProfile | null => {
   const o = v as any;
@@ -31,9 +33,9 @@ export const useSkinProfile = () => {
     if (fromAccount) {
       setProfile(fromAccount);
       try { localStorage.setItem(KEY, JSON.stringify(fromAccount)); } catch { /* storage blocked */ }
-    } else if (user) {
+    } else if (user && pushedFor !== user.id) {
       const local = readLocal();
-      if (local) supabase.auth.updateUser({ data: { skin: local } }).then(() => {}, () => {});
+      if (local) { pushedFor = user.id; supabase.auth.updateUser({ data: { skin: local } }).then(() => {}, () => {}); }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, JSON.stringify(fromAccount)]);
@@ -56,3 +58,6 @@ export const useSkinProfile = () => {
 
   return { profile, save, hasProfile: !!(profile.type || profile.sensitive) };
 };
+
+/** Mounted once in App: moves a profile saved in this browser into the account after sign-in / sign-up. */
+export const SkinProfileSync = () => { useSkinProfile(); return null; };
