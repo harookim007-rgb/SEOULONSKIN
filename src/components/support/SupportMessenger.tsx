@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { fromLocales } from "@/i18n/locales";
 import { MessageCircle, X, Send, ChevronLeft, CheckCircle2, Clock, ImagePlus, Loader2 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,6 +12,7 @@ import HintBubble from "@/components/HintBubble";
 const HINT: Record<string, string> = {
   en: "Questions? Ask us here", es: "¿Dudas? Pregúntanos aquí", de: "Fragen? Hier fragen", fr: "Une question ? Écrivez-nous ici",
   pt: "Dúvidas? Fale conosco aqui", ja: "お問い合わせはこちら", zh: "有疑问？在这里咨询我们", 
+  ...fromLocales("supportHint"),
 };
 
 interface OrderLite { id: string; created_at: string; status: string; items: string }
@@ -23,6 +25,7 @@ const ATTACH_I18N: Record<string, { attach: string; max: string; uploadFail: str
   pt: { attach: "Anexar imagem", max: "Até 5 imagens.", uploadFail: "Falha no envio da imagem" },
   ja: { attach: "画像を添付", max: "画像は5枚までです。", uploadFail: "画像のアップロードに失敗しました" },
   zh: { attach: "添加图片", max: "最多可添加 5 张图片。", uploadFail: "图片上传失败" },
+  ...fromLocales("supportAttach"),
 };
 
 async function shrink(file: File, max = 1280, quality = 0.82): Promise<Blob> {

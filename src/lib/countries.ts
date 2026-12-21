@@ -1,4 +1,5 @@
 import type { Language } from "@/contexts/LanguageContext";
+import { localeOf } from "@/i18n/languages";
 
 // Every country / region as "ISO code:dial code" (from libphonenumber), so members anywhere can sign up.
 const RAW =
@@ -20,7 +21,7 @@ const RAW =
 
 export type Country = { code: string; dial: string; name: string };
 
-const LOCALE: Record<Language, string> = { en: "en", es: "es", de: "de", fr: "fr", pt: "pt", ja: "ja", zh: "zh-CN" };
+const LOCALE = (lang: Language) => localeOf(lang);
 const english = new Intl.DisplayNames(["en"], { type: "region" });
 
 const CODES = RAW.split(/\s+/).filter(Boolean).map(pair => {
@@ -33,8 +34,8 @@ export const countryEnglishName = (code: string) => english.of(code) || code;
 
 // All countries named and sorted in the visitor's language.
 export const countriesFor = (language: Language): Country[] => {
-  const names = new Intl.DisplayNames([LOCALE[language] || "en"], { type: "region" });
+  const names = new Intl.DisplayNames([LOCALE(language)], { type: "region" });
   return CODES
     .map(c => ({ ...c, name: names.of(c.code) || countryEnglishName(c.code) }))
-    .sort((a, b) => a.name.localeCompare(b.name, LOCALE[language] || "en"));
+    .sort((a, b) => a.name.localeCompare(b.name, LOCALE(language)));
 };

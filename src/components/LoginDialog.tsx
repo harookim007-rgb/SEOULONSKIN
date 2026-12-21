@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { fromLocales } from "@/i18n/locales";
 import { Link } from "react-router-dom";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -30,11 +31,13 @@ const DESC: Record<string, string> = {
   pt: "Entre para salvar seus favoritos e finalizar a compra mais rápido.",
   ja: "ログインすると、お気に入りを保存してスムーズにお買い物できます。",
   zh: "登录后即可保存收藏，更快完成购物。",
+  ...fromLocales("loginDesc"),
 };
 
 const EMAIL_LINK: Record<string, string> = {
   en: "Sign in with email", es: "Entrar con correo", de: "Mit E-Mail anmelden", fr: "Se connecter par e-mail",
   pt: "Entrar com e-mail", ja: "メールでログイン", zh: "使用邮箱登录",
+  ...fromLocales("loginEmail"),
 };
 
 const SOCIAL = "flex h-[52px] w-full items-center justify-center gap-3 rounded-xl border border-foreground/15 bg-white text-[15px] font-semibold text-neutral-900 transition-colors hover:border-foreground/30 hover:bg-neutral-50 disabled:opacity-60";

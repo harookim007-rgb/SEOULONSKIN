@@ -1,12 +1,10 @@
 import { getDictionary, translations, type Language } from "@/contexts/LanguageContext";
+import { LANGUAGES } from "@/i18n/languages";
 
 // FAQ shown on the Q&A page, editable in admin (FAQ 관리) and stored in site_settings.settings.faq.
 // Every text has one entry per storefront language; a missing language falls back to English.
 
-export const FAQ_LANGUAGES: { code: Language; label: string }[] = [
-  { code: "en", label: "English" }, { code: "es", label: "Español" }, { code: "de", label: "Deutsch" },
-  { code: "fr", label: "Français" }, { code: "pt", label: "Português" }, { code: "ja", label: "日本語" }, { code: "zh", label: "中文" },
-];
+export const FAQ_LANGUAGES: { code: Language; label: string }[] = LANGUAGES.map(l => ({ code: l.code, label: l.native }));
 export const FAQ_ICONS = ["sparkles", "package", "refresh", "shield", "leaf", "message"] as const;
 export type FaqIcon = (typeof FAQ_ICONS)[number];
 

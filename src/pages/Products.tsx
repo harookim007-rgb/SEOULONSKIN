@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { fromLocales } from "@/i18n/locales";
 import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import Navigation from "@/components/Navigation";
@@ -15,8 +16,8 @@ import { categoryIdsFor, childCategories, topCategories } from "@/lib/categoryTr
 import { PRODUCT_GRID } from "@/lib/productGrid";
 import { useCategories, useProductQuery } from "@/hooks/useStoreData";
 
-const SUB_ALL: Record<string, string> = { en: "All", es: "Todo", de: "Alle", fr: "Tout", pt: "Tudo", ja: "すべて", zh: "全部" };
-const COUNT_LABEL: Record<string, string> = { en: "products", es: "productos", de: "Produkte", fr: "produits", pt: "produtos", ja: "件の商品", zh: "件商品" };
+const SUB_ALL: Record<string, string> = { en: "All", es: "Todo", de: "Alle", fr: "Tout", pt: "Tudo", ja: "すべて", zh: "全部", ...fromLocales("productsAll") };
+const COUNT_LABEL: Record<string, string> = { en: "products", es: "productos", de: "Produkte", fr: "produits", pt: "produtos", ja: "件の商品", zh: "件商品", ...fromLocales("productsCount") };
 import { getLocalizedBrand, getLocalizedProductName } from "@/lib/productI18n";
 
 const Products = () => {

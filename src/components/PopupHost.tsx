@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { fromLocales } from "@/i18n/locales";
 import { Link, useLocation } from "react-router-dom";
 import { X } from "lucide-react";
 import { useDesign } from "@/hooks/useDesign";
@@ -14,6 +15,7 @@ const TEXT: Record<Language, { close: string; day: string; week: string }> = {
   pt: { close: "Fechar", day: "Não mostrar hoje", week: "Não mostrar por uma semana" },
   ja: { close: "閉じる", day: "今日は表示しない", week: "1週間表示しない" },
   zh: { close: "关闭", day: "今天不再显示", week: "一周内不再显示" },
+  ...fromLocales("popup"),
 };
 
 const HIDE_KEY = (id: string) => `popup-hide-${id}`;

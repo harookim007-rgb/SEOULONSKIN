@@ -1,3 +1,4 @@
+import { fromLocales } from "@/i18n/locales";
 export type SupportCategory = "product" | "order" | "shipping" | "return" | "payment" | "other";
 
 export const SUPPORT_CATEGORIES: SupportCategory[] = ["product", "order", "shipping", "return", "payment", "other"];
@@ -186,4 +187,5 @@ export const supportTexts: Record<string, SupportText> = {
     pending: "等待回复", answered: "已回复",
     replyLabel: "SEOUL ON SKIN", newInquiry: "新咨询",
   },
+  ...fromLocales("support"),
 };

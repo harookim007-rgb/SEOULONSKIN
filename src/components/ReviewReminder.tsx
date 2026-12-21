@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { fromLocales } from "@/i18n/locales";
 import { Link, useLocation } from "react-router-dom";
 import { PenLine, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +16,7 @@ const TEXT: Record<Language, { title: string; body: (name: string, more: number)
   pt: { title: "Seu pedido chegou!", body: (n, m) => `O que achou de ${n}${m ? ` e mais ${m}` : ""}? Escreva uma avaliação e ganhe 1.000P.`, cta: "Escrever avaliação", close: "Fechar" },
   ja: { title: "ご注文の商品が届きました！", body: (n, m) => `${n}${m ? `ほか${m}点` : ""}はいかがですか？レビューを書くと1,000Pが貯まります。`, cta: "レビューを書く", close: "閉じる" },
   zh: { title: "您的订单已送达！", body: (n, m) => `${n}${m ? ` 等 ${m + 1} 件商品` : ""}用得怎么样？撰写评价可获得 1,000P。`, cta: "写评价", close: "关闭" },
+  ...fromLocales("reviewReminder"),
 };
 
 // Remembers which waiting items the member closed the reminder for, so it comes back only

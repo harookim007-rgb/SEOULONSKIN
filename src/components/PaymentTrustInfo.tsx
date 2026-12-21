@@ -1,4 +1,5 @@
 import { Info } from "lucide-react";
+import { fromLocales } from "@/i18n/locales";
 import { useLanguage, type Language } from "@/contexts/LanguageContext";
 
 const T: Record<Language, string> = {
@@ -9,6 +10,7 @@ const T: Record<Language, string> = {
   pt: "O nome do depositante deve ser igual ao nome do pedido para que possamos identificar o seu pagamento.",
   ja: "ご入金の際は、ご注文者様と同じお名前でお振込みください。お名前で入金を確認いたします。",
   zh: "汇款时请使用与下单人相同的姓名，我们将根据姓名确认付款。",
+  ...fromLocales("paymentTrust"),
 };
 
 // Bank transfers are matched to orders by name, so the transfer must be sent in the orderer's name.

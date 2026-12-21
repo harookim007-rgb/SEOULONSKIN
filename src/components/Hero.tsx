@@ -1,4 +1,5 @@
 import { HERO_HEIGHTS } from "@/lib/design";
+import { fromLocales } from "@/i18n/locales";
 import { useState, useEffect } from "react";
 import { useBanners } from "@/hooks/useStoreData";
 import { Link } from "react-router-dom";
@@ -78,6 +79,7 @@ const heroTexts: Record<string, { titles: string[]; subtitles: string[] }> = {
       "Beleza luxuosa, SEOUL ON SKIN",
     ],
   },
+  ...fromLocales("hero"),
 };
 
 

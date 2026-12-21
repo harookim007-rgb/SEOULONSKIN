@@ -1,4 +1,6 @@
 import { PRODUCT_GRID } from "@/lib/productGrid";
+import { localeOf } from "@/i18n/languages";
+import { fromLocales } from "@/i18n/locales";
 import { useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams, useNavigate } from "react-router-dom";
@@ -38,6 +40,7 @@ const ADDED_I18N: Record<string, { title: string; msg: string; checkout: string;
   pt: { title: "Adicionado ao carrinho", msg: "O produto foi adicionado ao carrinho.", checkout: "Finalizar compra", keep: "Continuar comprando" },
   ja: { title: "カートに追加しました", msg: "この商品がカートに追加されました。", checkout: "今すぐ購入", keep: "買い物を続ける" },
   zh: { title: "已加入购物车", msg: "该商品已加入购物车。", checkout: "立即购买", keep: "继续购物" },
+  ...fromLocales("productAdded"),
 };
 
 const ProductDetail = () => {
@@ -113,7 +116,7 @@ const ProductDetail = () => {
   }, [slug, queryClient]);
 
   const filteredReviews = filterRating > 0 ? reviews.filter(r => r.rating === filterRating) : reviews;
-  const dateFmt = language === "de" ? "de-DE" : language === "es" ? "es-ES" : language === "fr" ? "fr-FR" : language === "pt" ? "pt-BR" : language === "ja" ? "ja-JP" : language === "zh" ? "zh-CN" : "en-US";
+  const dateFmt = localeOf(language);
 
   // Only reached when the product is not in any list yet (e.g. a shared link): a quiet skeleton
   // in the page's own layout rather than a "Loading..." screen.
@@ -256,7 +259,7 @@ const ProductDetail = () => {
 
 
             <div className="p-4 border border-border bg-muted/30 text-xs text-muted-foreground text-center">
-              {{
+              {({
                 en: "Reviews can only be written from My Page after your order is delivered.",
                 es: "Las reseñas solo se pueden escribir desde Mi Página después de la entrega.",
                 de: "Bewertungen können nur nach Lieferung über Mein Konto verfasst werden.",
@@ -264,7 +267,8 @@ const ProductDetail = () => {
                 pt: "As avaliações só podem ser escritas em Minha Conta após a entrega.",
                 ja: "レビューは配送完了後、マイページから作成できます。",
                 zh: "商品送达后，可在“我的页面”中撰写评价。",
-              }[language]}
+                ...fromLocales("reviewAfterDelivery"),
+              } as Record<string, string>)[language] || "Reviews can only be written from My Page after your order is delivered."}
             </div>
 
             <div className="space-y-0">

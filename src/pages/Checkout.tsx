@@ -1,4 +1,5 @@
 import PaymentTrustInfo from "@/components/PaymentTrustInfo";
+import { fromLocales } from "@/i18n/locales";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,7 +23,8 @@ const emptyAddress = {
   city: "", state: "", postal_code: "", country: "South Korea", country_code: "KR",
 };
 
-type LangKey = "en" | "es" | "de" | "fr" | "pt" | "ja" | "zh";
+import type { Language } from "@/i18n/languages";
+type LangKey = Language;
 
 const CO: Record<LangKey, Record<string, string>> = {
   en: {
@@ -173,6 +175,7 @@ const CO: Record<LangKey, Record<string, string>> = {
     to_orders: "查看我的订单", continue: "继续购物", copied: "已复制",
     success: "订单已提交，等待您的付款。", fail: "下单失败。",
   },
+  ...fromLocales("checkout"),
 };
 
 const COUPON_T: Record<LangKey, {
@@ -186,6 +189,7 @@ const COUPON_T: Record<LangKey, {
   pt: { label: "Código do cupom", ph: "Digite o código", apply: "Aplicar", remove: "Remover", discount: "Cupom", applied: "Cupom aplicado.", not_found: "Este código de cupom não é válido.", not_started: "Este cupom ainda não está ativo.", expired: "Este cupom expirou.", used_up: "Este cupom atingiu o limite de uso.", min_order: "Valor mínimo do pedido para este cupom:" },
   ja: { label: "クーポンコード", ph: "コードを入力", apply: "適用", remove: "解除", discount: "クーポン", applied: "クーポンを適用しました。", not_found: "このクーポンコードは無効です。", not_started: "このクーポンはまだ利用できません。", expired: "このクーポンは有効期限が切れています。", used_up: "このクーポンは利用上限に達しました。", min_order: "このクーポンの最低注文金額:" },
   zh: { label: "优惠码", ph: "请输入优惠码", apply: "使用", remove: "取消", discount: "优惠券", applied: "优惠券已使用。", not_found: "该优惠码无效。", not_started: "该优惠券尚未生效。", expired: "该优惠券已过期。", used_up: "该优惠券已达到使用上限。", min_order: "该优惠券的最低订单金额：" },
+  ...fromLocales("coupon"),
 };
 
 const Checkout = () => {

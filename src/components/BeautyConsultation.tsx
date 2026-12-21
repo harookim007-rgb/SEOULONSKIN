@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { fromLocales } from "@/i18n/locales";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, Loader2, RotateCcw, ShoppingBag, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,6 +20,7 @@ type Step = "home" | "skinIntro" | "quiz" | "pickSkin" | "skinResult" | "hair" |
 const ADD_I18N: Record<string, { add: string; added: string }> = {
   en: { add: "Add to cart", added: "Added" }, es: { add: "Añadir", added: "Añadido" }, de: { add: "In den Warenkorb", added: "Hinzugefügt" },
   fr: { add: "Ajouter", added: "Ajouté" }, pt: { add: "Adicionar", added: "Adicionado" }, ja: { add: "カートに入れる", added: "追加済み" }, zh: { add: "加入购物车", added: "已加入" },
+  ...fromLocales("consultAdd"),
 };
 
 // Figure focus for each hair step.

@@ -1,3 +1,4 @@
+import { fromLocales } from "@/i18n/locales";
 // Content of the "Find Your Perfect Match" consultation in every storefront language:
 // the skin quiz, the skin types it can return, the makeup looks and the scalp types.
 // The IDs are the tags admins pick per product (상품 편집 > 뷰티 상담 추천).
@@ -59,7 +60,7 @@ export const diagnoseSkin = (answers: number[]): SkinTypeId => {
   return order.reduce((best, id) => ((score[id] || 0) > (score[best] || 0) ? id : best), "normal" as SkinTypeId);
 };
 
-type Texts = {
+export type Texts = {
   ui: {
     title: string; ask: string; skin: string; skinSub: string; makeup: string; makeupSub: string; hair: string; hairSub: string;
     skinIntro: string; skinIntroSub: string; start: string; knowType: string; pickType: string; question: string; of: string;
@@ -339,6 +340,7 @@ export const CONSULT_TEXTS: Record<string, Texts> = {
       combination_scalp: ["混合性头皮", "不同部位的油脂和干燥程度不同。"],
     },
   },
+  ...fromLocales("consult"),
 };
 
 export const consultTexts = (language: string) => CONSULT_TEXTS[language] || CONSULT_TEXTS.en;

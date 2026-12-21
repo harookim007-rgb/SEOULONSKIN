@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { fromLocales } from "@/i18n/locales";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -29,6 +30,7 @@ const CART_MSG = {
   pt: { login: "Faça login primeiro.", added: "Adicionado ao carrinho!", fail: "Falha ao adicionar ao carrinho." },
   ja: { login: "ログインしてください。", added: "カートに追加しました！", fail: "カートへの追加に失敗しました。" },
   zh: { login: "请先登录。", added: "已加入购物车！", fail: "加入购物车失败。" },
+  ...fromLocales("cart"),
 };
 
 // Every component keeps its own copy of the cart, so a change made in one (e.g. a product card)

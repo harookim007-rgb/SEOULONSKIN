@@ -1,4 +1,5 @@
 import type { Language } from "@/contexts/LanguageContext";
+import { fromLocales } from "@/i18n/locales";
 
 // Texts of the sign-in page that are not in LanguageContext.
 const en = {
@@ -89,6 +90,7 @@ const texts: Record<Language, AuthTexts> = {
     errWeak: "请使用至少 8 个字符且不易被猜到的密码。", errSame: "请选择与当前不同的密码。", errLimit: "尝试次数过多，请稍后再试。",
     errLink: "链接已过期，请重新申请。", errEmail: "请输入有效的邮箱地址。", errOther: "出现错误，请重试。",
   },
+  ...fromLocales("auth"),
 };
 
 export const authTexts = (language: Language): AuthTexts => texts[language] || en;

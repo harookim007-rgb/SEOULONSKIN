@@ -1,4 +1,6 @@
 import { PRODUCT_GRID } from "@/lib/productGrid";
+import { localeOf } from "@/i18n/languages";
+import { fromLocales } from "@/i18n/locales";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -27,6 +29,7 @@ const REVIEW_I18N: Record<string, { write: string; notice: string; title: string
   pt: { write: "Escrever avaliação", notice: "Ganhe 1.000P ao escrever uma avaliação (usável no checkout).", title: "Título", content: "Compartilhe sua experiência...", submit: "Enviar", done: "Avaliado", success: "Avaliação enviada · 1.000P ganhos!", dup: "Você já avaliou este produto.", fail: "Falha ao enviar.", rating: "Avaliação", waiting: (n) => `${n} ite${n > 1 ? "ns entregues aguardam" : "m entregue aguarda"} sua avaliação — ganhe 1.000P por cada.` },
   ja: { write: "レビューを書く", notice: "レビューを書くと1,000Pが貯まります（お支払い時に利用可能）。", title: "タイトル", content: "ご感想をお聞かせください...", submit: "送信", done: "レビュー済み", success: "レビューを送信しました・1,000P獲得！", dup: "この商品はすでにレビュー済みです。", fail: "送信に失敗しました。", rating: "評価", waiting: (n) => `配達済みの${n}点がレビューを待っています。1件につき1,000Pが貯まります。` },
   zh: { write: "写评价", notice: "撰写评价可获得 1,000P（结算时可使用）。", title: "标题", content: "请分享您的使用感受...", submit: "提交", done: "已评价", success: "评价已提交 · 获得 1,000P！", dup: "您已经评价过此商品。", fail: "提交失败。", rating: "评分", waiting: (n) => `有 ${n} 件已送达的商品等待您的评价。每条评价可获得 1,000P。` },
+  ...fromLocales("myReview"),
 };
 
 const MP_I18N: Record<string, { points: string; reorder: string; deadline: string; expired: string; expireH: string; expireM: string; autoCancelled: string; reorderToast: (n: number) => string; subtotal: string; shipping: string; statusPending: string; statusConfirmed: string; statusShipping: string; statusDelivered: string; statusCancelled: string; }> = {
@@ -37,6 +40,7 @@ const MP_I18N: Record<string, { points: string; reorder: string; deadline: strin
   pt: { points: "Pontos", reorder: "Adicionar ao carrinho", deadline: "Prazo de pagamento", expired: "Expirado", expireH: "h", expireM: "min restantes", autoCancelled: "Cancelado automaticamente.", reorderToast: (n) => `${n} item(ns) adicionado(s).`, subtotal: "Itens", shipping: "Frete", statusPending: "Aguardando pagamento", statusConfirmed: "Pagamento confirmado", statusShipping: "Em envio", statusDelivered: "Entregue", statusCancelled: "Cancelado" },
   ja: { points: "ポイント", reorder: "カートに戻す", deadline: "支払期限", expired: "期限切れ", expireH: "時間", expireM: "分", autoCancelled: "支払期限切れのため自動キャンセル。", reorderToast: (n) => `${n}点をカートに追加しました。`, subtotal: "商品", shipping: "送料", statusPending: "入金待ち", statusConfirmed: "入金確認", statusShipping: "配送中", statusDelivered: "配送完了", statusCancelled: "キャンセル" },
   zh: { points: "积分", reorder: "重新加入购物车", deadline: "付款期限", expired: "已过期", expireH: "小时", expireM: "分钟", autoCancelled: "因超过付款期限已自动取消。", reorderToast: (n) => `已将 ${n} 件商品加入购物车。`, subtotal: "商品", shipping: "运费", statusPending: "待付款", statusConfirmed: "已确认付款", statusShipping: "配送中", statusDelivered: "已送达", statusCancelled: "已取消" },
+  ...fromLocales("myPage"),
 };
 
 
@@ -45,6 +49,22 @@ const MP_I18N: Record<string, { points: string; reorder: string; deadline: strin
 const RANGES = [
   { days: 0, key: "all" }, { days: 30, key: "m1" }, { days: 90, key: "m3" }, { days: 180, key: "m6" }, { days: 365, key: "y1" },
 ] as const;
+// Labels of the bank details shown on an order awaiting payment.
+const BANK_I18N: Record<string, { bank: string; account: string; holder: string; amount: string }> = {
+  en: { bank: "Bank", account: "Account", holder: "Holder", amount: "Amount" },
+  es: { bank: "Banco", account: "Cuenta", holder: "Titular", amount: "Importe" },
+  de: { bank: "Bank", account: "Konto", holder: "Inhaber", amount: "Betrag" },
+  fr: { bank: "Banque", account: "Compte", holder: "Titulaire", amount: "Montant" },
+  pt: { bank: "Banco", account: "Conta", holder: "Titular", amount: "Valor" },
+  it: { bank: "Banca", account: "Conto", holder: "Intestatario", amount: "Importo" },
+  ja: { bank: "銀行", account: "口座番号", holder: "口座名義", amount: "金額" },
+  zh: { bank: "银行", account: "账号", holder: "户名", amount: "金额" },
+  sv: { bank: "Bank", account: "Konto", holder: "Kontoinnehavare", amount: "Belopp" },
+  no: { bank: "Bank", account: "Konto", holder: "Kontoinnehaver", amount: "Beløp" },
+  da: { bank: "Bank", account: "Konto", holder: "Kontohaver", amount: "Beløb" },
+  ru: { bank: "Банк", account: "Счёт", holder: "Владелец", amount: "Сумма" },
+};
+
 const DATE_I18N: Record<string, { all: string; m1: string; m3: string; m6: string; y1: string; from: string; to: string; none: string }> = {
   en: { all: "All", m1: "1 month", m3: "3 months", m6: "6 months", y1: "1 year", from: "From", to: "To", none: "No orders in this period." },
   es: { all: "Todo", m1: "1 mes", m3: "3 meses", m6: "6 meses", y1: "1 año", from: "Desde", to: "Hasta", none: "No hay pedidos en este periodo." },
@@ -53,6 +73,7 @@ const DATE_I18N: Record<string, { all: string; m1: string; m3: string; m6: strin
   pt: { all: "Tudo", m1: "1 mês", m3: "3 meses", m6: "6 meses", y1: "1 ano", from: "De", to: "Até", none: "Nenhum pedido neste período." },
   ja: { all: "すべて", m1: "1ヶ月", m3: "3ヶ月", m6: "6ヶ月", y1: "1年", from: "開始日", to: "終了日", none: "この期間のご注文はありません。" },
   zh: { all: "全部", m1: "1个月", m3: "3个月", m6: "6个月", y1: "1年", from: "开始日期", to: "结束日期", none: "该期间没有订单。" },
+  ...fromLocales("myDates"),
 };
 
 const MyPage = () => {
@@ -70,7 +91,7 @@ const MyPage = () => {
   const [submittingReview, setSubmittingReview] = useState(false);
   const [paymentInfo, setPaymentInfo] = useState<any>(null);
   const [openBankId, setOpenBankId] = useState<string | null>(null);
-  const dateFmt = language === "de" ? "de-DE" : language === "es" ? "es-ES" : language === "fr" ? "fr-FR" : language === "pt" ? "pt-BR" : language === "ja" ? "ja-JP" : language === "zh" ? "zh-CN" : "en-US";
+  const dateFmt = localeOf(language);
 
   const L = MP_I18N[language] || MP_I18N.en;
   const R = REVIEW_I18N[language] || REVIEW_I18N.en;
@@ -112,6 +133,7 @@ const MyPage = () => {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const D = DATE_I18N[language] || DATE_I18N.en;
+  const BK = BANK_I18N[language] || BANK_I18N.en;
   const shownOrders = orders.filter(o => {
     const at = new Date(o.created_at).getTime();
     if (fromDate || toDate) {
@@ -253,10 +275,10 @@ const MyPage = () => {
                     )}
                     {isPendingBank && openBankId === order.id && paymentInfo && (
                       <div className="mb-3 p-3 border border-primary/30 bg-primary-soft/20 text-xs space-y-1 font-sans">
-                        <div className="flex justify-between"><span className="text-muted-foreground">Bank</span><span className="font-medium">{paymentInfo.bank_name}</span></div>
-                        <div className="flex justify-between"><span className="text-muted-foreground">Account</span><span className="font-medium">{paymentInfo.account_number}</span></div>
-                        <div className="flex justify-between"><span className="text-muted-foreground">Holder</span><span className="font-medium">{paymentInfo.account_holder}</span></div>
-                        <div className="flex justify-between"><span className="text-muted-foreground">Amount</span><span className="font-medium">{formatPrice(Number(order.total))}</span></div>
+                        <div className="flex justify-between"><span className="text-muted-foreground">{BK.bank}</span><span className="font-medium">{paymentInfo.bank_name}</span></div>
+                        <div className="flex justify-between"><span className="text-muted-foreground">{BK.account}</span><span className="font-medium">{paymentInfo.account_number}</span></div>
+                        <div className="flex justify-between"><span className="text-muted-foreground">{BK.holder}</span><span className="font-medium">{paymentInfo.account_holder}</span></div>
+                        <div className="flex justify-between"><span className="text-muted-foreground">{BK.amount}</span><span className="font-medium">{formatPrice(Number(order.total))}</span></div>
                         {paymentInfo.instructions && <p className="pt-1 text-muted-foreground whitespace-pre-line">{paymentInfo.instructions}</p>}
                       </div>
                     )}

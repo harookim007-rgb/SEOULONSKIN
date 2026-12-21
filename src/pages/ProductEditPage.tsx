@@ -19,6 +19,7 @@ import ProductView from "@/components/ProductView";
 import { BENEFIT_OPTIONS } from "@/components/admin/AdminProducts";
 import IngredientEditor from "@/components/admin/IngredientEditor";
 import IngredientAnalysis from "@/components/IngredientAnalysis";
+import ProductTranslationsEditor, { type ProductTranslations } from "@/components/admin/ProductTranslationsEditor";
 import { readProductIngredients, type ProductIngredients } from "@/lib/ingredients/analyze";
 
 type DescPos = "none" | "top" | "bottom" | "both";
@@ -51,6 +52,7 @@ interface FormState {
   cafe24_buy_url: string;
   cafe24_product_no: string;
   ingredients: ProductIngredients;
+  translations: ProductTranslations;
 }
 
 const emptyForm: FormState = {
@@ -62,6 +64,7 @@ const emptyForm: FormState = {
   benefits: [], skin_types: [], consult_tags: [], related_product_ids: [],
   cafe24_buy_url: "", cafe24_product_no: "",
   ingredients: { list: [] },
+  translations: {},
 };
 
 // Task 8: Horizontal, drag-drop image gallery with per-image link
@@ -160,6 +163,7 @@ const ProductEditPage = () => {
   const isNew = id === "new";
   const [currentId, setCurrentId] = useState<string | null>(isNew ? null : id ?? null);
   const [form, setForm] = useState<FormState>(emptyForm);
+  const translationsTouchedRef = useRef(false);
   const [categories, setCategories] = useState<any[]>([]);
   const [allProducts, setAllProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -235,6 +239,7 @@ const ProductEditPage = () => {
               cafe24_buy_url: data.cafe24_buy_url || "",
               cafe24_product_no: data.cafe24_product_no || "",
               ingredients: readProductIngredients((data as any).ingredients),
+              translations: {},
             };
             hasIngredientsColumnRef.current = "ingredients" in data;
           }
@@ -276,6 +281,7 @@ const ProductEditPage = () => {
         cafe24_buy_url: d.cafe24_buy_url || "",
         cafe24_product_no: d.cafe24_product_no || "",
         ingredients: readProductIngredients((d as any).ingredients),
+        translations: ((d as any).translations && typeof (d as any).translations === "object" ? (d as any).translations : {}) as ProductTranslations,
       };
       hasIngredientsColumnRef.current = "ingredients" in d;
       setForm(next);
@@ -346,6 +352,8 @@ const ProductEditPage = () => {
       ...(hasIngredientsColumnRef.current || form.ingredients.list.length
         ? { ingredients: form.ingredients.list.length ? form.ingredients : null }
         : {}),
+      // Sent only after the 번역 tab was edited, so a save never touches translations otherwise.
+      ...(translationsTouchedRef.current ? { translations: form.translations as any } : {}),
     };
     let error: any = null;
     if (currentId) {
@@ -456,11 +464,12 @@ const ProductEditPage = () => {
 
       <div className="max-w-6xl mx-auto p-4 md:p-6">
         <Tabs value={tab} onValueChange={(v) => setTab(v as any)}>
-          <TabsList className="grid grid-cols-6 w-full max-w-2xl">
+          <TabsList className="flex h-auto w-full max-w-3xl flex-wrap justify-start">
             <TabsTrigger value="info">기본 정보</TabsTrigger>
             <TabsTrigger value="images">이미지</TabsTrigger>
             <TabsTrigger value="description">상품 설명</TabsTrigger>
             <TabsTrigger value="ingredients">성분{form.ingredients.list.length ? ` (${form.ingredients.list.length})` : ""}</TabsTrigger>
+            <TabsTrigger value="translations">번역</TabsTrigger>
             <TabsTrigger value="extras">효능/연계</TabsTrigger>
             <TabsTrigger value="cafe24">카페24</TabsTrigger>
             <TabsTrigger value="preview" className="gap-1"><Eye className="h-3 w-3" />미리보기</TabsTrigger>
@@ -561,6 +570,16 @@ const ProductEditPage = () => {
           <TabsContent value="ingredients" className="mt-4">
             <Card><CardContent className="pt-6">
               <IngredientEditor value={form.ingredients} onChange={ingredients => setForm(f => ({ ...f, ingredients }))} />
+            </CardContent></Card>
+          </TabsContent>
+
+          <TabsContent value="translations" className="mt-4">
+            <Card><CardContent className="pt-6">
+              <ProductTranslationsEditor
+                value={form.translations}
+                original={{ name: form.name, brand: form.brand }}
+                onChange={translations => { translationsTouchedRef.current = true; setForm(f => ({ ...f, translations })); }}
+              />
             </CardContent></Card>
           </TabsContent>
 

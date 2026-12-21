@@ -1,7 +1,9 @@
 import type { Language } from "@/contexts/LanguageContext";
+import { fromLocales, LOCALES } from "@/i18n/locales";
 
 // Purpose codes used by the dictionary. ko is for the admin screen.
-type Names = Record<Language, string> & { ko: string };
+// Inline names cover ko and the first seven languages; the others come from src/i18n/locales.
+type Names = Record<"en" | "es" | "de" | "fr" | "pt" | "ja" | "zh", string> & { ko: string };
 
 export const PURPOSES: Record<string, Names> = {
   moist: { ko: "피부 보습", en: "Moisturizing", es: "Hidratante", de: "Feuchtigkeit", fr: "Hydratant", pt: "Hidratante", ja: "保湿", zh: "保湿" },
@@ -34,7 +36,7 @@ export const CHART_PURPOSES = ["moist", "occl", "prot", "soothe", "antiox", "bri
 // MFDS functional ingredient groups, shown as rows when the product has any.
 export const FUNCTIONAL = ["fn-uv", "fn-wrinkle", "fn-bright", "fn-acne", "fn-hairloss"] as const;
 
-type UiKey =
+export type UiKey =
   | "section" | "composition" | "all" | "low" | "mid" | "high" | "unknown" | "free"
   | "allList" | "viewAll" | "caution20" | "allergen"
   | "fn-uv" | "fn-wrinkle" | "fn-bright" | "fn-acne" | "fn-hairloss"
@@ -112,6 +114,7 @@ const UI: Record<Language, Record<UiKey, string>> = {
     nameNote: "成分名称采用国际 INCI 命名。", close: "关闭",
     tabDetails: "商品详情", tabIngredients: "成分", tabReviews: "评价", gradeLabel: "等级",
   },
+  ...fromLocales("ingredients"),
 };
 
 export const ingredientUi = (language: Language) => {
@@ -120,4 +123,5 @@ export const ingredientUi = (language: Language) => {
 };
 
 export const purposeName = (code: string, language: Language | "ko") =>
+  (LOCALES as Record<string, { purposes: Record<string, string> }>)[language]?.purposes[code] ||
   (PURPOSES[code] as any)?.[language] || PURPOSES[code]?.en || code;

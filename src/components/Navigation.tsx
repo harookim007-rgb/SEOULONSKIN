@@ -1,29 +1,28 @@
 import { useState, useEffect } from "react";
+import { fromLocales } from "@/i18n/locales";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ShoppingBag, User, Menu, Search, Heart, Globe, X } from "lucide-react";
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/contexts/AuthContext";
-import { useLanguage, Language } from "@/contexts/LanguageContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import CartDrawer from "@/components/CartDrawer";
 import BrandLogo from "@/components/BrandLogo";
+import LanguagePicker from "@/components/LanguagePicker";
+import LanguageFlag from "@/components/LanguageFlag";
+import { LANGUAGES } from "@/i18n/languages";
 import RollingGreeting from "@/components/RollingGreeting";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import HintBubble from "@/components/HintBubble";
 
 const JOIN_TEXT: Record<string, string> = {
   en: "Login here!", es: "¡Inicia sesión aquí!", de: "Hier anmelden!", fr: "Connectez-vous ici !", pt: "Entre aqui!", ja: "ログインはこちら", zh: "在这里登录！", 
+  ...fromLocales("navJoin"),
 };
 import { useDesign } from "@/hooks/useDesign";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 
 
-const langLabels: Record<Language, string> = {
-  en: "English", es: "Español", de: "Deutsch", fr: "Français", pt: "Português", ja: "日本語", zh: "中文", 
-};
 
 import { useQueryClient } from "@tanstack/react-query";
 import { MENU_KEY, useMenuItems, type MenuItem } from "@/hooks/useStoreData";
@@ -31,10 +30,12 @@ import { MENU_KEY, useMenuItems, type MenuItem } from "@/hooks/useStoreData";
 const Navigation = () => {
   const { user, isAdmin } = useAuth();
   const { header } = useDesign();
-  const { t, language, setLanguage } = useLanguage();
+  const { t, language } = useLanguage();
   const { pathname } = useLocation();
   const { allowWishlist } = useSiteSettings();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+  const currentLang = LANGUAGES.find(l => l.code === language) || LANGUAGES[0];
   // Menu from 메뉴 관리, cached across pages and visits so the header never flashes the
   // built-in menu first; admin edits arrive live.
   const queryClient = useQueryClient();
@@ -74,6 +75,7 @@ const Navigation = () => {
 
   return (
     <>
+      <LanguagePicker open={langOpen} onOpenChange={setLangOpen} />
       {/* Rolling multi-language greeting (iPhone hello style) */}
       <AnnouncementBar />
       {header.greeting && <RollingGreeting />}
@@ -139,24 +141,12 @@ const Navigation = () => {
 
           {/* Icons */}
           <div className="flex items-center gap-2 shrink-0">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label={"Language"} className="h-9 w-9 md:h-10 md:w-10 text-foreground/60 hover:text-primary">
-                  <Globe className="h-[18px] w-[18px]" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-[140px] z-[70]">
-                {(Object.keys(langLabels) as Language[]).map(lang => (
-                  <DropdownMenuItem
-                    key={lang}
-                    onClick={() => setLanguage(lang)}
-                    className={`text-sm tracking-wider ${language === lang ? "font-bold text-primary" : ""}`}
-                  >
-                    {langLabels[lang]}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <Button
+              variant="ghost" size="icon" aria-label="Language" aria-haspopup="dialog" onClick={() => setLangOpen(true)}
+              className="h-9 w-9 md:h-10 md:w-10 text-foreground/60 hover:text-primary"
+            >
+              <Globe className="h-[18px] w-[18px]" />
+            </Button>
 
             <Link to="/products" className="hidden md:inline-flex" aria-label={"Search products"}>
               <Button variant="ghost" size="icon" aria-label={"Search products"} className="h-10 w-10 text-foreground/60 hover:text-primary">
@@ -250,19 +240,15 @@ const Navigation = () => {
               {/* Language switcher in mobile */}
               <div className="pt-8">
                 <p className="text-xs tracking-[0.15em] uppercase text-muted-foreground mb-3 font-semibold">Language</p>
-                <div className="flex flex-wrap gap-2">
-                  {(Object.keys(langLabels) as Language[]).map(lang => (
-                    <button
-                      key={lang}
-                      onClick={() => { setLanguage(lang); setMobileOpen(false); }}
-                      className={`text-sm tracking-wider px-4 py-2.5 border transition-all duration-200 min-h-[44px] ${
-                        language === lang ? "border-primary text-primary bg-primary/5 font-semibold" : "border-border text-muted-foreground hover:border-primary/30"
-                      }`}
-                    >
-                      {langLabels[lang]}
-                    </button>
-                  ))}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => { setMobileOpen(false); setLangOpen(true); }}
+                  className="flex min-h-[48px] w-full items-center gap-3 border border-border px-4 py-2.5 text-left text-sm transition-colors hover:border-primary/30"
+                >
+                  <LanguageFlag lang={currentLang.code} className="h-4 w-6" />
+                  <span className="flex-1 font-medium">{currentLang.native}</span>
+                  <Globe className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                </button>
               </div>
             </nav>
           </div>

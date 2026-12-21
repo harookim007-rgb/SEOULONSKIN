@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { fromLocales } from "@/i18n/locales";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage, type Language } from "@/contexts/LanguageContext";
@@ -13,6 +14,7 @@ const maintenanceText: Record<Language, { title: string; desc: string }> = {
   pt: { title: "Voltamos em breve", desc: "Nossa loja está em manutenção programada. Volte em instantes." },
   ja: { title: "まもなく再開します", desc: "ただいまメンテナンス中です。しばらくしてからもう一度お越しください。" },
   zh: { title: "即将回来", desc: "网站正在维护中，请稍后再来。" },
+  ...fromLocales("siteGate"),
 };
 
 // Applies the admin "사이트 설정" values that affect the whole site: maintenance mode and Google Analytics.

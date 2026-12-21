@@ -1,4 +1,7 @@
 import type { Language } from "@/contexts/LanguageContext";
+import { LOCALES } from "@/i18n/locales";
+
+const fileLocale = (language: Language) => (LOCALES as Record<string, (typeof LOCALES)[keyof typeof LOCALES]>)[language];
 
 export const SUPPORTED_PRODUCT_LANGUAGES: Language[] = ["en", "es", "de", "fr", "pt", "ja"];
 
@@ -117,10 +120,10 @@ export const getLocalizedDescription = (product: any, language: Language): strin
 };
 
 export const getLocalizedBenefit = (benefit: string, language: Language): string => {
-  return benefitLabels[benefit]?.[language] || benefit;
+  return fileLocale(language)?.benefits[benefit] || benefitLabels[benefit]?.[language] || benefit;
 };
 
-export const productUi = (language: Language) => ({
+export const productUi = (language: Language) => fileLocale(language)?.product ? { ...fileLocale(language)!.product, best: "HOT" } : ({
   new: { en: "NEW", es: "NUEVO", de: "NEU", fr: "NOUVEAU", pt: "NOVO", ja: "新商品", zh: "新品" }[language] || "NEW",
   best: "HOT",
   buyNow: { en: "Buy Now", es: "Comprar ahora", de: "Jetzt kaufen", fr: "Acheter", pt: "Comprar agora", ja: "今すぐ購入", zh: "立即购买" }[language] || "Buy Now",

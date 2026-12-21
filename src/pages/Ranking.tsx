@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { fromLocales } from "@/i18n/locales";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useProductQuery } from "@/hooks/useStoreData";
@@ -17,6 +18,7 @@ const I18N: Record<Language, Record<string, string>> = {
   pt: { title: "Ranking", sold: "vendidos", no_data: "Ainda não há pedidos suficientes para este ranking.", period_week: "Semanal", period_month: "Mensal" },
   ja: { title: "ランキング", sold: "個販売", no_data: "このランキングを作成するための注文がまだ不足しています。", period_week: "週間", period_month: "月間" },
   zh: { title: "排行榜", sold: "件已售", no_data: "订单数量还不足以生成该排行榜。", period_week: "周榜", period_month: "月榜" },
+  ...fromLocales("ranking"),
 };
 
 const useRankI18n = () => {

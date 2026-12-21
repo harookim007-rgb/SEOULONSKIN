@@ -1,4 +1,9 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, useRef, ReactNode } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { isLanguage, type Language } from "@/i18n/languages";
+import { LOCALES, fromLocales } from "@/i18n/locales";
+
+export type { Language } from "@/i18n/languages";
 
 export type CurrencyMode = "USD" | "EUR";
 
@@ -11,9 +16,9 @@ export const currencyNoticeMap: Record<string, string> = {
   pt: "Preços em USD. A taxa ao vivo pode variar ligeiramente.",
   ja: "価格はUSD基準です。実勢レートにより多少異なる場合があります。",
   zh: "价格以美元计。实时汇率可能略有不同。",
+  ...fromLocales("currencyNotice"),
 };
 
-export type Language = "en" | "es" | "de" | "fr" | "pt" | "ja" | "zh";
 
 export const translations = {
   en: {
@@ -1955,8 +1960,10 @@ const fallbacks: Partial<Record<Language, Partial<Record<keyof typeof translatio
 
 export const getDictionary = (language: Language) => ({
   ...translations.en,
-  ...(translations[language] as any),
-  ...(fallbacks[language] as any),
+  ...((translations as any)[language] || {}),
+  ...((fallbacks as any)[language] || {}),
+  // Languages kept in src/i18n/locales (it, sv, no, da, ru)
+  ...((LOCALES as any)[language]?.ui || {}),
 });
 
 type TranslationKey = keyof typeof translations.en;
@@ -1979,8 +1986,7 @@ export const useLanguage = () => useContext(LanguageContext);
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguage] = useState<Language>(() => {
     const saved = localStorage.getItem("bloom-lang");
-    const allowed: Language[] = ["en", "es", "de", "fr", "pt", "ja", "zh"];
-    return allowed.includes(saved as Language) ? (saved as Language) : "en";
+    return isLanguage(saved) ? saved : "en";
   });
 
   const [currencyMode, setCurrencyModeState] = useState<CurrencyMode>(() => {
@@ -2022,14 +2028,42 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
     return () => clearInterval(id);
   }, []);
 
-  // Keep <html lang/dir> in sync so Arabic renders right-to-left
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
 
+  // Members keep their language in their account (user_metadata.lang), so it follows them to
+  // other devices; visitors keep it in this browser only. A choice already made in this browser
+  // wins when signing in, so the page never switches language at sign-in.
+  const languageRef = useRef(language);
+  languageRef.current = language;
+  useEffect(() => {
+    const sync = (user: { user_metadata?: Record<string, unknown> } | null | undefined) => {
+      if (!user) return;
+      const saved = user.user_metadata?.lang;
+      const chosenHere = isLanguage(localStorage.getItem("bloom-lang"));
+      if (!chosenHere && isLanguage(saved)) {
+        setLanguage(saved);
+        localStorage.setItem("bloom-lang", saved);
+      } else if (chosenHere && saved !== languageRef.current) {
+        supabase.auth.updateUser({ data: { lang: languageRef.current } }).catch(() => {});
+      }
+    };
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      // Calling auth from inside this callback can deadlock supabase-js: run it afterwards.
+      if (event === "SIGNED_IN" || event === "INITIAL_SESSION") setTimeout(() => sync(session?.user), 0);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
   const handleSetLanguage = (lang: Language) => {
     setLanguage(lang);
     localStorage.setItem("bloom-lang", lang);
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session && data.session.user.user_metadata?.lang !== lang) {
+        supabase.auth.updateUser({ data: { lang } }).catch(() => {});
+      }
+    });
   };
 
   const setCurrencyMode = (mode: CurrencyMode) => {

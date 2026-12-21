@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { fromLocales } from "@/i18n/locales";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -12,6 +13,7 @@ const WISH_MSG = {
   pt: { login: "Faça login primeiro.", added: "Adicionado aos favoritos!", removed: "Removido dos favoritos." },
   ja: { login: "ログインしてください。", added: "お気に入りに追加しました！", removed: "お気に入りから削除しました。" },
   zh: { login: "请先登录。", added: "已加入收藏！", removed: "已从收藏中移除。" },
+  ...fromLocales("wishlist"),
 };
 
 // The last wishlist seen, so hearts on a newly opened page are right from the first paint.

@@ -1,3 +1,4 @@
+import { fromLocales } from "@/i18n/locales";
 // The hair part of "Find Your Perfect Match": five quick steps in every storefront language.
 // Step 1 picks a Hair Care subcategory (slugs below); steps 2-5 pick tags that admins set per
 // product in 상품 편집 > 뷰티 상담 추천.
@@ -12,7 +13,7 @@ export const HAIR_STEPS = {
 export type HairStepKey = "product" | keyof typeof HAIR_STEPS;
 export const HAIR_STEP_ORDER: HairStepKey[] = ["product", "scalp", "hair", "concern", "result"];
 
-type HairText = {
+export type HairText = {
   title: string; sub: string; start: string;
   questions: Record<HairStepKey, string>;
   options: Record<string, string>; // option id -> label
@@ -96,6 +97,7 @@ export const HAIR_TEXTS: Record<string, HairText> = {
       smooth: "顺滑", voluminous: "蓬松", defined_curls: "卷度分明", natural_styling: "自然造型",
     },
   },
+  ...fromLocales("hair"),
 };
 
 export const hairTexts = (language: string) => HAIR_TEXTS[language] || HAIR_TEXTS.en;
