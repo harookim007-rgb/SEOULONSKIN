@@ -20,11 +20,15 @@ import { getLocalizedProductName } from "@/lib/productI18n";
 
 const emptyAddress = {
   full_name: "", phone: "", address_line1: "", address_line2: "",
-  city: "", state: "", postal_code: "", country: "South Korea", country_code: "KR",
+  city: "", state: "", postal_code: "", country: "", country_code: "",
 };
 
 import type { Language } from "@/i18n/languages";
-import { memberTexts, isValidPhone } from "@/lib/memberI18n";
+import { memberTexts, isValidPhone, fill } from "@/lib/memberI18n";
+import { localeOf } from "@/i18n/languages";
+import { shipTexts } from "@/lib/checkoutShipI18n";
+import { countryNamedIn, countryFromShape, countryFromPhone, lookupCountry } from "@/lib/addressCountry";
+import { countryEnglishName } from "@/lib/countries";
 type LangKey = Language;
 
 const CO: Record<LangKey, Record<string, string>> = {
@@ -218,6 +222,17 @@ const Checkout = () => {
   const ct = COUPON_T[(language as LangKey)] || COUPON_T.en;
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [completed, setCompleted] = useState<any>(null);
+  const st = shipTexts(language as LangKey);
+  // The shipping country is found from the address; the customer only changes it by hand if needed.
+  const [savedCountry, setSavedCountry] = useState<string | null>(null);
+  const [manualCountry, setManualCountry] = useState(false);
+  const [pickingCountry, setPickingCountry] = useState(false);
+  const [detecting, setDetecting] = useState(false);
+  const [feeAgreed, setFeeAgreed] = useState(false);
+  const regionName = useMemo(() => {
+    try { const dn = new Intl.DisplayNames([localeOf(language as LangKey)], { type: "region" }); return (c: string) => dn.of(c) || c; }
+    catch { return (c: string) => c; }
+  }, [language]);
 
   const buyNowItem = useMemo(() => {
     if (!isBuyNow) return null;
@@ -272,21 +287,41 @@ const Checkout = () => {
           city: data.city || "",
           state: data.state || "",
           postal_code: data.postal_code || "",
-          country: data.country || a.country,
+          country: a.country,
           country_code: a.country_code,
         }));
+        if (data?.country) setSavedCountry(countryNamedIn(data.country));
       });
   }, [user]);
 
+  // Find the country from the address: a country written in it, its script or postcode, then an
+  // OpenStreetMap lookup; the phone's dial code and the last order's country are the fallback.
   useEffect(() => {
-    if (!rates.length) return;
-    const match = rates.find(r => r.country_name.toLowerCase() === (address.country || "").toLowerCase());
-    if (match && match.country_code !== address.country_code) {
-      setAddress(a => ({ ...a, country_code: match.country_code }));
-    } else if (!match && rates[0] && !address.country_code) {
-      setAddress(a => ({ ...a, country_code: rates[0].country_code, country: rates[0].country_name }));
-    }
-  }, [rates, address.country]);
+    if (manualCountry) return;
+    const apply = (code: string | null) => {
+      setDetecting(false);
+      setAddress(a => {
+        const next = code || "";
+        if (a.country_code === next) return a;
+        const rate = rates.find(r => r.country_code === next);
+        return { ...a, country_code: next, country: next ? (rate?.country_name || countryEnglishName(next)) : "" };
+      });
+    };
+    const fallback = () => countryFromPhone(address.phone) || savedCountry;
+    const fields = [address.address_line2, address.address_line1, address.city, address.postal_code];
+    const local = fields.map(f => countryNamedIn(f)).find(Boolean)
+      || countryFromShape({ text: fields.join(" "), postal: address.postal_code, state: address.state });
+    if (local) { apply(local); return; }
+    if (!address.address_line1.trim() || !address.city.trim()) { apply(fallback()); return; }
+    const ctrl = new AbortController();
+    setDetecting(true);
+    const timer = setTimeout(async () => {
+      const q = [address.address_line1, address.city, address.state, address.postal_code].filter(s => s.trim()).join(", ");
+      const found = await lookupCountry(q, ctrl.signal);
+      if (!ctrl.signal.aborted) apply(found || fallback());
+    }, 700);
+    return () => { clearTimeout(timer); ctrl.abort(); setDetecting(false); };
+  }, [address.address_line1, address.address_line2, address.city, address.state, address.postal_code, address.phone, savedCountry, manualCountry, rates]);
 
   const currentRate = rates.find(r => r.country_code === address.country_code);
   const shippingFee = Number(currentRate?.fee || 0);
@@ -294,6 +329,10 @@ const Checkout = () => {
   const maxPoints = Math.min(profile?.points || 0, subtotal - couponDiscount);
   const pointsApplied = Math.max(0, Math.min(pointsToUse || 0, maxPoints));
   const total = Math.max(0, subtotal - couponDiscount + shippingFee - pointsApplied);
+  // A new country or fee needs a fresh confirmation.
+  useEffect(() => { setFeeAgreed(false); }, [address.country_code, shippingFee]);
+  const addressTyped = !!(address.address_line1.trim() && address.city.trim());
+  const showCountrySelect = pickingCountry || (!detecting && !currentRate && addressTyped);
 
   // Returns the applied coupon, or null with a message explaining why the code was rejected.
   const checkCoupon = async (code: string) => {
@@ -345,7 +384,12 @@ const Checkout = () => {
     ];
     for (const [v, l] of req) if (!v?.trim()) { toast.error(`${l} ${t.err_required}`); return false; }
     if (!isValidPhone(address.phone)) { toast.error(memberTexts(language).phoneInvalid); return false; }
-    if (!currentRate) { toast.error(t.err_country); return false; }
+    if (!currentRate) {
+      toast.error(address.country_code ? fill(st.noShip, { country: regionName(address.country_code) }) : st.notFound);
+      setPickingCountry(true);
+      return false;
+    }
+    if (!feeAgreed) { toast.error(st.errAgree); return false; }
     return true;
   };
 
@@ -481,7 +525,7 @@ const Checkout = () => {
           <h1 className="text-2xl md:text-3xl font-serif font-semibold tracking-tight mb-2">{t.title}</h1>
           <p className="text-sm text-muted-foreground mb-8">{t.subtitle_a} <strong>{t.bank_section}</strong> · {t.subtitle_b} {deadlineHours} {t.hours}.</p>
 
-          <form onSubmit={onSubmit} className="grid md:grid-cols-3 gap-8">
+          <form onSubmit={onSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="md:col-span-2 space-y-8">
               <div className="space-y-5">
                 <h2 className="text-sm font-sans font-medium tracking-[0.15em] uppercase border-b border-border pb-3">{t.shipping_info}</h2>
@@ -496,22 +540,51 @@ const Checkout = () => {
                     </label>
                   )}
                 </div>
-                <div className="space-y-1">
-                  <Label className="text-xs tracking-wider uppercase">{t.country} *</Label>
-                  <Select value={address.country_code} onValueChange={v => {
-                    const r = rates.find(r => r.country_code === v);
-                    setAddress({ ...address, country_code: v, country: r?.country_name || address.country });
-                  }}>
-                    <SelectTrigger className="rounded-none h-10"><SelectValue placeholder={t.country_ph} /></SelectTrigger>
-                    <SelectContent>{rates.map(r => <SelectItem key={r.country_code} value={r.country_code}>{r.country_name} · {formatPrice(Number(r.fee))} · {r.min_days}-{r.max_days} {t.days}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
                 <div className="space-y-1"><Label className="text-xs tracking-wider uppercase">{t.address} *</Label><Input required className="rounded-none" value={address.address_line1} onChange={e => setAddress({ ...address, address_line1: e.target.value })} placeholder={t.address_ph} /></div>
                 <div className="space-y-1"><Label className="text-xs tracking-wider uppercase">{t.detail}</Label><Input className="rounded-none" value={address.address_line2} onChange={e => setAddress({ ...address, address_line2: e.target.value })} placeholder={t.detail_ph} /></div>
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="space-y-1"><Label className="text-xs uppercase">{t.city} *</Label><Input required className="rounded-none" value={address.city} onChange={e => setAddress({ ...address, city: e.target.value })} /></div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div className="col-span-2 sm:col-span-1 space-y-1"><Label className="text-xs uppercase">{t.city} *</Label><Input required className="rounded-none" value={address.city} onChange={e => setAddress({ ...address, city: e.target.value })} /></div>
                   <div className="space-y-1"><Label className="text-xs uppercase">{t.state}</Label><Input className="rounded-none" value={address.state} onChange={e => setAddress({ ...address, state: e.target.value })} /></div>
                   <div className="space-y-1"><Label className="text-xs uppercase">{t.postal} *</Label><Input required className="rounded-none" value={address.postal_code} onChange={e => setAddress({ ...address, postal_code: e.target.value })} /></div>
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs tracking-wider uppercase">{t.country} *</Label>
+                  {!showCountrySelect && (
+                    <div className="flex min-h-10 items-center justify-between gap-3 border border-border px-3 py-2 text-sm" aria-live="polite">
+                      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                        {detecting ? (
+                          <span className="text-muted-foreground">{st.detecting}</span>
+                        ) : currentRate ? (
+                          <>
+                            <span className="font-medium">{regionName(currentRate.country_code)}</span>
+                            <span className="text-muted-foreground"> · {formatPrice(Number(currentRate.fee))} · {currentRate.min_days}-{currentRate.max_days} {t.days}</span>
+                            {!manualCountry && <span className="block text-[11px] text-muted-foreground">{st.auto}</span>}
+                          </>
+                        ) : address.country_code ? (
+                          <span className="text-destructive">{fill(st.noShip, { country: regionName(address.country_code) })}</span>
+                        ) : (
+                          <span className="text-muted-foreground">{st.enterAddress}</span>
+                        )}
+                      </div>
+                      <button type="button" className="shrink-0 py-2 text-xs underline underline-offset-4" onClick={() => setPickingCountry(true)}>
+                        {currentRate ? st.change : st.choose}
+                      </button>
+                    </div>
+                  )}
+                  {showCountrySelect && (
+                    <>
+                      {!pickingCountry && <p className="text-xs text-muted-foreground">{address.country_code ? fill(st.noShip, { country: regionName(address.country_code) }) : st.notFound}</p>}
+                      <Select value={currentRate ? address.country_code : undefined} onValueChange={v => {
+                        const r = rates.find(r => r.country_code === v);
+                        setManualCountry(true);
+                        setPickingCountry(false);
+                        setAddress(a => ({ ...a, country_code: v, country: r?.country_name || a.country }));
+                      }}>
+                        <SelectTrigger className="rounded-none h-10"><SelectValue placeholder={st.choose} /></SelectTrigger>
+                        <SelectContent>{rates.map(r => <SelectItem key={r.country_code} value={r.country_code}>{regionName(r.country_code)} · {formatPrice(Number(r.fee))} · {r.min_days}-{r.max_days} {t.days}</SelectItem>)}</SelectContent>
+                      </Select>
+                    </>
+                  )}
                 </div>
                 <div className="space-y-1 pt-2">
                   <Label className="text-xs tracking-wider uppercase">{t.req}</Label>
@@ -564,14 +637,14 @@ const Checkout = () => {
                 <h2 className="text-sm font-sans font-medium tracking-[0.15em] uppercase">{t.summary}</h2>
                 {items.map(it => (
                   <div key={it.id} className="flex justify-between text-sm font-light">
-                    <span className="truncate flex-1 pr-2">{getLocalizedProductName(it.product, language as LangKey)} ×{it.quantity}</span>
+                    <span className="min-w-0 truncate flex-1 pr-2">{getLocalizedProductName(it.product, language as LangKey)} ×{it.quantity}</span>
                     <span>{formatPrice(it.product.price * it.quantity)}</span>
                   </div>
                 ))}
                 <div className="border-t border-border pt-3 space-y-1.5 text-sm">
                   <div className="flex justify-between"><span className="text-muted-foreground">{t.subtotal}</span><span>{formatPrice(subtotal)}</span></div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">{t.shipping_fee} {currentRate && `(${currentRate.country_name})`}</span>
+                    <span className="text-muted-foreground">{t.shipping_fee} {currentRate && `(${regionName(currentRate.country_code)})`}</span>
                     <span>{formatPrice(shippingFee)}</span>
                   </div>
                   {currentRate && <div className="text-[11px] text-muted-foreground text-right">{t.est} {currentRate.min_days}-{currentRate.max_days} {t.days}</div>}
@@ -579,7 +652,13 @@ const Checkout = () => {
                   {pointsApplied > 0 && <div className="flex justify-between text-primary"><span>{t.points}</span><span>-{formatPrice(pointsApplied)}</span></div>}
                   <div className="flex justify-between font-bold text-base pt-2 border-t border-border"><span>{t.total}</span><span>{formatPrice(total)}</span></div>
                 </div>
-                <Button type="submit" className="w-full rounded-none py-6 text-xs tracking-[0.15em] uppercase" disabled={isProcessing}>
+                {currentRate && (
+                  <label className="flex items-start gap-2.5 border border-border bg-muted/40 p-3 text-xs leading-relaxed cursor-pointer">
+                    <input type="checkbox" checked={feeAgreed} onChange={e => setFeeAgreed(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" />
+                    <span>{fill(st.agree, { fee: formatPrice(shippingFee), country: regionName(currentRate.country_code) })}</span>
+                  </label>
+                )}
+                <Button type="submit" className="w-full h-auto min-h-12 whitespace-normal hyphens-auto [overflow-wrap:anywhere] rounded-none px-3 py-4 text-xs leading-snug tracking-[0.08em] sm:tracking-[0.15em] uppercase" disabled={isProcessing || !feeAgreed}>
                   {isProcessing ? t.processing : t.submit}
                 </Button>
               </div>

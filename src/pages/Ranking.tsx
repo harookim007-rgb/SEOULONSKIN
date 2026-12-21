@@ -182,7 +182,7 @@ const Ranking = () => {
               <button
                 key={p}
                 onClick={() => setPeriod(p)}
-                className={`relative px-6 md:px-10 py-3 font-sans text-sm md:text-[15px] font-semibold uppercase tracking-[0.08em] transition-colors ${period === p ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                className={`relative px-2 min-[360px]:px-3 min-[400px]:px-6 md:px-10 py-3 font-sans text-xs min-[360px]:text-[13px] min-[400px]:text-sm md:text-[15px] font-semibold uppercase tracking-[0.04em] min-[360px]:tracking-[0.08em] transition-colors ${period === p ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
               >
                 {tr(`period_${p}`)}
                 <span className={`absolute inset-x-0 -bottom-px h-[2px] bg-foreground transition-transform duration-300 ${period === p ? "scale-x-100" : "scale-x-0"}`} />

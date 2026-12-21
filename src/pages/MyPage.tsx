@@ -217,9 +217,9 @@ const MyPage = () => {
 
           <Tabs defaultValue="orders">
             <TabsList className={`grid w-full ${allowWishlist ? "grid-cols-3" : "grid-cols-2"} mb-10 rounded-none bg-muted/50 h-auto`}>
-              <TabsTrigger value="orders" className="rounded-none text-xs tracking-wider uppercase py-3">{t("mp_orders")}</TabsTrigger>
-              {allowWishlist && <TabsTrigger value="wishlist" className="rounded-none text-xs tracking-wider uppercase py-3">{t("mp_wishlist")}</TabsTrigger>}
-              <TabsTrigger value="profile" className="rounded-none text-xs tracking-wider uppercase py-3">{t("mp_profile")}</TabsTrigger>
+              <TabsTrigger value="orders" className="min-w-0 whitespace-normal rounded-none px-1 text-[11px] min-[400px]:text-xs leading-tight hyphens-auto [overflow-wrap:anywhere] tracking-normal min-[400px]:tracking-wider uppercase py-3">{t("mp_orders")}</TabsTrigger>
+              {allowWishlist && <TabsTrigger value="wishlist" className="min-w-0 whitespace-normal rounded-none px-1 text-[11px] min-[400px]:text-xs leading-tight hyphens-auto [overflow-wrap:anywhere] tracking-normal min-[400px]:tracking-wider uppercase py-3">{t("mp_wishlist")}</TabsTrigger>}
+              <TabsTrigger value="profile" className="min-w-0 whitespace-normal rounded-none px-1 text-[11px] min-[400px]:text-xs leading-tight hyphens-auto [overflow-wrap:anywhere] tracking-normal min-[400px]:tracking-wider uppercase py-3">{t("mp_profile")}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="orders" className="space-y-0">
@@ -241,10 +241,10 @@ const MyPage = () => {
                     {D[r.key]}
                   </button>
                 ))}
-                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <input type="date" aria-label={D.from} value={fromDate} max={toDate || undefined} onChange={e => setFromDate(e.target.value)} className="h-9 border border-border bg-background px-2 text-xs" />
+                <span className="flex w-full min-w-0 items-center gap-1.5 text-xs text-muted-foreground sm:w-auto">
+                  <input type="date" aria-label={D.from} value={fromDate} max={toDate || undefined} onChange={e => setFromDate(e.target.value)} className="h-9 min-w-0 flex-1 border border-border bg-background px-2 text-xs sm:flex-none" />
                   ~
-                  <input type="date" aria-label={D.to} value={toDate} min={fromDate || undefined} onChange={e => setToDate(e.target.value)} className="h-9 border border-border bg-background px-2 text-xs" />
+                  <input type="date" aria-label={D.to} value={toDate} min={fromDate || undefined} onChange={e => setToDate(e.target.value)} className="h-9 min-w-0 flex-1 sm:flex-none border border-border bg-background px-2 text-xs" />
                 </span>
               </div>
               {shownOrders.length === 0 ? (

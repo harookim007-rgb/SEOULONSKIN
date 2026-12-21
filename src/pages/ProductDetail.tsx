@@ -306,16 +306,16 @@ const ProductDetail = () => {
             <DialogTitle className="font-serif font-semibold tracking-tight text-lg">{AD.title}</DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground pt-1">{AD.msg}</DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col sm:flex-row gap-2 pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
             <Button
               variant="outline"
-              className="flex-1 rounded-none text-xs tracking-[0.15em] uppercase py-6"
+              className="h-auto min-h-12 min-w-0 whitespace-normal rounded-none px-3 py-3 text-xs leading-snug tracking-[0.1em] uppercase"
               onClick={() => setAddedOpen(false)}
             >
               {AD.keep}
             </Button>
             <Button
-              className="flex-1 rounded-none text-xs tracking-[0.15em] uppercase py-6"
+              className="h-auto min-h-12 min-w-0 whitespace-normal rounded-none px-3 py-3 text-xs leading-snug tracking-[0.1em] uppercase"
               onClick={() => { setAddedOpen(false); navigate("/checkout"); }}
             >
               {AD.checkout}

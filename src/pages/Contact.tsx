@@ -117,11 +117,11 @@ const Contact = () => {
             <p className="text-sm text-muted-foreground font-light max-w-lg">{t("contact_subtitle")}</p>
           </div>
 
-          <div className="grid md:grid-cols-[1fr_320px] gap-12 md:gap-16">
+          <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_320px] gap-12 md:gap-16">
             {!user ? (
               <div className="border border-border p-8 space-y-4 text-center bg-muted/20">
                 <p className="text-sm text-muted-foreground leading-relaxed">{s.loginRequired}</p>
-                <Button className="rounded-none px-8" onClick={() => requireLogin(false)}>{s.loginBtn}</Button>
+                <Button className="h-auto min-h-10 max-w-full whitespace-normal rounded-none px-6 py-2.5 sm:px-8" onClick={() => requireLogin(false)}>{s.loginBtn}</Button>
               </div>
             ) : (
               <form className="space-y-6" onSubmit={handleSubmit}>
@@ -185,13 +185,13 @@ const Contact = () => {
                   <p className={label}>{t("contact_message")} *</p>
                   <Textarea rows={6} className="rounded-none resize-none" placeholder={s.placeholder} value={message} maxLength={5000} onChange={e => setMessage(e.target.value)} />
                 </div>
-                <Button type="submit" disabled={sending} className="w-full rounded-none py-6 text-xs tracking-[0.15em] uppercase">
+                <Button type="submit" disabled={sending} className="w-full h-auto min-h-12 whitespace-normal rounded-none py-4 text-xs leading-snug tracking-[0.15em] uppercase">
                   {sending ? s.sending : t("contact_submit")}
                 </Button>
               </form>
             )}
 
-            <aside className="space-y-8">
+            <aside className="min-w-0 space-y-8 [overflow-wrap:anywhere]">
               <div className="flex items-start gap-4 pb-8 border-b border-border">
                 <Mail className="w-5 h-5 text-muted-foreground mt-0.5 shrink-0" />
                 <div className="min-w-0">

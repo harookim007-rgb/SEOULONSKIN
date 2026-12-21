@@ -101,7 +101,7 @@ const Navigation = () => {
           <div className="flex-1 lg:flex-none flex justify-start min-w-0 overflow-x-clip pl-1 sm:pl-2 lg:pl-0">
             <div className="relative min-w-0">
               <div className="lg:hidden">
-                <BrandLogo size="sm" showTagline={true} />
+                <BrandLogo size="header" showTagline={true} />
               </div>
               <div className="hidden lg:block">
                 <BrandLogo size="md" showTagline={true} />
@@ -140,7 +140,7 @@ const Navigation = () => {
           </nav>
 
           {/* Icons */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-0 min-[380px]:gap-2 shrink-0">
             <Button
               variant="ghost" size="icon" aria-label="Language" aria-haspopup="dialog" onClick={() => setLangOpen(true)}
               className="h-9 w-9 md:h-10 md:w-10 text-foreground/60 hover:text-primary"

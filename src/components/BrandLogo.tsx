@@ -4,7 +4,7 @@ import logoTaegeuk from "@/assets/logo-taegeuk.png";
 import { STORE_NAME, STORE_TAGLINE } from "@/lib/shop";
 
 interface BrandLogoProps {
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "header";
   /** Show "K-BEAUTY COSMETIC SHOP" under the name. */
   showTagline?: boolean;
   className?: string;
@@ -17,6 +17,9 @@ interface BrandLogoProps {
 // The name's font size sets the logo's width; the skyline stretches to that width.
 const SIZES = {
   sm: { name: "text-[19px] min-[400px]:text-[21px]", tag: "text-[7px] min-[400px]:text-[7.5px] mt-[3px]" },
+  // Phone header: shrinks with the screen below 400px so the whole name fits between the menu
+  // button and the icons (the same as sm from 400px up).
+  header: { name: "text-[clamp(13px,calc((100vw-196px)/8.25),19px)] min-[400px]:text-[21px]", tag: "text-[clamp(4.8px,calc((100vw-196px)/22.4),7px)] min-[400px]:text-[7.5px] mt-[3px]" },
   md: { name: "text-[28px] xl:text-[33px]", tag: "text-[9.5px] xl:text-[11px] mt-1" },
   lg: { name: "text-[38px] md:text-[50px]", tag: "text-[12px] md:text-[15px] mt-1.5" },
 };
