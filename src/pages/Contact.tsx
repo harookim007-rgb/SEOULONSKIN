@@ -109,7 +109,7 @@ const Contact = () => {
       />
       <Navigation />
       <PageBlocks page="contact" part="top" />
-      <section className="py-16 md:py-24 px-4 md:px-6 lg:px-8">
+      <section className="py-16 md:py-24">
         <div className="container max-w-6xl">
           <div className="mb-12 md:mb-16 space-y-3">
             <p className="text-xs font-sans tracking-[0.3em] uppercase text-muted-foreground">{t("contact_tagline")}</p>
@@ -185,7 +185,7 @@ const Contact = () => {
                   <p className={label}>{t("contact_message")} *</p>
                   <Textarea rows={6} className="rounded-none resize-none" placeholder={s.placeholder} value={message} maxLength={5000} onChange={e => setMessage(e.target.value)} />
                 </div>
-                <Button type="submit" disabled={sending} className="w-full h-auto min-h-12 whitespace-normal rounded-none py-4 text-xs leading-snug tracking-[0.15em] uppercase">
+                <Button type="submit" disabled={sending} size="cta" className="w-full">
                   {sending ? s.sending : t("contact_submit")}
                 </Button>
               </form>

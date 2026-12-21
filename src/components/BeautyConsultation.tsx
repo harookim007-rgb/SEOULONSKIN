@@ -227,7 +227,7 @@ const Flow = ({ onLeave }: { onLeave?: () => void }) => {
                 <span className="absolute inset-x-0 bottom-0 p-4 text-white">
                   <span className="block font-serif text-xl md:text-2xl">{c.title}</span>
                   <span className="mt-1 flex items-end justify-between gap-2 text-xs md:text-sm text-white/85">
-                    <span>{c.sub}</span>
+                    <span className="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{c.sub}</span>
                     <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
                   </span>
                 </span>

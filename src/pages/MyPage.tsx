@@ -200,7 +200,7 @@ const MyPage = () => {
   return (
     <div className="min-h-dvh">
       <Navigation />
-      <section className="py-12 md:py-16 px-4">
+      <section className="py-12 md:py-16">
         <div className="container max-w-5xl">
           <div className="flex items-center justify-between mb-6">
             <h1 className="text-2xl md:text-3xl font-serif font-semibold tracking-tight">{t("mp_title")}</h1>

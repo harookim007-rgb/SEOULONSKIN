@@ -124,7 +124,7 @@ const ProductDetail = () => {
   if (isPending && !product) return (
     <div className="min-h-dvh">
       <Navigation />
-      <section className="py-8 md:py-16 px-4 md:px-6 lg:px-8">
+      <section className="py-8 md:py-16">
         <div className="container max-w-6xl grid md:grid-cols-2 gap-8 md:gap-16">
           <div className="aspect-square bg-muted/50 animate-pulse" />
           <div className="space-y-4 md:py-8">
@@ -172,7 +172,7 @@ const ProductDetail = () => {
         jsonLd={pdJsonLd}
       />
       <Navigation />
-      <section className="py-8 md:py-16 px-4 md:px-6 lg:px-8">
+      <section className="py-8 md:py-16">
         <div className="container max-w-6xl">
           {sample && (
             <p className="mb-4 border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
@@ -318,13 +318,13 @@ const ProductDetail = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
             <Button
               variant="outline"
-              className="h-auto min-h-12 min-w-0 whitespace-normal rounded-none px-3 py-3 text-xs leading-snug tracking-[0.1em] uppercase"
+              size="cta"
               onClick={() => setAddedOpen(false)}
             >
               {AD.keep}
             </Button>
             <Button
-              className="h-auto min-h-12 min-w-0 whitespace-normal rounded-none px-3 py-3 text-xs leading-snug tracking-[0.1em] uppercase"
+              size="cta"
               onClick={() => { setAddedOpen(false); navigate("/checkout"); }}
             >
               {AD.checkout}

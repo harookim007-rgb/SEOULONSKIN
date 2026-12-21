@@ -230,7 +230,8 @@ const ProductView = ({ product, preview = false, onAddToCart, onBuyNow, onToggle
 
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <Button
-              className="flex-1 rounded-none py-6 text-xs tracking-[0.15em] uppercase"
+              size="cta"
+              className="flex-1"
               onClick={() => !preview && onAddToCart?.(quantity)}
               disabled={preview || isAddingToCart || (product.stock ?? 0) === 0}
             >
@@ -239,17 +240,20 @@ const ProductView = ({ product, preview = false, onAddToCart, onBuyNow, onToggle
             {onBuyNow && (
               <Button
                 variant="secondary"
-                className="flex-1 rounded-none py-6 text-xs tracking-[0.15em] uppercase bg-foreground text-background hover:bg-foreground/90"
+                size="cta"
+                className="flex-1 bg-foreground text-background hover:bg-foreground/90"
                 onClick={() => !preview && onBuyNow(quantity)}
                 disabled={preview || (product.stock ?? 0) === 0}
               >
-                <Zap className="h-3.5 w-3.5 mr-2" /> {labels.buyNow}
+                <Zap className="h-3.5 w-3.5" /> {labels.buyNow}
               </Button>
             )}
             {allowWishlist && (
               <Button
                 variant="outline"
-                className="rounded-none py-6 px-6"
+                className="h-auto min-h-12 rounded-none px-6"
+                aria-label={t("mp_wishlist")}
+                aria-pressed={!!isWishlisted}
                 onClick={() => !preview && onToggleWishlist?.()}
                 disabled={preview}
               >

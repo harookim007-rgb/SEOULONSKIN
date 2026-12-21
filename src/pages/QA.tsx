@@ -52,7 +52,7 @@ const QA = () => {
       />
       <Navigation />
       <PageBlocks page="qa" part="top" />
-      <section className="py-16 md:py-24 px-4 md:px-6 lg:px-8">
+      <section className="py-16 md:py-24">
         <div className="container max-w-4xl">
           <div className="mb-16 space-y-3">
             <p className="text-sm font-sans tracking-[0.3em] uppercase text-muted-foreground">{t("qa_tagline")}</p>

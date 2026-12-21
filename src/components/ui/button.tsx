@@ -21,6 +21,9 @@ const buttonVariants = cva(
         sm: "h-9 rounded-md px-3",
         lg: "h-11 rounded-md px-8",
         icon: "h-10 w-10",
+        // Main call-to-action (add to cart, checkout, place order): grows with its text
+        // instead of spilling, keeps even padding and calm letter spacing in every language.
+        cta: "h-auto min-h-12 min-w-0 whitespace-normal rounded-none px-5 py-3 text-sm font-semibold leading-snug tracking-[0.02em] text-center [text-wrap:balance] [overflow-wrap:anywhere]",
       },
     },
     defaultVariants: {

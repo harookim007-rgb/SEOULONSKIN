@@ -476,7 +476,7 @@ const Checkout = () => {
     return (
       <div className="min-h-dvh">
         <Navigation />
-        <section className="py-12 md:py-20 px-4">
+        <section className="py-12 md:py-20">
           <div className="container max-w-2xl">
             <h1 className="text-2xl md:text-3xl font-serif font-semibold tracking-tight mb-2">{t.placed_title}</h1>
             <p className="text-sm text-muted-foreground mb-8">{t.placed_sub_a} <strong>{deadlineHours}{language === "ja" ? "時間" : language === "zh" ? "小时" : " " + t.hours}</strong> {t.placed_sub_b}</p>
@@ -491,7 +491,7 @@ const Checkout = () => {
                 <Row label={t.depositor} value={depositor} />
                 <Row label={t.order_no} value={ord.id.slice(0, 8).toUpperCase()} />
               </div>
-              <div className="border-t border-border pt-4 space-y-1.5 text-sm">
+              <div className="border-t border-border pt-4 space-y-1.5 text-sm [&>div]:gap-4 [&>div>span:last-child]:tabular-nums [&>div>span:last-child]:whitespace-nowrap">
                 <div className="flex justify-between"><span className="text-muted-foreground">{t.subtotal_l}</span><span>{formatPrice(Number(ord.subtotal))}</span></div>
                 <div className="flex justify-between"><span className="text-muted-foreground">{t.shipping_l}</span><span>{formatPrice(Number(ord.shipping_fee))}</span></div>
                 {Number(ord.discount) > 0 && <div className="flex justify-between text-primary"><span>{ct.discount}{ord.coupon_code ? ` (${ord.coupon_code})` : ""}</span><span>-{formatPrice(Number(ord.discount))}</span></div>}
@@ -506,9 +506,9 @@ const Checkout = () => {
             </div>
             <div className="mt-4"><PaymentTrustInfo /></div>
 
-            <div className="flex gap-3 mt-6">
-              <Button variant="outline" className="flex-1 rounded-none" onClick={() => navigate("/mypage")}>{t.to_orders}</Button>
-              <Button className="flex-1 rounded-none" onClick={() => navigate("/products")}>{t.continue}</Button>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+              <Button variant="outline" size="cta" onClick={() => navigate("/mypage")}>{t.to_orders}</Button>
+              <Button size="cta" onClick={() => navigate("/products")}>{t.continue}</Button>
             </div>
           </div>
         </section>
@@ -520,7 +520,7 @@ const Checkout = () => {
   return (
     <div className="min-h-dvh">
       <Navigation />
-      <section className="py-12 md:py-16 px-4">
+      <section className="py-12 md:py-16">
         <div className="container max-w-4xl">
           <h1 className="text-2xl md:text-3xl font-serif font-semibold tracking-tight mb-2">{t.title}</h1>
           <p className="text-sm text-muted-foreground mb-8">{t.subtitle_a} <strong>{t.bank_section}</strong> · {t.subtitle_b} {deadlineHours} {t.hours}.</p>
@@ -633,33 +633,36 @@ const Checkout = () => {
             </div>
 
             <div>
-              <div className="sticky top-36 border border-border p-6 space-y-4">
-                <h2 className="text-sm font-sans font-medium tracking-[0.15em] uppercase">{t.summary}</h2>
-                {items.map(it => (
-                  <div key={it.id} className="flex justify-between text-sm font-light">
-                    <span className="min-w-0 truncate flex-1 pr-2">{getLocalizedProductName(it.product, language as LangKey)} ×{it.quantity}</span>
-                    <span>{formatPrice(it.product.price * it.quantity)}</span>
-                  </div>
-                ))}
-                <div className="border-t border-border pt-3 space-y-1.5 text-sm">
-                  <div className="flex justify-between"><span className="text-muted-foreground">{t.subtotal}</span><span>{formatPrice(subtotal)}</span></div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">{t.shipping_fee} {currentRate && `(${regionName(currentRate.country_code)})`}</span>
-                    <span>{formatPrice(shippingFee)}</span>
-                  </div>
-                  {currentRate && <div className="text-[11px] text-muted-foreground text-right">{t.est} {currentRate.min_days}-{currentRate.max_days} {t.days}</div>}
-                  {couponDiscount > 0 && <div className="flex justify-between text-primary"><span>{ct.discount} ({coupon?.code})</span><span>-{formatPrice(couponDiscount)}</span></div>}
-                  {pointsApplied > 0 && <div className="flex justify-between text-primary"><span>{t.points}</span><span>-{formatPrice(pointsApplied)}</span></div>}
-                  <div className="flex justify-between font-bold text-base pt-2 border-t border-border"><span>{t.total}</span><span>{formatPrice(total)}</span></div>
-                </div>
+              <div className="sticky top-36 border border-border p-5 sm:p-6 space-y-4">
+                <h2 className="text-sm font-sans font-semibold uppercase tracking-[0.06em]">{t.summary}</h2>
+                <ul className="space-y-3">
+                  {items.map(it => (
+                    <li key={it.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 text-sm">
+                      <span className="min-w-0 line-clamp-2 [overflow-wrap:anywhere]">{getLocalizedProductName(it.product, language as LangKey)}</span>
+                      <span className="text-right tabular-nums whitespace-nowrap">{formatPrice(it.product.price * it.quantity)}</span>
+                      <span className="text-xs text-muted-foreground">×{it.quantity}</span>
+                    </li>
+                  ))}
+                </ul>
+                <dl className="border-t border-border pt-3 space-y-2 text-sm">
+                  <SumRow label={t.subtotal} value={formatPrice(subtotal)} />
+                  <SumRow
+                    label={t.shipping_fee}
+                    sub={currentRate ? `${regionName(currentRate.country_code)} · ${t.est} ${currentRate.min_days}–${currentRate.max_days} ${t.days}` : undefined}
+                    value={formatPrice(shippingFee)}
+                  />
+                  {couponDiscount > 0 && <SumRow accent label={`${ct.discount} (${coupon?.code})`} value={`-${formatPrice(couponDiscount)}`} />}
+                  {pointsApplied > 0 && <SumRow accent label={t.points} value={`-${formatPrice(pointsApplied)}`} />}
+                  <SumRow total label={t.total} value={formatPrice(total)} />
+                </dl>
                 {currentRate && (
                   <label className="flex items-start gap-2.5 border border-border bg-muted/40 p-3 text-xs leading-relaxed cursor-pointer">
                     <input type="checkbox" checked={feeAgreed} onChange={e => setFeeAgreed(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" />
                     <span>{fill(st.agree, { fee: formatPrice(shippingFee), country: regionName(currentRate.country_code) })}</span>
                   </label>
                 )}
-                <Button type="submit" className="w-full h-auto min-h-12 whitespace-normal hyphens-auto [overflow-wrap:anywhere] rounded-none px-3 py-4 text-xs leading-snug tracking-[0.08em] sm:tracking-[0.15em] uppercase" disabled={isProcessing || !feeAgreed}>
-                  {isProcessing ? t.processing : t.submit}
+                <Button type="submit" size="cta" className="w-full flex-col gap-0.5" disabled={isProcessing || !feeAgreed} aria-busy={isProcessing}>
+                  {isProcessing ? t.processing : <CtaLabel text={t.submit} />}
                 </Button>
               </div>
             </div>
@@ -691,6 +694,26 @@ const Checkout = () => {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+  );
+};
+
+/** One line of the order summary: label (with an optional note under it) and a right-aligned amount. */
+const SumRow = ({ label, sub, value, accent, total }: { label: string; sub?: string; value: string; accent?: boolean; total?: boolean }) => (
+  <div className={`grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 ${accent ? "text-primary" : ""} ${total ? "border-t border-border pt-3 mt-1 text-base font-bold" : ""}`}>
+    <dt className={`min-w-0 [overflow-wrap:anywhere] ${accent || total ? "" : "text-muted-foreground"}`}>{label}</dt>
+    <dd className="text-right tabular-nums whitespace-nowrap">{value}</dd>
+    {sub && <dd className="col-span-2 text-xs text-muted-foreground leading-snug">{sub}</dd>}
+  </div>
+);
+
+/** "Place order / Get payment info" → main action on top, the part after " / " as a smaller note. */
+const CtaLabel = ({ text }: { text: string }) => {
+  const [main, ...rest] = text.split(" / ");
+  return (
+    <>
+      <span>{main}</span>
+      {rest.length > 0 && <span className="text-xs font-normal opacity-85">{rest.join(" / ")}</span>}
+    </>
   );
 };
 

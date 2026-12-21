@@ -1983,6 +1983,9 @@ const LanguageContext = createContext<LanguageContextType>({} as LanguageContext
 
 export const useLanguage = () => useContext(LanguageContext);
 
+const USD_FMT = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const EUR_FMT = new Intl.NumberFormat("en-US", { style: "currency", currency: "EUR" });
+
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguage] = useState<Language>(() => {
     const saved = localStorage.getItem("bloom-lang");
@@ -2076,12 +2079,9 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   };
 
   // Prices in DB are treated as USD amounts, regardless of language.
-  const formatPrice = (price: number): string => {
-    if (currencyMode === "EUR") {
-      return `€${(price * eurRate).toFixed(2)}`;
-    }
-    return `$${price.toFixed(2)}`;
-  };
+  // Display only (thousands separators): the amounts and the charged currency are unchanged.
+  const formatPrice = (price: number): string =>
+    currencyMode === "EUR" ? EUR_FMT.format(price * eurRate) : USD_FMT.format(price);
 
   const currencyNotice = currencyNoticeMap[language] || currencyNoticeMap.en;
 

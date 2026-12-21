@@ -77,9 +77,9 @@ const CartDrawer = () => {
               <span className="tracking-wider uppercase">{t("cart_total")}</span>
               <span>{formatPrice(total)}</span>
             </div>
-            <Link to="/checkout">
-              <Button className="w-full rounded-sm py-6 text-sm font-bold tracking-[0.12em] uppercase">{t("cart_checkout")}</Button>
-            </Link>
+            <Button asChild size="cta" className="w-full">
+              <Link to="/checkout">{t("cart_checkout")}</Link>
+            </Button>
           </div>
         )}
         {user && (
