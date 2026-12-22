@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import ReviewPhotoUploader from "@/components/ReviewPhotoUploader";
+import SavedAddressCard from "@/components/SavedAddressCard";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { LogOut, Clock, RotateCcw, Star, PenLine, MessageCircle, Pencil } from "lucide-react";
 import { memberTexts, isValidPhone, openSupport } from "@/lib/memberI18n";
@@ -387,6 +388,8 @@ const MyPage = () => {
                     </form>
                   )}
                 </div>
+                {/* Delivery address: saved with the first order (or here) and used for every order. */}
+                <SavedAddressCard userId={user.id} fallbackPhone={profile?.phone || ""} />
                 <div className="pb-4 border-b border-border">
                   <p className="text-xs font-sans tracking-wider uppercase text-muted-foreground mb-1">{L.points}</p>
                   <p className="text-sm">{`${(profile?.points || 0).toLocaleString()} P`}</p>

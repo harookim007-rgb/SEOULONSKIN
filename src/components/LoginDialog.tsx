@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { fromLocales } from "@/i18n/locales";
-import { Link } from "react-router-dom";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -34,11 +33,6 @@ const DESC: Record<string, string> = {
   ...fromLocales("loginDesc"),
 };
 
-const EMAIL_LINK: Record<string, string> = {
-  en: "Sign in with email", es: "Entrar con correo", de: "Mit E-Mail anmelden", fr: "Se connecter par e-mail",
-  pt: "Entrar com e-mail", ja: "メールでログイン", zh: "使用邮箱登录",
-  ...fromLocales("loginEmail"),
-};
 
 const SOCIAL = "flex h-[52px] w-full items-center justify-center gap-3 rounded-xl border border-foreground/15 bg-white text-[15px] font-semibold text-neutral-900 transition-colors hover:border-foreground/30 hover:bg-neutral-50 disabled:opacity-60";
 
@@ -110,7 +104,6 @@ const LoginDialog = () => {
               </button>
             )}
           </div>
-          <Link to="/auth" onClick={() => setOpen(false)} className="mt-2 inline-flex min-h-[44px] items-center text-sm text-foreground/75 underline-offset-4 hover:text-foreground hover:underline">{EMAIL_LINK[language] || EMAIL_LINK.en}</Link>
         </div>
       </DialogContent>
     </Dialog>

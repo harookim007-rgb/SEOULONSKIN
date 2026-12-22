@@ -12,176 +12,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Copy, Wallet, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { getLocalizedProductName } from "@/lib/productI18n";
 
-const emptyAddress = {
-  full_name: "", phone: "", address_line1: "", address_line2: "",
-  city: "", state: "", postal_code: "", country: "", country_code: "",
-};
 
 import type { Language } from "@/i18n/languages";
 import { memberTexts, isValidPhone, fill } from "@/lib/memberI18n";
 import { localeOf } from "@/i18n/languages";
 import { shipTexts } from "@/lib/checkoutShipI18n";
-import { countryNamedIn, countryFromShape, countryFromPhone, lookupCountry } from "@/lib/addressCountry";
+import AddressFields, { AddressSummary } from "@/components/AddressFields";
+import { addressTexts } from "@/lib/addressI18n";
+import { emptyDeliveryAddress, isCompleteAddress, loadSavedAddress, saveDefaultAddress, type DeliveryAddress } from "@/lib/savedAddress";
 import { countryEnglishName } from "@/lib/countries";
 type LangKey = Language;
 
-const CO: Record<LangKey, Record<string, string>> = {
-  en: {
-    title: "Checkout", subtitle_a: "Payment:", subtitle_b: "Bank Transfer · Order auto-cancels if unpaid within",
-    hours: "hours", shipping_info: "Shipping Information", recipient: "Recipient", phone: "Phone",
-    country: "Country", country_ph: "Select country", address: "Address", address_ph: "Street + building",
-    detail: "Detail Address", detail_ph: "Apt / Suite", city: "City", state: "State / Province",
-    postal: "Postal Code", req: "Delivery Request", req_ph: "e.g. Leave at the door",
-    bank_section: "Bank Transfer", depositor: "Depositor Name", depositor_ph: "Name of the person paying",
-    deposit_to: "Deposit to:", holder: "Account holder:", points_label: "Use Points (Available:",
-    use_all: "Use all", summary: "Order Summary", subtotal: "Subtotal", shipping_fee: "Shipping",
-    est: "Est.", days: "days", points: "Points", total: "Total", processing: "Processing...",
-    submit: "Place Order / Get Payment Info", confirm_title: "Please confirm your shipping address",
-    edit: "Edit", confirm: "Confirm · Place Order", login_req: "Please sign in.",
-    cart_empty: "Your cart is empty.", err_country: "Please select a shipping country.",
-    err_required: "is required.", placed_title: "Order received",
-    placed_sub_a: "Please complete payment within", placed_sub_b: "or your order will be cancelled automatically.",
-    bank_info: "Bank Transfer Details", bank: "Bank", account: "Account No.", holder_l: "Account Holder",
-    business: "Business Name", order_no: "Order No.", subtotal_l: "Subtotal", shipping_l: "Shipping",
-    points_used: "Points Used", amount_due: "Amount to Deposit", deadline: "Deadline:",
-    to_orders: "View My Orders", continue: "Continue Shopping", copied: "Copied",
-    success: "Order placed. Awaiting your deposit.", fail: "Failed to place order.",
-  },
-  es: {
-    title: "Pago", subtitle_a: "Método:", subtitle_b: "Transferencia · La orden se cancela si no se paga en",
-    hours: "horas", shipping_info: "Dirección de envío", recipient: "Destinatario", phone: "Teléfono",
-    country: "País", country_ph: "Selecciona país", address: "Dirección", address_ph: "Calle + número",
-    detail: "Detalle", detail_ph: "Piso / Apto", city: "Ciudad", state: "Estado / Provincia",
-    postal: "Código Postal", req: "Solicitud de Entrega", req_ph: "Ej. Dejar en la puerta",
-    bank_section: "Transferencia Bancaria", depositor: "Nombre del Depositante",
-    depositor_ph: "Quien realiza el pago", deposit_to: "Depositar a:", holder: "Titular:",
-    points_label: "Usar Puntos (Disponibles:", use_all: "Usar todo", summary: "Resumen",
-    subtotal: "Subtotal", shipping_fee: "Envío", est: "Aprox.", days: "días", points: "Puntos",
-    total: "Total", processing: "Procesando...", submit: "Realizar Pedido / Datos de Pago",
-    confirm_title: "Confirma tu dirección de envío", edit: "Editar", confirm: "Confirmar · Pedir",
-    login_req: "Inicia sesión.", cart_empty: "El carrito está vacío.",
-    err_country: "Selecciona un país.", err_required: "es obligatorio.",
-    placed_title: "Pedido recibido", placed_sub_a: "Completa el pago en", placed_sub_b: "o se cancelará automáticamente.",
-    bank_info: "Datos de Transferencia", bank: "Banco", account: "N.º de cuenta", holder_l: "Titular",
-    business: "Empresa", order_no: "N.º de pedido", subtotal_l: "Subtotal", shipping_l: "Envío",
-    points_used: "Puntos usados", amount_due: "Importe a transferir", deadline: "Plazo:",
-    to_orders: "Ver mis pedidos", continue: "Seguir comprando", copied: "Copiado",
-    success: "Pedido realizado. Esperando el depósito.", fail: "Error al realizar el pedido.",
-  },
-  de: {
-    title: "Kasse", subtitle_a: "Zahlung:", subtitle_b: "Banküberweisung · Bestellung wird automatisch storniert, wenn nicht bezahlt innerhalb von",
-    hours: "Stunden", shipping_info: "Lieferadresse", recipient: "Empfänger", phone: "Telefon",
-    country: "Land", country_ph: "Land wählen", address: "Adresse", address_ph: "Straße + Hausnummer",
-    detail: "Zusatz", detail_ph: "Wohnung / Etage", city: "Stadt", state: "Bundesland",
-    postal: "PLZ", req: "Lieferhinweis", req_ph: "z. B. Vor die Tür stellen",
-    bank_section: "Banküberweisung", depositor: "Einzahlername", depositor_ph: "Name der zahlenden Person",
-    deposit_to: "Einzahlung an:", holder: "Kontoinhaber:", points_label: "Punkte verwenden (Verfügbar:",
-    use_all: "Alle nutzen", summary: "Zusammenfassung", subtotal: "Zwischensumme", shipping_fee: "Versand",
-    est: "ca.", days: "Tage", points: "Punkte", total: "Gesamt", processing: "Verarbeitung...",
-    submit: "Bestellen / Zahlungsdaten erhalten", confirm_title: "Bitte Lieferadresse bestätigen",
-    edit: "Ändern", confirm: "Bestätigen · Bestellen", login_req: "Bitte anmelden.",
-    cart_empty: "Ihr Warenkorb ist leer.", err_country: "Bitte Versandland auswählen.",
-    err_required: "ist erforderlich.", placed_title: "Bestellung eingegangen",
-    placed_sub_a: "Bitte zahlen Sie innerhalb von", placed_sub_b: "sonst wird die Bestellung storniert.",
-    bank_info: "Überweisungsdaten", bank: "Bank", account: "Kontonummer", holder_l: "Kontoinhaber",
-    business: "Firma", order_no: "Bestell-Nr.", subtotal_l: "Zwischensumme", shipping_l: "Versand",
-    points_used: "Verwendete Punkte", amount_due: "Zu überweisender Betrag", deadline: "Frist:",
-    to_orders: "Meine Bestellungen", continue: "Weiter einkaufen", copied: "Kopiert",
-    success: "Bestellung aufgegeben. Wir warten auf Ihre Zahlung.", fail: "Bestellung fehlgeschlagen.",
-  },
-  fr: {
-    title: "Paiement", subtitle_a: "Mode :", subtitle_b: "Virement · Commande annulée automatiquement si non payée sous",
-    hours: "heures", shipping_info: "Adresse de livraison", recipient: "Destinataire", phone: "Téléphone",
-    country: "Pays", country_ph: "Choisir un pays", address: "Adresse", address_ph: "Rue + numéro",
-    detail: "Complément", detail_ph: "Appt / Étage", city: "Ville", state: "Région",
-    postal: "Code postal", req: "Instructions de livraison", req_ph: "Ex. Laisser devant la porte",
-    bank_section: "Virement bancaire", depositor: "Nom du déposant", depositor_ph: "Personne qui paie",
-    deposit_to: "Verser à :", holder: "Titulaire :", points_label: "Utiliser des points (Disponibles :",
-    use_all: "Tout utiliser", summary: "Récapitulatif", subtotal: "Sous-total", shipping_fee: "Livraison",
-    est: "Env.", days: "jours", points: "Points", total: "Total", processing: "Traitement...",
-    submit: "Commander / Obtenir les coordonnées", confirm_title: "Veuillez confirmer votre adresse",
-    edit: "Modifier", confirm: "Confirmer · Commander", login_req: "Veuillez vous connecter.",
-    cart_empty: "Votre panier est vide.", err_country: "Sélectionnez un pays.",
-    err_required: "est requis.", placed_title: "Commande reçue",
-    placed_sub_a: "Veuillez payer sous", placed_sub_b: "sinon la commande sera annulée.",
-    bank_info: "Coordonnées bancaires", bank: "Banque", account: "N° de compte", holder_l: "Titulaire",
-    business: "Société", order_no: "N° de commande", subtotal_l: "Sous-total", shipping_l: "Livraison",
-    points_used: "Points utilisés", amount_due: "Montant à verser", deadline: "Échéance :",
-    to_orders: "Mes commandes", continue: "Continuer mes achats", copied: "Copié",
-    success: "Commande passée. En attente du paiement.", fail: "Échec de la commande.",
-  },
-  pt: {
-    title: "Pagamento", subtitle_a: "Método:", subtitle_b: "Transferência · Pedido cancelado automaticamente se não pago em",
-    hours: "horas", shipping_info: "Endereço de Entrega", recipient: "Destinatário", phone: "Telefone",
-    country: "País", country_ph: "Selecionar país", address: "Endereço", address_ph: "Rua + número",
-    detail: "Complemento", detail_ph: "Apt / Andar", city: "Cidade", state: "Estado",
-    postal: "CEP", req: "Instruções de Entrega", req_ph: "Ex. Deixar na porta",
-    bank_section: "Transferência Bancária", depositor: "Nome do Depositante",
-    depositor_ph: "Pessoa que efetua o pagamento", deposit_to: "Depositar para:", holder: "Titular:",
-    points_label: "Usar Pontos (Disponíveis:", use_all: "Usar tudo", summary: "Resumo",
-    subtotal: "Subtotal", shipping_fee: "Frete", est: "Aprox.", days: "dias", points: "Pontos",
-    total: "Total", processing: "Processando...", submit: "Fazer Pedido / Dados de Pagamento",
-    confirm_title: "Confirme seu endereço de entrega", edit: "Editar", confirm: "Confirmar · Pedir",
-    login_req: "Faça login.", cart_empty: "Carrinho vazio.",
-    err_country: "Selecione um país.", err_required: "é obrigatório.",
-    placed_title: "Pedido recebido", placed_sub_a: "Conclua o pagamento em",
-    placed_sub_b: "ou o pedido será cancelado.",
-    bank_info: "Dados Bancários", bank: "Banco", account: "Conta", holder_l: "Titular",
-    business: "Empresa", order_no: "N.º do pedido", subtotal_l: "Subtotal", shipping_l: "Frete",
-    points_used: "Pontos usados", amount_due: "Valor a depositar", deadline: "Prazo:",
-    to_orders: "Meus pedidos", continue: "Continuar comprando", copied: "Copiado",
-    success: "Pedido realizado. Aguardando depósito.", fail: "Falha no pedido.",
-  },
-  ja: {
-    title: "ご注文", subtitle_a: "お支払い:", subtitle_b: "銀行振込 · ご入金がない場合、ご注文は自動的にキャンセルされます (期限",
-    hours: "時間)", shipping_info: "お届け先情報", recipient: "お受け取り人", phone: "電話番号",
-    country: "国", country_ph: "国を選択", address: "住所", address_ph: "番地・建物名",
-    detail: "詳細住所", detail_ph: "部屋番号など", city: "市区町村", state: "都道府県",
-    postal: "郵便番号", req: "配送のご要望", req_ph: "例: ドア前に置いてください",
-    bank_section: "銀行振込", depositor: "お振込人名義", depositor_ph: "実際にお振込される方のお名前",
-    deposit_to: "振込先:", holder: "口座名義:", points_label: "ポイントを使う (保有:",
-    use_all: "全額使用", summary: "ご注文内容", subtotal: "商品合計", shipping_fee: "送料",
-    est: "目安", days: "日", points: "ポイント", total: "合計", processing: "処理中...",
-    submit: "注文する / 振込情報を受け取る", confirm_title: "お届け先住所をご確認ください",
-    edit: "修正", confirm: "確認・注文する", login_req: "ログインしてください。",
-    cart_empty: "カートは空です。", err_country: "配送先の国を選択してください。",
-    err_required: "を入力してください。", placed_title: "ご注文を受け付けました",
-    placed_sub_a: "以下の口座に", placed_sub_b: "以内にお振込ください。期限を過ぎると自動キャンセルされます。",
-    bank_info: "銀行振込情報", bank: "銀行", account: "口座番号", holder_l: "口座名義",
-    business: "事業者名", order_no: "注文番号", subtotal_l: "商品合計", shipping_l: "送料",
-    points_used: "使用ポイント", amount_due: "お振込金額", deadline: "お振込期限:",
-    to_orders: "注文履歴へ", continue: "ショッピングを続ける", copied: "コピーしました",
-    success: "ご注文を受け付けました。ご入金をお待ちしています。", fail: "注文に失敗しました。",
-  },
-  zh: {
-    title: "订单", subtitle_a: "支付方式：", subtitle_b: "银行转账 · 未付款的订单将自动取消（期限",
-    hours: "小时）", shipping_info: "收货信息", recipient: "收件人", phone: "电话号码",
-    country: "国家", country_ph: "选择国家", address: "地址", address_ph: "街道、门牌号",
-    detail: "详细地址", detail_ph: "公寓、房间号等", city: "城市", state: "州 / 省",
-    postal: "邮政编码", req: "配送备注", req_ph: "例如：请放在门口",
-    bank_section: "银行转账", depositor: "汇款人姓名", depositor_ph: "实际汇款人的姓名",
-    deposit_to: "收款账户：", holder: "户名：", points_label: "使用积分（持有：",
-    use_all: "全部使用", summary: "订单内容", subtotal: "商品合计", shipping_fee: "运费",
-    est: "预计", days: "天", points: "积分", total: "合计", processing: "处理中...",
-    submit: "下单 / 获取转账信息", confirm_title: "请确认收货地址",
-    edit: "修改", confirm: "确认并下单", login_req: "请先登录。",
-    cart_empty: "购物车是空的。", err_country: "请选择配送国家。",
-    err_required: "为必填项。", placed_title: "订单已提交",
-    placed_sub_a: "请在", placed_sub_b: "内汇款至以下账户。超过期限订单将自动取消。",
-    bank_info: "银行转账信息", bank: "银行", account: "账号", holder_l: "户名",
-    business: "商家名称", order_no: "订单号", subtotal_l: "商品合计", shipping_l: "运费",
-    points_used: "已用积分", amount_due: "应付金额", deadline: "付款期限：",
-    to_orders: "查看我的订单", continue: "继续购物", copied: "已复制",
-    success: "订单已提交，等待您的付款。", fail: "下单失败。",
-  },
-  ...fromLocales("checkout"),
-};
+import { CO } from "@/lib/checkoutI18n";
 
 const COUPON_T: Record<LangKey, {
   label: string; ph: string; apply: string; remove: string; discount: string; applied: string;
@@ -206,7 +53,7 @@ const Checkout = () => {
   const { formatPrice, language } = useLanguage();
   const t = CO[(language as LangKey)] || CO.en;
   const [isProcessing, setIsProcessing] = useState(false);
-  const [address, setAddress] = useState(emptyAddress);
+  const [address, setAddress] = useState<DeliveryAddress>(emptyDeliveryAddress);
   const [deliveryRequest, setDeliveryRequest] = useState("");
   const [depositor, setDepositor] = useState("");
   const [rates, setRates] = useState<any[]>([]);
@@ -223,15 +70,19 @@ const Checkout = () => {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [completed, setCompleted] = useState<any>(null);
   const st = shipTexts(language as LangKey);
-  // The shipping country is found from the address; the customer only changes it by hand if needed.
-  const [savedCountry, setSavedCountry] = useState<string | null>(null);
-  const [manualCountry, setManualCountry] = useState(false);
-  const [pickingCountry, setPickingCountry] = useState(false);
-  const [detecting, setDetecting] = useState(false);
+  const at = addressTexts(language as LangKey);
+  // The member's saved address is used as it is; the form opens for a first order or "Change".
+  // A first order asks to save the address (checked), so later orders need no typing.
+  const [savedAddr, setSavedAddr] = useState<(DeliveryAddress & { id: string }) | null>(null);
+  const [editingAddr, setEditingAddr] = useState(true);
+  const [saveAddr, setSaveAddr] = useState(true);
   const [feeAgreed, setFeeAgreed] = useState(false);
   const regionName = useMemo(() => {
-    try { const dn = new Intl.DisplayNames([localeOf(language as LangKey)], { type: "region" }); return (c: string) => dn.of(c) || c; }
-    catch { return (c: string) => c; }
+    // An empty or unknown code must not throw: the country is not chosen yet on a first order.
+    try {
+      const dn = new Intl.DisplayNames([localeOf(language as LangKey)], { type: "region" });
+      return (c: string) => { if (!c) return ""; try { return dn.of(c) || c; } catch { return c; } };
+    } catch { return (c: string) => c; }
   }, [language]);
 
   const buyNowItem = useMemo(() => {
@@ -269,59 +120,22 @@ const Checkout = () => {
 
   useEffect(() => {
     if (!user) return;
-    supabase.from("profiles").select("*").eq("user_id", user.id).maybeSingle()
-      .then(({ data }) => {
-        setProfile(data);
-        // No earlier delivery address yet: start from the number saved in the profile.
-        if (data?.phone) setAddress(a => (a.phone ? a : { ...a, phone: data.phone }));
-      });
-    supabase.from("addresses").select("*").eq("user_id", user.id)
-      .order("created_at", { ascending: false }).limit(1).maybeSingle()
-      .then(({ data }: any) => {
-        if (data) setAddress(a => ({
-          ...a,
-          full_name: data.full_name || data.name || "",
-          phone: data.phone || "",
-          address_line1: data.address_line1 || "",
-          address_line2: data.address_line2 || "",
-          city: data.city || "",
-          state: data.state || "",
-          postal_code: data.postal_code || "",
-          country: a.country,
-          country_code: a.country_code,
-        }));
-        if (data?.country) setSavedCountry(countryNamedIn(data.country));
-      });
+    Promise.all([
+      supabase.from("profiles").select("*").eq("user_id", user.id).maybeSingle(),
+      loadSavedAddress(user.id),
+    ]).then(([{ data: prof }, saved]) => {
+      setProfile(prof);
+      const phone = saved?.phone || prof?.phone || "";
+      if (saved) {
+        setSavedAddr(saved);
+        setAddress({ ...saved, phone });
+        setEditingAddr(!isCompleteAddress({ ...saved, phone }));
+      } else {
+        setAddress(a => ({ ...a, phone: a.phone || phone }));
+        setEditingAddr(true);
+      }
+    });
   }, [user]);
-
-  // Find the country from the address: a country written in it, its script or postcode, then an
-  // OpenStreetMap lookup; the phone's dial code and the last order's country are the fallback.
-  useEffect(() => {
-    if (manualCountry) return;
-    const apply = (code: string | null) => {
-      setDetecting(false);
-      setAddress(a => {
-        const next = code || "";
-        if (a.country_code === next) return a;
-        const rate = rates.find(r => r.country_code === next);
-        return { ...a, country_code: next, country: next ? (rate?.country_name || countryEnglishName(next)) : "" };
-      });
-    };
-    const fallback = () => countryFromPhone(address.phone) || savedCountry;
-    const fields = [address.address_line2, address.address_line1, address.city, address.postal_code];
-    const local = fields.map(f => countryNamedIn(f)).find(Boolean)
-      || countryFromShape({ text: fields.join(" "), postal: address.postal_code, state: address.state });
-    if (local) { apply(local); return; }
-    if (!address.address_line1.trim() || !address.city.trim()) { apply(fallback()); return; }
-    const ctrl = new AbortController();
-    setDetecting(true);
-    const timer = setTimeout(async () => {
-      const q = [address.address_line1, address.city, address.state, address.postal_code].filter(s => s.trim()).join(", ");
-      const found = await lookupCountry(q, ctrl.signal);
-      if (!ctrl.signal.aborted) apply(found || fallback());
-    }, 700);
-    return () => { clearTimeout(timer); ctrl.abort(); setDetecting(false); };
-  }, [address.address_line1, address.address_line2, address.city, address.state, address.postal_code, address.phone, savedCountry, manualCountry, rates]);
 
   const currentRate = rates.find(r => r.country_code === address.country_code);
   const shippingFee = Number(currentRate?.fee || 0);
@@ -331,8 +145,6 @@ const Checkout = () => {
   const total = Math.max(0, subtotal - couponDiscount + shippingFee - pointsApplied);
   // A new country or fee needs a fresh confirmation.
   useEffect(() => { setFeeAgreed(false); }, [address.country_code, shippingFee]);
-  const addressTyped = !!(address.address_line1.trim() && address.city.trim());
-  const showCountrySelect = pickingCountry || (!detecting && !currentRate && addressTyped);
 
   // Returns the applied coupon, or null with a message explaining why the code was rejected.
   const checkCoupon = async (code: string) => {
@@ -379,14 +191,14 @@ const Checkout = () => {
     const req: [string, string][] = [
       [address.full_name, t.recipient], [address.phone, t.phone],
       [address.address_line1, t.address], [address.city, t.city],
-      [address.postal_code, t.postal], [address.country, t.country],
+      [address.postal_code, t.postal], [address.country_code, t.country],
       [depositor, t.depositor],
     ];
     for (const [v, l] of req) if (!v?.trim()) { toast.error(`${l} ${t.err_required}`); return false; }
     if (!isValidPhone(address.phone)) { toast.error(memberTexts(language).phoneInvalid); return false; }
     if (!currentRate) {
-      toast.error(address.country_code ? fill(st.noShip, { country: regionName(address.country_code) }) : st.notFound);
-      setPickingCountry(true);
+      toast.error(address.country_code ? fill(st.noShip, { country: regionName(address.country_code) }) : t.err_country);
+      setEditingAddr(true);
       return false;
     }
     if (!feeAgreed) { toast.error(st.errAgree); return false; }
@@ -406,7 +218,7 @@ const Checkout = () => {
       }
       const deadline = new Date(Date.now() + deadlineHours * 60 * 60 * 1000).toISOString();
       const shipping_address = {
-        ...address, country: currentRate?.country_name || address.country,
+        ...address, country: currentRate?.country_name || countryEnglishName(address.country_code),
         delivery_request: deliveryRequest,
       };
       const { data: order, error } = await supabase.from("orders").insert({
@@ -438,12 +250,8 @@ const Checkout = () => {
         await supabase.from("profiles").update({ phone: address.phone.trim() } as any).eq("user_id", user.id).then(() => {}, () => {});
       }
 
-      await supabase.from("addresses").insert({
-        user_id: user.id, full_name: address.full_name, name: address.full_name,
-        phone: address.phone, address_line1: address.address_line1, address_line2: address.address_line2,
-        city: address.city, state: address.state, postal_code: address.postal_code,
-        country: currentRate?.country_name || address.country,
-      } as any).then(() => {}, () => {});
+      // Saved as the member's one address only when they asked (first order, or after "Change").
+      if (editingAddr && saveAddr) await saveDefaultAddress(user.id, address, savedAddr?.id).then(() => {}, () => {});
 
       if (buyNowItem) sessionStorage.removeItem("buyNow"); else await clearCart();
 
@@ -529,63 +337,48 @@ const Checkout = () => {
             <div className="md:col-span-2 space-y-8">
               <div className="space-y-5">
                 <h2 className="text-sm font-sans font-medium tracking-[0.15em] uppercase border-b border-border pb-3">{t.shipping_info}</h2>
-                <div className="space-y-1"><Label className="text-xs tracking-wider uppercase">{t.recipient} *</Label><Input required className="rounded-none" value={address.full_name} onChange={e => setAddress({ ...address, full_name: e.target.value })} /></div>
-                <div className="space-y-1"><Label className="text-xs tracking-wider uppercase">{t.phone} *</Label><Input required type="tel" inputMode="tel" autoComplete="tel" className="rounded-none" value={address.phone} onChange={e => setAddress({ ...address, phone: e.target.value })} placeholder="+82 10 1234 5678" />
-                  {address.phone.trim() && address.phone.trim() === (profile?.phone || "") ? (
-                    <p className="text-[11px] text-muted-foreground">{memberTexts(language).phoneFromProfile}</p>
-                  ) : (
-                    <label className="flex items-start gap-2 pt-1 text-[11px] leading-snug text-muted-foreground">
-                      <input type="checkbox" checked={savePhone} onChange={e => setSavePhone(e.target.checked)} className="mt-0.5 h-3.5 w-3.5 accent-primary" />
-                      {memberTexts(language).savePhone}
-                    </label>
-                  )}
-                </div>
-                <div className="space-y-1"><Label className="text-xs tracking-wider uppercase">{t.address} *</Label><Input required className="rounded-none" value={address.address_line1} onChange={e => setAddress({ ...address, address_line1: e.target.value })} placeholder={t.address_ph} /></div>
-                <div className="space-y-1"><Label className="text-xs tracking-wider uppercase">{t.detail}</Label><Input className="rounded-none" value={address.address_line2} onChange={e => setAddress({ ...address, address_line2: e.target.value })} placeholder={t.detail_ph} /></div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  <div className="col-span-2 sm:col-span-1 space-y-1"><Label className="text-xs uppercase">{t.city} *</Label><Input required className="rounded-none" value={address.city} onChange={e => setAddress({ ...address, city: e.target.value })} /></div>
-                  <div className="space-y-1"><Label className="text-xs uppercase">{t.state}</Label><Input className="rounded-none" value={address.state} onChange={e => setAddress({ ...address, state: e.target.value })} /></div>
-                  <div className="space-y-1"><Label className="text-xs uppercase">{t.postal} *</Label><Input required className="rounded-none" value={address.postal_code} onChange={e => setAddress({ ...address, postal_code: e.target.value })} /></div>
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs tracking-wider uppercase">{t.country} *</Label>
-                  {!showCountrySelect && (
-                    <div className="flex min-h-10 items-center justify-between gap-3 border border-border px-3 py-2 text-sm" aria-live="polite">
-                      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                        {detecting ? (
-                          <span className="text-muted-foreground">{st.detecting}</span>
-                        ) : currentRate ? (
-                          <>
-                            <span className="font-medium">{regionName(currentRate.country_code)}</span>
-                            <span className="text-muted-foreground"> · {formatPrice(Number(currentRate.fee))} · {currentRate.min_days}-{currentRate.max_days} {t.days}</span>
-                            {!manualCountry && <span className="block text-[11px] text-muted-foreground">{st.auto}</span>}
-                          </>
-                        ) : address.country_code ? (
-                          <span className="text-destructive">{fill(st.noShip, { country: regionName(address.country_code) })}</span>
-                        ) : (
-                          <span className="text-muted-foreground">{st.enterAddress}</span>
-                        )}
-                      </div>
-                      <button type="button" className="shrink-0 py-2 text-xs underline underline-offset-4" onClick={() => setPickingCountry(true)}>
-                        {currentRate ? st.change : st.choose}
-                      </button>
+                {!editingAddr && savedAddr ? (
+                  <div className="space-y-3 border border-border p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-xs font-medium text-muted-foreground">{at.savedNote}</p>
+                      <Button type="button" variant="outline" size="sm" className="h-auto min-h-10 rounded-none px-4" onClick={() => { setEditingAddr(true); setSaveAddr(false); }}>
+                        {st.change}
+                      </Button>
                     </div>
-                  )}
-                  {showCountrySelect && (
-                    <>
-                      {!pickingCountry && <p className="text-xs text-muted-foreground">{address.country_code ? fill(st.noShip, { country: regionName(address.country_code) }) : st.notFound}</p>}
-                      <Select value={currentRate ? address.country_code : undefined} onValueChange={v => {
-                        const r = rates.find(r => r.country_code === v);
-                        setManualCountry(true);
-                        setPickingCountry(false);
-                        setAddress(a => ({ ...a, country_code: v, country: r?.country_name || a.country }));
-                      }}>
-                        <SelectTrigger className="rounded-none h-10"><SelectValue placeholder={st.choose} /></SelectTrigger>
-                        <SelectContent>{rates.map(r => <SelectItem key={r.country_code} value={r.country_code}>{regionName(r.country_code)} · {formatPrice(Number(r.fee))} · {r.min_days}-{r.max_days} {t.days}</SelectItem>)}</SelectContent>
-                      </Select>
-                    </>
-                  )}
-                </div>
+                    <AddressSummary value={address} language={language as LangKey} />
+                    {currentRate ? (
+                      <p className="text-xs text-muted-foreground">{t.shipping_fee}: <span className="text-foreground">{formatPrice(shippingFee)}</span> · {t.est} {currentRate.min_days}–{currentRate.max_days} {t.days}</p>
+                    ) : rates.length > 0 && (
+                      <p className="text-xs text-destructive">{fill(st.noShip, { country: regionName(address.country_code) })}</p>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <AddressFields
+                      value={address}
+                      onChange={setAddress}
+                      language={language as LangKey}
+                      rates={rates}
+                      formatPrice={formatPrice}
+                      idPrefix="co"
+                      phoneNote={address.phone.trim() && address.phone.trim() === (profile?.phone || "") ? (
+                        <p className="text-[11px] text-muted-foreground">{memberTexts(language).phoneFromProfile}</p>
+                      ) : (
+                        <label className="flex items-start gap-2 pt-1 text-[11px] leading-snug text-muted-foreground">
+                          <input type="checkbox" checked={savePhone} onChange={e => setSavePhone(e.target.checked)} className="mt-0.5 h-3.5 w-3.5 accent-primary" />
+                          {memberTexts(language).savePhone}
+                        </label>
+                      )}
+                    />
+                    {address.country_code && rates.length > 0 && !currentRate && (
+                      <p className="text-xs text-destructive" role="alert">{fill(st.noShip, { country: regionName(address.country_code) })}</p>
+                    )}
+                    <label className="flex items-start gap-2.5 border border-border bg-muted/40 p-3 text-sm leading-snug cursor-pointer">
+                      <input type="checkbox" checked={saveAddr} onChange={e => setSaveAddr(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" />
+                      <span>{at.saveAddr}</span>
+                    </label>
+                  </>
+                )}
                 <div className="space-y-1 pt-2">
                   <Label className="text-xs tracking-wider uppercase">{t.req}</Label>
                   <Textarea className="rounded-none" rows={3} value={deliveryRequest} onChange={e => setDeliveryRequest(e.target.value)} placeholder={t.req_ph} />
@@ -680,7 +473,7 @@ const Checkout = () => {
                 <div><strong>{address.full_name}</strong> · {address.phone}</div>
                 <div>{address.address_line1} {address.address_line2}</div>
                 <div>{address.city} {address.state} {address.postal_code}</div>
-                <div>{currentRate?.country_name || address.country}</div>
+                <div>{regionName(address.country_code)}</div>
                 <div className="pt-3 border-t border-border mt-3">
                   {t.total}: <strong>{formatPrice(total)}</strong> ({t.shipping_fee} {formatPrice(shippingFee)})
                 </div>
