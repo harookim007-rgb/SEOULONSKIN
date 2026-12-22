@@ -22,7 +22,8 @@ export interface OrderConfirmationData {
   paymentDeadline?: string; // ISO
 }
 
-const fmt = (n: number) => `₩${Math.round(n).toLocaleString("ko-KR")}`;
+// Store amounts are US dollars.
+const fmt = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(n) || 0);
 
 export function renderOrderConfirmationEmail(d: OrderConfirmationData) {
   const shortId = d.orderId.slice(0, 8).toUpperCase();

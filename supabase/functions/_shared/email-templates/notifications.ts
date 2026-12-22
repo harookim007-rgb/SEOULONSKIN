@@ -1,5 +1,7 @@
 // Shared customer notification email templates (English, storefront default language).
 
+const usd = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(n) || 0);
+
 export function escapeHtml(s: string) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 }
@@ -48,7 +50,7 @@ export function renderPaymentReminderEmail(d: {
       h2(`Hi ${d.customerName}, your payment is still pending`) +
       p(`We are holding your order <strong>#${escapeHtml(d.orderId.slice(0, 8).toUpperCase())}</strong>. Please complete the bank transfer to confirm it.`) +
       box(
-        `Amount due: <strong>${d.total.toLocaleString()} KRW</strong><br/>` +
+        `Amount due: <strong>${usd(d.total)}</strong><br/>` +
         (dl ? `Payment deadline: <strong>${escapeHtml(dl)}</strong><br/>` : "") +
         (d.bank?.bank_name ? `Bank: ${escapeHtml(d.bank.bank_name)}<br/>` : "") +
         (d.bank?.account_number ? `Account: ${escapeHtml(d.bank.account_number)}<br/>` : "") +
@@ -66,7 +68,7 @@ export function renderPaymentConfirmedEmail(d: { customerName: string; orderId: 
     subject: `Payment received · Order #${d.orderId.slice(0, 8).toUpperCase()}`,
     html: shell(
       h2(`Thank you, ${d.customerName} — payment confirmed`) +
-      p(`We have received your payment of <strong>${d.total.toLocaleString()} KRW</strong> for order <strong>#${escapeHtml(d.orderId.slice(0, 8).toUpperCase())}</strong>.`) +
+      p(`We have received your payment of <strong>${usd(d.total)}</strong> for order <strong>#${escapeHtml(d.orderId.slice(0, 8).toUpperCase())}</strong>.`) +
       p(`Your order is now being prepared. We will email you again as soon as it ships.`) +
       btn(`${SHOP}/mypage`, "Track my order")
     ),

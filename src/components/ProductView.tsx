@@ -10,7 +10,6 @@ import { localizeCategory } from "@/lib/categoryI18n";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { getLocalizedBenefit, getLocalizedBrand, getLocalizedDescription, getLocalizedProductName, productUi } from "@/lib/productI18n";
 import ImageLightbox from "@/components/ImageLightbox";
-import { CurrencyToggle } from "@/components/CurrencyToggle";
 import SkinMatch from "@/components/SkinMatch";
 import { readProductIngredients } from "@/lib/ingredients/analyze";
 
@@ -182,9 +181,6 @@ const ProductView = ({ product, preview = false, onAddToCart, onBuyNow, onToggle
                 {formatPrice(Number(product.original_price))}
               </span>
             )}
-            <div className="ml-auto self-center">
-              <CurrencyToggle />
-            </div>
           </div>
 
           {/* Top description */}

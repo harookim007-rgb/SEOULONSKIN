@@ -116,7 +116,6 @@ const sv: LocaleBundle = {
     ship_not_set: "Ställ in fraktkostnader i admin.",
     currency: "$", currency_suffix: "", nav_fragrance: "Dofter", nav_health: "Hälsa", nav_tools: "Skönhetsverktyg",
   },
-  currencyNotice: "Priserna anges i USD. Aktuell växelkurs kan variera något.",
   auth: {
     saveId: "Spara e-post", keep: "Förbli inloggad", keepHint: "Låt den vara avstängd på en delad enhet. Du loggas ut när webbläsaren stängs.",
     signUpLink: "Registrera dig med e-post", forgotLink: "Glömt lösenordet?", back: "Tillbaka till inloggning",

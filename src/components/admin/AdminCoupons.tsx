@@ -112,7 +112,7 @@ const AdminCoupons = () => {
                 <div><Label>할인 값 *</Label><Input type="number" value={form.discount_value} onChange={e => setForm({...form, discount_value: e.target.value})} /></div>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <div><Label>최소 주문금액</Label><Input type="number" value={form.min_order_amount} onChange={e => setForm({...form, min_order_amount: e.target.value})} /></div>
+                <div><Label>최소 주문금액 ($)</Label><Input type="number" value={form.min_order_amount} onChange={e => setForm({...form, min_order_amount: e.target.value})} /></div>
                 <div><Label>최대 사용 횟수</Label><Input type="number" value={form.max_uses} onChange={e => setForm({...form, max_uses: e.target.value})} placeholder="무제한" /></div>
               </div>
               <div className="grid grid-cols-2 gap-4">

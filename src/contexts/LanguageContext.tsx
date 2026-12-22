@@ -5,19 +5,8 @@ import { LOCALES, fromLocales } from "@/i18n/locales";
 
 export type { Language } from "@/i18n/languages";
 
-export type CurrencyMode = "USD" | "EUR";
 
 // Localized tooltip shown next to the currency toggle
-export const currencyNoticeMap: Record<string, string> = {
-  en: "Prices are USD-based. Live rate may vary slightly.",
-  es: "Los precios son en USD. La tasa en vivo puede variar ligeramente.",
-  de: "Preise basieren auf USD. Der Live-Kurs kann leicht abweichen.",
-  fr: "Les prix sont en USD. Le taux en direct peut légèrement varier.",
-  pt: "Preços em USD. A taxa ao vivo pode variar ligeiramente.",
-  ja: "価格はUSD基準です。実勢レートにより多少異なる場合があります。",
-  zh: "价格以美元计。实时汇率可能略有不同。",
-  ...fromLocales("currencyNotice"),
-};
 
 
 export const translations = {
@@ -693,9 +682,9 @@ export const translations = {
     products_price_high: "Preis absteigend",
     products_rating: "Bestbewertet",
     products_all_prices: "Alle Preise",
-    products_under_20k: "Unter 20€",
-    products_20k_50k: "20€ - 50€",
-    products_over_50k: "Über 50€",
+    products_under_20k: "Unter 20 $",
+    products_20k_50k: "20 $ - 50 $",
+    products_over_50k: "Über 50 $",
     products_no_results: "Keine Produkte gefunden.",
 
     pd_reviews: "Bewertungen",
@@ -868,7 +857,7 @@ export const translations = {
     qa_q4: "Wie lange dauert der Versand?",
     qa_a4: "Inlandsversand dauert 2-3 Werktage.",
     qa_q5: "Was kostet der Versand?",
-    qa_a5: "Kostenloser Versand ab 50€ Bestellwert.",
+    qa_a5: "Kostenloser Versand ab 50 $ Bestellwert.",
     qa_q6: "Kann ich meine Bestellung stornieren?",
     qa_a6: "Ja, bis zur Versandvorbereitung.",
     qa_q7: "Wie gebe ich ein Produkt zurück?",
@@ -878,7 +867,7 @@ export const translations = {
     qa_q9: "Gibt es Vorteile bei der Registrierung?",
     qa_a9: "Neue Mitglieder erhalten einen 10% Rabattgutschein.",
     qa_q10: "Wie nutze ich Bonuspunkte?",
-    qa_a10: "Punkte können ab 1€ wie Bargeld eingesetzt werden.",
+    qa_a10: "Punkte können ab 1 $ wie Bargeld eingesetzt werden.",
     qa_q11: "Verwenden Sie umweltfreundliche Verpackungen?",
     qa_a11: "Ja, alle Produkte werden mit recycelbaren Materialien verpackt.",
     qa_q12: "Gibt es Nachfüllprodukte?",
@@ -894,7 +883,7 @@ export const translations = {
     ship_eta: "Voraussichtliche Lieferung",
     ship_days: "Tage",
     ship_not_set: "Bitte Versandkosten im Admin einrichten.",
-    currency: "€",
+    currency: "$",
     currency_suffix: "",
     co_title: "Kasse",
   },
@@ -964,7 +953,7 @@ export const translations = {
     ship_eta: "Livraison estimée",
     ship_days: "jours",
     ship_not_set: "Veuillez configurer les frais de livraison.",
-    currency: "€",
+    currency: "$",
     currency_suffix: "",
     nav_skincare_desc: "Produits de soin de la peau",
     nav_makeup_desc: "Maquillage couleur",
@@ -1183,7 +1172,7 @@ export const translations = {
     ship_eta: "Entrega estimada",
     ship_days: "dias",
     ship_not_set: "Configure as taxas de envio no admin.",
-    currency: "R$",
+    currency: "$",
     currency_suffix: "",
     nav_skincare_desc: "Produtos de cuidado da pele",
     nav_makeup_desc: "Maquiagem colorida",
@@ -1401,7 +1390,7 @@ export const translations = {
     ship_eta: "お届け予定",
     ship_days: "日",
     ship_not_set: "管理画面で配送料を設定してください。",
-    currency: "¥",
+    currency: "$",
     currency_suffix: "",
     nav_skincare_desc: "スキンケア製品",
     nav_makeup_desc: "カラーコスメ",
@@ -1973,63 +1962,20 @@ interface LanguageContextType {
   setLanguage: (lang: Language) => void;
   t: (key: TranslationKey) => string;
   formatPrice: (price: number) => string;
-  currencyMode: CurrencyMode;
-  setCurrencyMode: (mode: CurrencyMode) => void;
-  eurRate: number;
-  currencyNotice: string;
 }
 
 const LanguageContext = createContext<LanguageContextType>({} as LanguageContextType);
 
 export const useLanguage = () => useContext(LanguageContext);
 
+// The store sells and shows prices in US dollars only (owner's rule): no other currency anywhere.
 const USD_FMT = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-const EUR_FMT = new Intl.NumberFormat("en-US", { style: "currency", currency: "EUR" });
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguage] = useState<Language>(() => {
     const saved = localStorage.getItem("bloom-lang");
     return isLanguage(saved) ? saved : "en";
   });
-
-  const [currencyMode, setCurrencyModeState] = useState<CurrencyMode>(() => {
-    const saved = localStorage.getItem("bloom-currency");
-    return saved === "EUR" ? "EUR" : "USD";
-  });
-
-  const [eurRate, setEurRate] = useState<number>(() => {
-    const cached = localStorage.getItem("bloom-eur-rate");
-    return cached ? parseFloat(cached) || 0.92 : 0.92;
-  });
-
-  useEffect(() => {
-    // Live USD -> EUR rate, refresh every 30 minutes
-    const fetchRate = async () => {
-      const endpoints = [
-        "https://api.frankfurter.app/latest?from=USD&to=EUR",
-        "https://open.er-api.com/v6/latest/USD",
-        "https://api.exchangerate.host/latest?base=USD&symbols=EUR",
-      ];
-      for (const url of endpoints) {
-        try {
-          const res = await fetch(url);
-          const j = await res.json();
-          const r = j?.rates?.EUR;
-          if (typeof r === "number" && r > 0) {
-            setEurRate(r);
-            localStorage.setItem("bloom-eur-rate", String(r));
-            localStorage.setItem("bloom-eur-rate-ts", String(Date.now()));
-            return;
-          }
-        } catch {}
-      }
-    };
-    const THIRTY_MIN = 30 * 60 * 1000;
-    const cachedTs = parseInt(localStorage.getItem("bloom-eur-rate-ts") || "0", 10);
-    if (!cachedTs || Date.now() - cachedTs > THIRTY_MIN) fetchRate();
-    const id = setInterval(fetchRate, THIRTY_MIN);
-    return () => clearInterval(id);
-  }, []);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -2069,21 +2015,15 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
-  const setCurrencyMode = (mode: CurrencyMode) => {
-    setCurrencyModeState(mode);
-    localStorage.setItem("bloom-currency", mode);
-  };
 
   const t = (key: TranslationKey): string => {
     return (getDictionary(language) as any)?.[key] || translations.en[key] || key;
   };
 
   // Prices in DB are treated as USD amounts, regardless of language.
-  // Display only (thousands separators): the amounts and the charged currency are unchanged.
-  const formatPrice = (price: number): string =>
-    currencyMode === "EUR" ? EUR_FMT.format(price * eurRate) : USD_FMT.format(price);
+  // Prices in the database are US dollars; shown with thousands separators (e.g. $10,000.00).
+  const formatPrice = (price: number): string => USD_FMT.format(price);
 
-  const currencyNotice = currencyNoticeMap[language] || currencyNoticeMap.en;
 
   return (
     <LanguageContext.Provider
@@ -2092,10 +2032,6 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
         setLanguage: handleSetLanguage,
         t,
         formatPrice,
-        currencyMode,
-        setCurrencyMode,
-        eurRate,
-        currencyNotice,
       }}
     >
       {children}

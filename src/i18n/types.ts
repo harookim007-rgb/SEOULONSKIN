@@ -10,7 +10,6 @@ import type { UiKey as IngredientUiKey } from "@/lib/ingredients/i18n";
 export type LocaleBundle = {
   /** LanguageContext t() keys */
   ui: Record<keyof typeof translations.en, string>;
-  currencyNotice: string;
   /** src/lib/authI18n.ts */
   auth: AuthTexts;
   /** src/components/support/supportTexts.ts */

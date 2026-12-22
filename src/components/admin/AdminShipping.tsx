@@ -97,7 +97,7 @@ const AdminShipping = () => {
         <div className="grid grid-cols-2 md:grid-cols-7 gap-3 items-end">
           <div className="space-y-1"><Label className="text-xs">국가코드</Label><Input value={draft.country_code} onChange={e => setDraft({ ...draft, country_code: e.target.value.toUpperCase() })} placeholder="FR" /></div>
           <div className="space-y-1 col-span-2"><Label className="text-xs">국가명</Label><Input value={draft.country_name} onChange={e => setDraft({ ...draft, country_name: e.target.value })} placeholder="France" /></div>
-          <div className="space-y-1"><Label className="text-xs">배송비</Label><Input type="number" value={draft.fee} onChange={e => setDraft({ ...draft, fee: Number(e.target.value) })} /></div>
+          <div className="space-y-1"><Label className="text-xs">배송비 ($)</Label><Input type="number" value={draft.fee} onChange={e => setDraft({ ...draft, fee: Number(e.target.value) })} /></div>
           <div className="space-y-1"><Label className="text-xs">최소일</Label><Input type="number" value={draft.min_days} onChange={e => setDraft({ ...draft, min_days: Number(e.target.value) })} /></div>
           <div className="space-y-1"><Label className="text-xs">최대일</Label><Input type="number" value={draft.max_days} onChange={e => setDraft({ ...draft, max_days: Number(e.target.value) })} /></div>
           <Button onClick={() => save(draft)} disabled={loading || !draft.country_code || !draft.country_name}>추가</Button>

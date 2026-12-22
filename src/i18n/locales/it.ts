@@ -116,7 +116,6 @@ const it: LocaleBundle = {
     ship_not_set: "Configura le tariffe di spedizione nell'area admin.",
     currency: "$", currency_suffix: "", nav_fragrance: "Profumi", nav_health: "Salute", nav_tools: "Accessori beauty",
   },
-  currencyNotice: "I prezzi sono in USD. Il cambio in tempo reale può variare leggermente.",
   auth: {
     saveId: "Ricorda email", keep: "Resta connesso", keepHint: "Lascialo disattivato su un dispositivo condiviso. Verrai disconnesso alla chiusura del browser.",
     signUpLink: "Registrati con email", forgotLink: "Password dimenticata?", back: "Torna all'accesso",

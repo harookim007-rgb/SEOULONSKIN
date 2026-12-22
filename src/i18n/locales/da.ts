@@ -116,7 +116,6 @@ const da: LocaleBundle = {
     ship_not_set: "Indstil fragtpriser i admin.",
     currency: "$", currency_suffix: "", nav_fragrance: "Dufte", nav_health: "Sundhed", nav_tools: "Skønhedsværktøjer",
   },
-  currencyNotice: "Priserne er i USD. Den aktuelle kurs kan variere en smule.",
   auth: {
     saveId: "Husk e-mail", keep: "Forbliv logget ind", keepHint: "Lad den være slået fra på en delt enhed. Du bliver logget ud, når browseren lukkes.",
     signUpLink: "Opret dig med e-mail", forgotLink: "Glemt adgangskode?", back: "Tilbage til login",
