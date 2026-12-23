@@ -10,8 +10,7 @@ import { toast } from "sonner";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import FallingPetals from "@/components/FallingPetals";
-import seoulBg from "@/assets/auth-seoul-bg.webp";
-import RotatingHello from "@/components/hello/RotatingHello";
+import HelloMarquee from "@/components/hello/HelloMarquee";
 import { AppleIcon, GoogleIcon } from "@/components/SocialIcons";
 import { Loader2 } from "lucide-react";
 
@@ -67,19 +66,10 @@ const Auth = () => {
   return (
     <div className="min-h-dvh">
       <Navigation />
-      <section className="relative isolate flex min-h-[78dvh] flex-col justify-center overflow-x-clip px-4 py-12 md:py-16">
-        {/* the owner's Seoul spring picture behind the greeting: softened with a light veil, brighter where the
-            greeting sits, and fading into the page at the top and bottom */}
-        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-          <img src={seoulBg} alt="" decoding="async" className="h-full w-full scale-[1.03] object-cover object-[50%_45%] opacity-80 blur-[1px]" />
-          <div className="absolute inset-0 bg-background/25" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_38%_at_50%_34%,hsl(var(--background)/0.7),transparent)]" />
-          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-background to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-background to-transparent" />
-        </div>
-        <FallingPetals count={12} />
-        <h1 className="w-full">
-          <RotatingHello className="mx-auto w-full max-w-[640px]" />
+      <section className="relative isolate flex min-h-[70dvh] flex-col justify-center overflow-x-clip px-4 py-12 md:py-16">
+        <FallingPetals count={10} />
+        <h1 className="mx-auto w-full max-w-[760px]">
+          <HelloMarquee />
         </h1>
         <div className="relative mx-auto mt-6 w-full max-w-[440px] space-y-2.5 font-sans md:mt-10">
           <button type="button" className={SOCIAL} onClick={() => oauth("google")} disabled={busy}>
@@ -88,7 +78,7 @@ const Auth = () => {
           {apple.visible && (
             <button type="button" className={SOCIAL} onClick={() => oauth("apple")} disabled={busy}><AppleIcon />{c.apple}</button>
           )}
-          <p className="pt-3 text-center text-sm font-medium leading-relaxed text-foreground/85 [text-shadow:0_0_2px_hsl(var(--background)),0_0_10px_hsl(var(--background)),0_0_18px_hsl(var(--background))]">{c.social}</p>
+          <p className="pt-3 text-center text-sm leading-relaxed text-muted-foreground">{c.social}</p>
         </div>
       </section>
       <Footer />
