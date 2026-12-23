@@ -119,7 +119,7 @@ const it: LocaleBundle = {
   auth: {
     saveId: "Ricorda email", keep: "Resta connesso", keepHint: "Lascialo disattivato su un dispositivo condiviso. Verrai disconnesso alla chiusura del browser.",
     signUpLink: "Registrati con email", forgotLink: "Password dimenticata?", back: "Torna all'accesso",
-    google: "Continua con Google", apple: "Continua con Apple", appleSoon: "L'accesso con Apple non è ancora disponibile.",
+    social: "Continua con un account social", google: "Continua con Google", apple: "Continua con Apple", appleSoon: "L'accesso con Apple non è ancora disponibile.",
     signUpTitle: "Crea il tuo account", signUpButton: "Registrati", passwordHint: "Password (almeno 8 caratteri)",
     forgotTitle: "Reimposta la password", forgotText: "Inserisci la tua email e ti invieremo un link per impostare una nuova password.", forgotButton: "Invia link",
     resetTitle: "Imposta una nuova password", resetButton: "Salva password", resetDone: "La password è stata modificata.",

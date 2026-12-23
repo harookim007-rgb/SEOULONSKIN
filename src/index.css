@@ -305,7 +305,10 @@ html.admin-theme :is(input, textarea, select, [role="combobox"]) { background-co
 }
 @keyframes helloWrite { from { clip-path: inset(-15% 103% -15% -3%); opacity: 0; } 20% { opacity: 1; } to { clip-path: inset(-15% -3% -15% -3%); opacity: 1; } }
 @keyframes helloFloat { 0%, 100% { transform: none; } 50% { transform: translateY(-3px); } }
-@media (prefers-reduced-motion: reduce) { .hello-brush, .hello-write, .hello-float { animation: none; } }
+/* pencil "안녕하세요!": each syllable is written in, then the word waves now and then like a greeting */
+.hello-pencil { transform-box: fill-box; transform-origin: 50% 90%; animation: helloWrite 0.5s cubic-bezier(0.4, 0, 0.3, 1) both, helloWave 6s ease-in-out infinite; }
+@keyframes helloWave { 0%, 14%, 100% { transform: none; } 4% { transform: translateY(-7px) rotate(-5deg); } 9% { transform: translateY(-2px) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .hello-brush, .hello-write, .hello-float, .hello-pencil { animation: none; } }
 
 /* Skin Match rows (src/components/SkinMatch.tsx): sized by the widget's own width, not the screen.
    Narrow: the name on one line, gauge + level below. From 440px of content (about 480px with padding): name | gauge | level | For you. */

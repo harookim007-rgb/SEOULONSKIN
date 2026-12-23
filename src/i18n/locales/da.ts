@@ -119,7 +119,7 @@ const da: LocaleBundle = {
   auth: {
     saveId: "Husk e-mail", keep: "Forbliv logget ind", keepHint: "Lad den være slået fra på en delt enhed. Du bliver logget ud, når browseren lukkes.",
     signUpLink: "Opret dig med e-mail", forgotLink: "Glemt adgangskode?", back: "Tilbage til login",
-    google: "Fortsæt med Google", apple: "Fortsæt med Apple", appleSoon: "Login med Apple er ikke tilgængeligt endnu.",
+    social: "Fortsæt med sociale konti", google: "Fortsæt med Google", apple: "Fortsæt med Apple", appleSoon: "Login med Apple er ikke tilgængeligt endnu.",
     signUpTitle: "Opret din konto", signUpButton: "Opret konto", passwordHint: "Adgangskode (mindst 8 tegn)",
     forgotTitle: "Nulstil adgangskode", forgotText: "Indtast din e-mail, så sender vi et link til at vælge en ny adgangskode.", forgotButton: "Send link",
     resetTitle: "Vælg en ny adgangskode", resetButton: "Gem adgangskode", resetDone: "Din adgangskode er ændret.",

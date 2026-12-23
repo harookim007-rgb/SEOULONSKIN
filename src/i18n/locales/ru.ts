@@ -126,7 +126,7 @@ const ru: LocaleBundle = {
   auth: {
     saveId: "Запомнить почту", keep: "Не выходить из аккаунта", keepHint: "Не включайте на общем устройстве. Вы выйдете из аккаунта при закрытии браузера.",
     signUpLink: "Регистрация по эл. почте", forgotLink: "Забыли пароль?", back: "Вернуться ко входу",
-    google: "Продолжить с Google", apple: "Продолжить с Apple", appleSoon: "Вход через Apple пока недоступен.",
+    social: "Продолжить через соцсети", google: "Продолжить с Google", apple: "Продолжить с Apple", appleSoon: "Вход через Apple пока недоступен.",
     signUpTitle: "Создайте аккаунт", signUpButton: "Зарегистрироваться", passwordHint: "Пароль (не менее 8 символов)",
     forgotTitle: "Сброс пароля", forgotText: "Введите эл. почту, и мы пришлём ссылку для создания нового пароля.", forgotButton: "Отправить ссылку",
     resetTitle: "Новый пароль", resetButton: "Сохранить пароль", resetDone: "Пароль изменён.",

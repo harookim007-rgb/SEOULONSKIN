@@ -119,7 +119,7 @@ const sv: LocaleBundle = {
   auth: {
     saveId: "Spara e-post", keep: "Förbli inloggad", keepHint: "Låt den vara avstängd på en delad enhet. Du loggas ut när webbläsaren stängs.",
     signUpLink: "Registrera dig med e-post", forgotLink: "Glömt lösenordet?", back: "Tillbaka till inloggning",
-    google: "Fortsätt med Google", apple: "Fortsätt med Apple", appleSoon: "Inloggning med Apple är inte tillgänglig än.",
+    social: "Fortsätt med sociala konton", google: "Fortsätt med Google", apple: "Fortsätt med Apple", appleSoon: "Inloggning med Apple är inte tillgänglig än.",
     signUpTitle: "Skapa ditt konto", signUpButton: "Registrera", passwordHint: "Lösenord (minst 8 tecken)",
     forgotTitle: "Återställ lösenordet", forgotText: "Ange din e-post så skickar vi en länk för att välja ett nytt lösenord.", forgotButton: "Skicka länk",
     resetTitle: "Välj ett nytt lösenord", resetButton: "Spara lösenord", resetDone: "Ditt lösenord har ändrats.",

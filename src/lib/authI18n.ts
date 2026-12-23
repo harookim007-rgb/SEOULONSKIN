@@ -5,7 +5,7 @@ import { fromLocales } from "@/i18n/locales";
 const en = {
   saveId: "Save ID", keep: "Keep me signed in", keepHint: "Leave this off on a shared device. You will be signed out when the browser closes.",
   signUpLink: "Sign up with email", forgotLink: "Forgot password?", back: "Back to sign in",
-  google: "Continue with Google", apple: "Continue with Apple", appleSoon: "Apple sign-in is not available yet.",
+  social: "Continue with Social Accounts", google: "Continue with Google", apple: "Continue with Apple", appleSoon: "Apple sign-in is not available yet.",
   signUpTitle: "Create your account", signUpButton: "Sign Up", passwordHint: "Password (8 or more characters)",
   forgotTitle: "Reset your password", forgotText: "Enter your email and we will send you a link to set a new password.", forgotButton: "Send link",
   resetTitle: "Set a new password", resetButton: "Save password", resetDone: "Your password has been changed.",
@@ -21,7 +21,7 @@ const texts: Record<Language, AuthTexts> = {
   es: {
     saveId: "Guardar correo", keep: "Mantener sesión iniciada", keepHint: "No lo actives en un dispositivo compartido. La sesión se cerrará al cerrar el navegador.",
     signUpLink: "Registrarse con correo", forgotLink: "¿Olvidaste tu contraseña?", back: "Volver a iniciar sesión",
-    google: "Continuar con Google", apple: "Continuar con Apple", appleSoon: "El acceso con Apple aún no está disponible.",
+    social: "Continuar con cuentas sociales", google: "Continuar con Google", apple: "Continuar con Apple", appleSoon: "El acceso con Apple aún no está disponible.",
     signUpTitle: "Crea tu cuenta", signUpButton: "Registrarse", passwordHint: "Contraseña (8 caracteres o más)",
     forgotTitle: "Restablecer contraseña", forgotText: "Escribe tu correo y te enviaremos un enlace para crear una nueva contraseña.", forgotButton: "Enviar enlace",
     resetTitle: "Nueva contraseña", resetButton: "Guardar contraseña", resetDone: "Tu contraseña se ha cambiado.",
@@ -33,7 +33,7 @@ const texts: Record<Language, AuthTexts> = {
   de: {
     saveId: "E-Mail merken", keep: "Angemeldet bleiben", keepHint: "Auf gemeinsam genutzten Geräten nicht aktivieren. Sie werden beim Schließen des Browsers abgemeldet.",
     signUpLink: "Mit E-Mail registrieren", forgotLink: "Passwort vergessen?", back: "Zurück zur Anmeldung",
-    google: "Mit Google fortfahren", apple: "Mit Apple fortfahren", appleSoon: "Die Anmeldung mit Apple ist noch nicht verfügbar.",
+    social: "Mit Social-Media-Konto fortfahren", google: "Mit Google fortfahren", apple: "Mit Apple fortfahren", appleSoon: "Die Anmeldung mit Apple ist noch nicht verfügbar.",
     signUpTitle: "Konto erstellen", signUpButton: "Registrieren", passwordHint: "Passwort (mindestens 8 Zeichen)",
     forgotTitle: "Passwort zurücksetzen", forgotText: "Geben Sie Ihre E-Mail ein. Wir senden Ihnen einen Link für ein neues Passwort.", forgotButton: "Link senden",
     resetTitle: "Neues Passwort festlegen", resetButton: "Passwort speichern", resetDone: "Ihr Passwort wurde geändert.",
@@ -45,7 +45,7 @@ const texts: Record<Language, AuthTexts> = {
   fr: {
     saveId: "Mémoriser l'e-mail", keep: "Rester connecté", keepHint: "À ne pas activer sur un appareil partagé. Vous serez déconnecté à la fermeture du navigateur.",
     signUpLink: "S'inscrire par e-mail", forgotLink: "Mot de passe oublié ?", back: "Retour à la connexion",
-    google: "Continuer avec Google", apple: "Continuer avec Apple", appleSoon: "La connexion avec Apple n'est pas encore disponible.",
+    social: "Continuer avec un compte social", google: "Continuer avec Google", apple: "Continuer avec Apple", appleSoon: "La connexion avec Apple n'est pas encore disponible.",
     signUpTitle: "Créez votre compte", signUpButton: "S'inscrire", passwordHint: "Mot de passe (8 caractères ou plus)",
     forgotTitle: "Réinitialiser le mot de passe", forgotText: "Saisissez votre e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.", forgotButton: "Envoyer le lien",
     resetTitle: "Nouveau mot de passe", resetButton: "Enregistrer", resetDone: "Votre mot de passe a été modifié.",
@@ -57,7 +57,7 @@ const texts: Record<Language, AuthTexts> = {
   pt: {
     saveId: "Salvar e-mail", keep: "Manter conectado", keepHint: "Não ative em um dispositivo compartilhado. Você sairá ao fechar o navegador.",
     signUpLink: "Cadastrar com e-mail", forgotLink: "Esqueceu a senha?", back: "Voltar para o login",
-    google: "Continuar com Google", apple: "Continuar com Apple", appleSoon: "O login com a Apple ainda não está disponível.",
+    social: "Continuar com contas sociais", google: "Continuar com Google", apple: "Continuar com Apple", appleSoon: "O login com a Apple ainda não está disponível.",
     signUpTitle: "Crie sua conta", signUpButton: "Cadastrar", passwordHint: "Senha (8 caracteres ou mais)",
     forgotTitle: "Redefinir senha", forgotText: "Digite seu e-mail e enviaremos um link para criar uma nova senha.", forgotButton: "Enviar link",
     resetTitle: "Defina uma nova senha", resetButton: "Salvar senha", resetDone: "Sua senha foi alterada.",
@@ -69,7 +69,7 @@ const texts: Record<Language, AuthTexts> = {
   ja: {
     saveId: "メールを保存", keep: "ログイン状態を保持", keepHint: "共有の端末ではオフにしてください。ブラウザを閉じるとログアウトします。",
     signUpLink: "メールで新規登録", forgotLink: "パスワードをお忘れですか？", back: "ログインに戻る",
-    google: "Googleで続ける", apple: "Appleで続ける", appleSoon: "Appleでのログインはまだご利用いただけません。",
+    social: "ソーシャルアカウントで続ける", google: "Googleで続ける", apple: "Appleで続ける", appleSoon: "Appleでのログインはまだご利用いただけません。",
     signUpTitle: "アカウントを作成", signUpButton: "新規登録", passwordHint: "パスワード（8文字以上）",
     forgotTitle: "パスワードの再設定", forgotText: "メールアドレスを入力すると、新しいパスワードを設定するリンクをお送りします。", forgotButton: "リンクを送信",
     resetTitle: "新しいパスワードを設定", resetButton: "パスワードを保存", resetDone: "パスワードを変更しました。",
@@ -81,7 +81,7 @@ const texts: Record<Language, AuthTexts> = {
   zh: {
     saveId: "记住邮箱", keep: "保持登录状态", keepHint: "在共用设备上请勿勾选。关闭浏览器后将自动退出登录。",
     signUpLink: "使用邮箱注册", forgotLink: "忘记密码？", back: "返回登录",
-    google: "使用 Google 继续", apple: "使用 Apple 继续", appleSoon: "暂不支持 Apple 登录。",
+    social: "使用社交账号继续", google: "使用 Google 继续", apple: "使用 Apple 继续", appleSoon: "暂不支持 Apple 登录。",
     signUpTitle: "创建账户", signUpButton: "注册", passwordHint: "密码（至少 8 个字符）",
     forgotTitle: "重置密码", forgotText: "输入您的邮箱，我们会发送设置新密码的链接。", forgotButton: "发送链接",
     resetTitle: "设置新密码", resetButton: "保存密码", resetDone: "密码已更改。",

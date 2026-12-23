@@ -119,7 +119,7 @@ const no: LocaleBundle = {
   auth: {
     saveId: "Husk e-post", keep: "Forbli innlogget", keepHint: "La den være av på en delt enhet. Du blir logget ut når nettleseren lukkes.",
     signUpLink: "Registrer deg med e-post", forgotLink: "Glemt passordet?", back: "Tilbake til innlogging",
-    google: "Fortsett med Google", apple: "Fortsett med Apple", appleSoon: "Innlogging med Apple er ikke tilgjengelig ennå.",
+    social: "Fortsett med sosiale kontoer", google: "Fortsett med Google", apple: "Fortsett med Apple", appleSoon: "Innlogging med Apple er ikke tilgjengelig ennå.",
     signUpTitle: "Opprett konto", signUpButton: "Registrer deg", passwordHint: "Passord (minst 8 tegn)",
     forgotTitle: "Tilbakestill passordet", forgotText: "Skriv inn e-posten din, så sender vi en lenke for å lage et nytt passord.", forgotButton: "Send lenke",
     resetTitle: "Lag et nytt passord", resetButton: "Lagre passord", resetDone: "Passordet ditt er endret.",
