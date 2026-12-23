@@ -1,4 +1,3 @@
-import { useEffect, useId, useState } from "react";
 import letters from "./letters.json";
 
 // "안녕하세요" in brush lettering with hellos from other countries around it, traced from the
@@ -34,75 +33,12 @@ const SYLLABLE = 0.15;
 const WORDS_FROM = 0.85;
 const WORD = 0.07;
 
-// Pencil version of "안녕하세요!" (sign-in page, owner's request 2026-12-23): handwritten in Nanum Pen
-// Script with a graphite grain, written in one syllable after another and then waving like a greeting.
-// Offsets are the font's advances at 100px; each syllable leans a little so it reads as handwriting.
-const PENCIL_FONT = "Nanum Pen Script";
-const PENCIL_SIZE = 118;
-const PENCIL: [ch: string, advance: number, dy: number, rotate: number][] = [
-  ["안", 67, 2, -4], ["녕", 71.7, -3, 3], ["하", 65, 1, -2], ["세", 70.1, -2, 3], ["요", 47.9, 3, -3], ["!", 27.4, -4, 6],
-];
-const PENCIL_WIDTH = PENCIL.reduce((w, [, a]) => w + a, 0) * PENCIL_SIZE / 100;
-
-const usePencilFont = () => {
-  const spec = `${PENCIL_SIZE}px "${PENCIL_FONT}"`;
-  const [ready, setReady] = useState(() => typeof document === "undefined" || !document.fonts || document.fonts.check(spec, "안녕하세요!"));
-  useEffect(() => {
-    if (ready) return;
-    let done = false;
-    const finish = () => { if (!done) { done = true; setReady(true); } };
-    // Wait for the handwriting font so the greeting never flashes in a plain typeface first.
-    document.fonts.load(spec, "안녕하세요!").then(finish, finish);
-    const timer = window.setTimeout(finish, 2000);
-    return () => { done = true; window.clearTimeout(timer); };
-  }, [ready, spec]);
-  return ready;
-};
-
-const PencilHello = () => {
-  const ready = usePencilFont();
-  const grain = `pencil${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  let x = -PENCIL_WIDTH / 2;
-  return (
-    <g filter={`url(#${grain})`} fillRule="nonzero" style={{ visibility: ready ? "visible" : "hidden" }}>
-      <defs>
-        {/* rough edges and a few gaps in the strokes, like graphite on paper */}
-        <filter id={grain} x="-5%" y="-10%" width="110%" height="120%">
-          <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="7" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.4" xChannelSelector="R" yChannelSelector="G" result="rough" />
-          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.25" result="paper" />
-          <feComposite in="rough" in2="paper" operator="in" />
-        </filter>
-      </defs>
-      {ready && PENCIL.map(([ch, advance, dy, rotate], i) => {
-        const left = x;
-        x += advance * PENCIL_SIZE / 100;
-        return (
-          <g key={i} transform={`translate(${left.toFixed(1)} ${PENCIL_SIZE * 0.3 + dy}) rotate(${rotate})`}>
-            <text
-              className="hello-pencil"
-              style={{ animationDelay: `${i * 0.16}s, ${2.2 + i * 0.09}s` }}
-              fontFamily={`"${PENCIL_FONT}", cursive`}
-              fontSize={PENCIL_SIZE}
-              fontWeight={400}
-              fill="#2f3b55"
-              stroke="#2f3b55"
-              strokeWidth={1.8}
-              strokeLinejoin="round"
-            >{ch}</text>
-          </g>
-        );
-      })}
-    </g>
-  );
-};
-
-const HelloDrawing = ({ compact, pencil = false }: { compact: boolean; pencil?: boolean }) => {
+const HelloDrawing = ({ compact }: { compact: boolean }) => {
   const layout = compact ? COMPACT : WIDE;
   return (
     <svg viewBox={layout.box} className="block h-full w-full overflow-visible" fillRule="evenodd" aria-hidden="true">
       <g transform={`translate(${layout.main[0]} ${layout.main[1]}) scale(${layout.main[2]})`}>
-        {pencil ? <PencilHello /> : letters.main.map((s, i) => (
+        {letters.main.map((s, i) => (
           <g key={i} className="hello-brush" style={{ animationDelay: `${i * SYLLABLE}s` }}>
             <path d={s.d} fill="#2b4670" />
             <path d={s.dark} fill="#213a60" />
