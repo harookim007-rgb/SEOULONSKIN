@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import FallingPetals from "@/components/FallingPetals";
-import HelloMarquee from "@/components/hello/HelloMarquee";
+import HelloWriter from "@/components/hello/HelloWriter";
 import { AppleIcon, GoogleIcon } from "@/components/SocialIcons";
 import { Loader2 } from "lucide-react";
 
@@ -68,8 +68,8 @@ const Auth = () => {
       <Navigation />
       <section className="relative isolate flex min-h-[70dvh] flex-col justify-center overflow-x-clip px-4 py-12 md:py-16">
         <FallingPetals count={10} />
-        <h1 className="mx-auto w-full max-w-[760px]">
-          <HelloMarquee />
+        <h1 className="mx-auto w-full max-w-[560px]">
+          <HelloWriter />
         </h1>
         <div className="relative mx-auto mt-6 w-full max-w-[440px] space-y-2.5 font-sans md:mt-10">
           <button type="button" className={SOCIAL} onClick={() => oauth("google")} disabled={busy}>
