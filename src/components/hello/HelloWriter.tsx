@@ -18,6 +18,7 @@ const MAX_H = 140; // tallest, so words with long tails (j, р) keep the same si
 const MAX_SCALE = 1.3;
 const REVEAL = 34; // width of the uncovering line, in font units (wider than the thickest pen stroke)
 const HOLD_MS = 1600;
+const INK = "#2b2b2b"; // dark charcoal (owner's choice: black or dark grey)
 const FADE_MS = 600;
 
 // the Korean and Japanese hands are lighter than Pacifico; a line of the same ink evens out the weight
@@ -106,12 +107,6 @@ const HelloWriter = ({ className = "" }: { className?: string }) => {
           <g ref={group} key={index} lang={hello.lang} style={{ opacity: 0, transformBox: "fill-box", transformOrigin: "center" }}>
             <g transform={transform}>
               <defs>
-                {/* ink that runs from the shop's rose through plum to a deep indigo, left to right */}
-                <linearGradient id={`${uid}-ink`} gradientUnits="userSpaceOnUse" x1={hello.box[0]} y1={0} x2={hello.box[0] + hello.box[2]} y2={0}>
-                  <stop offset="0%" stopColor="#c8436e" />
-                  <stop offset="50%" stopColor="#8c3a82" />
-                  <stop offset="100%" stopColor="#3d3a8c" />
-                </linearGradient>
                 <mask id={`${uid}-m${index}`} maskUnits="userSpaceOnUse" x="-200" y="-300" width="1000" height="600">
                   {hello.strokes.flatMap((s, i) => [
                     <path key={`f${i}`} data-i={i} d={s.f} fill="none" stroke="#fff" strokeWidth={REVEAL} strokeLinecap="round" strokeLinejoin="round" />,
@@ -119,7 +114,7 @@ const HelloWriter = ({ className = "" }: { className?: string }) => {
                   ])}
                 </mask>
               </defs>
-              <path d={hello.strokes.map(s => `${s.f}Z`).join("")} fill={`url(#${uid}-ink)`} fillRule="nonzero" stroke={EXTRA_INK[hello.lang] ? `url(#${uid}-ink)` : "none"} strokeWidth={EXTRA_INK[hello.lang] || 0} strokeLinejoin="round" mask={`url(#${uid}-m${index})`} />
+              <path d={hello.strokes.map(s => `${s.f}Z`).join("")} fill={INK} fillRule="nonzero" stroke={EXTRA_INK[hello.lang] ? INK : "none"} strokeWidth={EXTRA_INK[hello.lang] || 0} strokeLinejoin="round" mask={`url(#${uid}-m${index})`} />
             </g>
           </g>
         )}
