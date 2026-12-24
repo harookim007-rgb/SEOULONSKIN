@@ -3,26 +3,25 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 // Sign-in greeting (owner's request, 2026-12-24), in the manner of a computer's first-start "hello":
 // one word at a time in the same place, written from left to right as if by a pen, held, then faded
 // before the next language. 안녕하세요 comes first; no "!".
-// The letters are outlines taken from open-licence handwriting fonts (hellos.json: Gaegu Bold for
-// Korean, Pacifico for the Latin and Cyrillic words, Hachi Maru Pop for Japanese, ZCOOL KuaiLe for
-// Chinese), so no font has to load. Every outline starts at its leftmost point and is stored in both
+// The letters are outlines taken from open-licence handwriting fonts (hellos.json: Nanum Pen Script for
+// Korean, Sacramento for the Latin words, Great Vibes for Russian, Klee One for Japanese and Chinese),
+// so no font has to load. Every outline starts at its leftmost point and is stored in both
 // directions ("f" and "r"); a thick masked line runs along both at once, so the ink spreads rightwards
 // like a pen, and each outline starts when the pen reaches its left edge.
 type Stroke = { f: string; r: string; x0: number; x1: number };
 type Hello = { text: string; lang: string; box: [number, number, number, number]; strokes: Stroke[] };
 
-const VIEW_W = 560;
-const VIEW_H = 170;
-const MAX_W = 500; // widest a word may be drawn, in view units
-const MAX_H = 140; // tallest, so words with long tails (j, р) keep the same size as the others
-const MAX_SCALE = 1.3;
-const REVEAL = 34; // width of the uncovering line, in font units (wider than the thickest pen stroke)
+const VIEW_W = 680;
+const VIEW_H = 236;
+const BASELINE = 150; // every word sits on the same line, like handwriting on paper; tails (j, р) hang below
+const MAX_W = 620; // widest a word may be drawn, in view units
+const MAX_SCALE = 1.8;
+// Japanese and Chinese glyphs fill the whole em, so they are drawn a little smaller to match the others
+const LANG_SCALE: Record<string, number> = { ja: 1.4, zh: 1.4 };
+const REVEAL = 16; // width of the uncovering line, in font units (wider than the thin pen strokes)
 const HOLD_MS = 1600;
-const INK = "#2b2b2b"; // dark charcoal (owner's choice: black or dark grey)
+const INK = "hsl(var(--foreground))"; // the shop's own dark text colour, a soft warm charcoal
 const FADE_MS = 600;
-
-// the Korean and Japanese hands are lighter than Pacifico; a line of the same ink evens out the weight
-const EXTRA_INK: Record<string, number> = { ko: 2.6, ja: 4 };
 
 const drawMs = (h: Hello) => Math.round(1500 + h.box[2] * 2.4);
 
@@ -94,9 +93,9 @@ const HelloWriter = ({ className = "" }: { className?: string }) => {
   const hello = hellos?.[index];
   let transform = "";
   if (hello) {
-    const [x, y, w, h] = hello.box;
-    const scale = Math.min(MAX_SCALE, MAX_W / w, MAX_H / h);
-    transform = `translate(${VIEW_W / 2 - (x + w / 2) * scale} ${VIEW_H / 2 - (y + h / 2) * scale}) scale(${scale})`;
+    const [x, , w] = hello.box;
+    const scale = Math.min(LANG_SCALE[hello.lang] || MAX_SCALE, MAX_W / w);
+    transform = `translate(${VIEW_W / 2 - (x + w / 2) * scale} ${BASELINE}) scale(${scale})`;
   }
 
   return (
@@ -114,7 +113,7 @@ const HelloWriter = ({ className = "" }: { className?: string }) => {
                   ])}
                 </mask>
               </defs>
-              <path d={hello.strokes.map(s => `${s.f}Z`).join("")} fill={INK} fillRule="nonzero" stroke={EXTRA_INK[hello.lang] ? INK : "none"} strokeWidth={EXTRA_INK[hello.lang] || 0} strokeLinejoin="round" mask={`url(#${uid}-m${index})`} />
+              <path d={hello.strokes.map(s => `${s.f}Z`).join("")} fill={INK} fillRule="nonzero" mask={`url(#${uid}-m${index})`} />
             </g>
           </g>
         )}

@@ -68,7 +68,7 @@ const Auth = () => {
       <Navigation />
       <section className="relative isolate flex min-h-[70dvh] flex-col justify-center overflow-x-clip px-4 py-12 md:py-16">
         <FallingPetals count={10} />
-        <h1 className="mx-auto w-full max-w-[560px]">
+        <h1 className="mx-auto w-full max-w-[680px]">
           <HelloWriter />
         </h1>
         <div className="relative mx-auto mt-6 w-full max-w-[440px] space-y-2.5 font-sans md:mt-10">
